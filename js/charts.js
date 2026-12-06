@@ -1,0 +1,1102 @@
+/**
+ * Motor vetorial SVG e gráficos interativos do Relatório DECOM (57ª Legislatura).
+ * Inclui os 4 visuais originais aprimorados e os 5 novos gráficos analíticos.
+ */
+window.DECOM_CHARTS = (function () {
+  const NS = "http://www.w3.org/2000/svg";
+  let gradCounter = 0;
+
+  function uid(prefix) {
+    gradCounter += 1;
+    return `${prefix}-${gradCounter}`;
+  }
+
+  function fmtInt(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return "—";
+    return Math.round(n).toLocaleString("pt-BR");
+  }
+
+  function fmtDec(n, digits = 2) {
+    return Number(n).toLocaleString("pt-BR", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function el(tag, attrs = {}, text) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function showTooltip(event, title, body) {
+    const tip = document.getElementById("chart-tooltip");
+    if (!tip) return;
+    tip.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
+    tip.classList.add("is-visible");
+    positionTooltip(event);
+  }
+
+  function positionTooltip(event) {
+    const tip = document.getElementById("chart-tooltip");
+    if (!tip) return;
+    const x = Math.min(window.innerWidth - 150, Math.max(150, event.clientX));
+    const y = Math.max(80, event.clientY);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${y}px`;
+  }
+
+  function hideTooltip() {
+    const tip = document.getElementById("chart-tooltip");
+    if (tip) tip.classList.remove("is-visible");
+  }
+
+  function bindPointTooltip(target, title, body) {
+    target.style.cursor = "pointer";
+    target.addEventListener("mouseenter", (e) => showTooltip(e, title, body));
+    target.addEventListener("mousemove", positionTooltip);
+    target.addEventListener("mouseleave", hideTooltip);
+    target.addEventListener("focus", (e) => {
+      const r = target.getBoundingClientRect();
+      showTooltip({ clientX: r.left + r.width / 2, clientY: r.top }, title, body);
+    });
+    target.addEventListener("blur", hideTooltip);
+  }
+
+  function animateLine(path, delayMs = 40) {
+    try {
+      const len = path.getTotalLength();
+      path.style.strokeDasharray = `${len}`;
+      path.style.strokeDashoffset = `${len}`;
+      path.getBoundingClientRect();
+      path.classList.add("svg-draw-line");
+      setTimeout(() => {
+        path.style.strokeDashoffset = "0";
+      }, delayMs);
+      path.addEventListener(
+        "transitionend",
+        () => {
+          path.style.strokeDasharray = "";
+          path.style.strokeDashoffset = "";
+        },
+        { once: true }
+      );
+    } catch (_) {
+      // Fallback caso o SVG ainda não tenha geometria medida
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Gráfico base de linha/área limpa (Gráficos 1, 2, 3 e indicadores derivados)
+     ------------------------------------------------------------------------ */
+  function buildLineAreaChart(container, config) {
+    const {
+      points,
+      yMin,
+      yMax,
+      yTicks,
+      color = "#1A6B43",
+      dark = false,
+      valueFormatter = fmtInt,
+      callout,
+      height = 310
+    } = config;
+
+    const W = 640;
+    const H = height;
+    const pad = { top: 46, right: 34, bottom: 44, left: 58 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const minX = points[0].ano;
+    const maxX = points[points.length - 1].ano;
+    const xScale = (ano) => {
+      if (maxX === minX) return pad.left + plotW / 2;
+      return pad.left + 14 + ((ano - minX) / (maxX - minX)) * (plotW - 24);
+    };
+    const yScale = (val) => pad.top + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+
+    const svg = el("svg", {
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": config.ariaLabel || "Gráfico de série histórica"
+    });
+
+    const defs = el("defs");
+    const gradId = uid("area-grad");
+    const grad = el("linearGradient", { id: gradId, x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    grad.appendChild(el("stop", { offset: "0%", "stop-color": color, "stop-opacity": dark ? "0.34" : "0.24" }));
+    grad.appendChild(el("stop", { offset: "100%", "stop-color": color, "stop-opacity": "0.01" }));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+
+    const gridColor = dark ? "rgba(255,255,255,0.1)" : "rgba(29,29,31,0.08)";
+    const axisInk = dark ? "#90A499" : "#6E6E73";
+    const textInk = dark ? "#F5F5F7" : "#1D1D1F";
+
+    // Linhas horizontais de grade
+    yTicks.forEach((tick) => {
+      const y = yScale(tick);
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: y,
+        x2: W - pad.right,
+        y2: y,
+        stroke: gridColor,
+        "stroke-dasharray": "3 4"
+      }));
+      svg.appendChild(el("text", {
+        x: pad.left - 10,
+        y: y + 4,
+        "text-anchor": "end",
+        fill: axisInk,
+        "font-size": "11.5",
+        "font-weight": "500"
+      }, valueFormatter(tick)));
+    });
+
+    // Área e linha principal
+    const coords = points.map((p) => ({ ...p, x: xScale(p.ano), y: yScale(p.valor) }));
+    const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+    const areaD = `${lineD} L ${coords[coords.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
+
+    svg.appendChild(el("path", { d: areaD, fill: `url(#${gradId})` }));
+
+    const linePath = el("path", {
+      d: lineD,
+      fill: "none",
+      stroke: color,
+      "stroke-width": "3.2",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    });
+    svg.appendChild(linePath);
+    animateLine(linePath);
+
+    // Callout opcional de marco histórico
+    if (callout) {
+      const target = coords.find((c) => c.ano === callout.ano);
+      if (target) {
+        const pillW = 156;
+        const bx = Math.min(W - pad.right - pillW, Math.max(pad.left + 8, target.x - pillW / 2));
+        const by = Math.max(6, Math.min(pad.top - 26, target.y - 54));
+        const pill = el("g");
+        pill.appendChild(el("rect", {
+          x: bx,
+          y: by,
+          width: pillW,
+          height: 24,
+          rx: 12,
+          fill: color
+        }));
+        pill.appendChild(el("text", {
+          x: bx + pillW / 2,
+          y: by + 16,
+          "text-anchor": "middle",
+          fill: "#ffffff",
+          "font-size": "11",
+          "font-weight": "700"
+        }, callout.texto));
+        svg.appendChild(pill);
+      }
+    }
+
+    // Pontos e rótulos
+    coords.forEach((c) => {
+      svg.appendChild(el("text", {
+        x: c.x,
+        y: pad.top + plotH + 22,
+        "text-anchor": "middle",
+        fill: axisInk,
+        "font-size": "12",
+        "font-weight": c.destaque ? "700" : "500"
+      }, String(c.ano)));
+
+      svg.appendChild(el("text", {
+        x: c.x,
+        y: c.y - 12,
+        "text-anchor": "middle",
+        fill: textInk,
+        "font-size": c.destaque ? "13.5" : "12",
+        "font-weight": "700"
+      }, valueFormatter(c.valor)));
+
+      const dot = el("circle", {
+        cx: c.x,
+        cy: c.y,
+        r: c.destaque ? 6.5 : 5,
+        fill: dark ? "#0B1611" : "#ffffff",
+        stroke: color,
+        "stroke-width": c.destaque ? "3.2" : "2.5",
+        tabindex: "0"
+      });
+      const hit = el("circle", {
+        cx: c.x,
+        cy: c.y,
+        r: 18,
+        fill: "transparent"
+      });
+      bindPointTooltip(hit, `${c.ano} • ${valueFormatter(c.valor)}`, c.nota || "");
+      svg.appendChild(dot);
+      svg.appendChild(hit);
+    });
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  /* ------------------------------------------------------------------------
+     Gráficos 1, 2 e 3 + Novo Gráfico 1 (Efeito Tesoura)
+     ------------------------------------------------------------------------ */
+  function renderComissoesChart(container) {
+    container.innerHTML = `
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">Evolução das Comissões Permanentes na Câmara (2015–2026)</h3>
+          <p class="chart-subtitle">Resolução nº 1/2023 promoveu a maior expansão da década</p>
+        </div>
+        <span class="chart-badge">25 → 30 (+20%) • 32 secretarias</span>
+      </div>
+      <div class="chart-svg-wrap" id="stage-svg-slot"></div>
+      <p class="chart-caption">Gráfico 1 – Evolução das comissões permanentes na Câmara dos Deputados (2015–2026). Com CMO e Parlasul, o DECOM responde por 32 Secretarias Executivas.</p>
+    `;
+    buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
+      points: window.DECOM_DATA.series.comissoes,
+      yMin: 18,
+      yMax: 34,
+      yTicks: [18, 22, 26, 30, 34],
+      color: "#1A6B43",
+      callout: { ano: 2023, texto: "Res. 1/2023: +20%" },
+      ariaLabel: "Evolução das comissões permanentes na Câmara dos Deputados de 2015 a 2026"
+    });
+  }
+
+  function renderServidoresChart(container) {
+    container.innerHTML = `
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">Evolução do Total Geral de Servidores Efetivos — DECOM (2019–2026)</h3>
+          <p class="chart-subtitle">Trajetória contínua de redução mesmo com nomeações recentes</p>
+        </div>
+        <span class="chart-badge is-terracotta">-17 na legislatura (-8%) • -41 desde 2019 (-17%)</span>
+      </div>
+      <div class="chart-svg-wrap" id="stage-svg-slot"></div>
+      <p class="chart-caption">Gráfico 2 – Evolução do total de servidores efetivos do DECOM (2019–2026).</p>
+    `;
+    buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
+      points: window.DECOM_DATA.series.servidores,
+      yMin: 195,
+      yMax: 266,
+      yTicks: [200, 220, 240, 260],
+      color: "#C85A32",
+      callout: { ano: 2026, texto: "-41 servidores (-17%)" },
+      ariaLabel: "Evolução do total de servidores efetivos do DECOM de 2019 a 2026"
+    });
+  }
+
+  function renderProposicoesChart(container) {
+    container.innerHTML = `
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">Proposições Aprovadas Conclusivamente nas Comissões (2017–2025)</h3>
+          <p class="chart-subtitle">Maior volume da série histórica registrada pela Câmara</p>
+        </div>
+        <span class="chart-badge">+37% vs. 2022 • +123% vs. 2017</span>
+      </div>
+      <div class="chart-svg-wrap" id="stage-svg-slot"></div>
+      <p class="chart-caption">Gráfico 3 – Proposições aprovadas conclusivamente nas comissões (2017–2025).</p>
+    `;
+    buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
+      points: window.DECOM_DATA.series.proposicoesAprovadas,
+      yMin: 200,
+      yMax: 760,
+      yTicks: [200, 350, 500, 650],
+      color: "#1A6B43",
+      callout: { ano: 2025, texto: "Recorde: 670 (+37%)" },
+      ariaLabel: "Proposições aprovadas conclusivamente nas comissões de 2017 a 2025"
+    });
+  }
+
+  function renderTesouraChart(container) {
+    container.innerHTML = `
+      <div class="chart-header">
+        <div>
+          <h3 class="chart-title">Efeito Tesoura: Demanda Legislativa × Força de Trabalho</h3>
+          <p class="chart-subtitle">Variação percentual acumulada em relação ao início de cada série</p>
+        </div>
+        <span class="chart-badge">+123% produção vs. -17% efetivo</span>
+      </div>
+      <div class="chart-svg-wrap" id="stage-svg-slot"></div>
+      <p class="chart-caption">Síntese analítica construída com as séries dos Gráficos 1, 2 e 3: enquanto as entregas e os colegiados cresceram, o quadro efetivo retraiu.</p>
+    `;
+
+    const slot = container.querySelector("#stage-svg-slot");
+    const data = window.DECOM_DATA.series.efeitoTesoura;
+    const W = 640;
+    const H = 330;
+    const pad = { top: 34, right: 34, bottom: 58, left: 54 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+
+    const minX = 2017;
+    const maxX = 2026;
+    const yMin = -30;
+    const yMax = 140;
+    const xScale = (ano) => pad.left + ((ano - minX) / (maxX - minX)) * plotW;
+    const yScale = (pct) => pad.top + plotH - ((pct - yMin) / (yMax - yMin)) * plotH;
+
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Gráfico comparativo de variação percentual (Efeito Tesoura)" });
+    const zeroY = yScale(0);
+
+    [-20, 0, 40, 80, 120].forEach((tick) => {
+      const y = yScale(tick);
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: y,
+        x2: W - pad.right,
+        y2: y,
+        stroke: tick === 0 ? "rgba(29,29,31,0.28)" : "rgba(29,29,31,0.08)",
+        "stroke-dasharray": tick === 0 ? "" : "3 4"
+      }));
+      svg.appendChild(el("text", {
+        x: pad.left - 10,
+        y: y + 4,
+        "text-anchor": "end",
+        fill: "#6E6E73",
+        "font-size": "11.5",
+        "font-weight": tick === 0 ? "700" : "500"
+      }, `${tick > 0 ? "+" : ""}${tick}%`));
+    });
+
+    [2017, 2019, 2021, 2022, 2023, 2024, 2025, 2026].forEach((ano) => {
+      svg.appendChild(el("text", {
+        x: xScale(ano),
+        y: pad.top + plotH + 22,
+        "text-anchor": "middle",
+        fill: "#6E6E73",
+        "font-size": "11.5"
+      }, String(ano)));
+    });
+
+    // Área sutil entre a linha de proposições e a linha zero (e entre zero e servidores)
+    data.series.forEach((s) => {
+      const coords = s.pontos.map((p) => ({ ...p, x: xScale(p.ano), y: yScale(p.pct) }));
+      const d = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+      const areaD = `${d} L ${coords[coords.length - 1].x.toFixed(1)} ${zeroY.toFixed(1)} L ${coords[0].x.toFixed(1)} ${zeroY.toFixed(1)} Z`;
+
+      svg.appendChild(el("path", {
+        d: areaD,
+        fill: s.corClara,
+        "fill-opacity": s.id === "servidores" ? "0.12" : "0.08"
+      }));
+
+      const path = el("path", {
+        d,
+        fill: "none",
+        stroke: s.corClara,
+        "stroke-width": s.id === "comissoes" ? "2.6" : "3.2",
+        "stroke-dasharray": s.id === "comissoes" ? "6 4" : "",
+        "stroke-linecap": "round"
+      });
+      svg.appendChild(path);
+      if (s.id !== "comissoes") animateLine(path);
+
+      coords.forEach((c, idx) => {
+        const dot = el("circle", {
+          cx: c.x,
+          cy: c.y,
+          r: idx === coords.length - 1 ? 5.5 : 4,
+          fill: "#ffffff",
+          stroke: s.corClara,
+          "stroke-width": "2.4"
+        });
+        const hit = el("circle", { cx: c.x, cy: c.y, r: 15, fill: "transparent" });
+        const sinal = c.pct > 0 ? "+" : "";
+        bindPointTooltip(
+          hit,
+          `${s.label} (${c.ano})`,
+          `${sinal}${c.pct.toFixed(1).replace(".", ",")}% (${fmtInt(c.abs)} ${c.unidade})`
+        );
+        svg.appendChild(dot);
+        svg.appendChild(hit);
+
+        if (idx === coords.length - 1) {
+          svg.appendChild(el("text", {
+            x: c.x - 4,
+            y: c.pct < 0 ? c.y + 18 : c.y - 10,
+            "text-anchor": "end",
+            fill: s.corClara,
+            "font-size": "12",
+            "font-weight": "700"
+          }, `${sinal}${Math.round(c.pct)}%`));
+        }
+      });
+    });
+
+    // Legenda compacta com folga horizontal
+    const legItems = [
+      { label: "Proposições (+123%)", color: "#1A6B43", x: 54 },
+      { label: "Comissões (+20%)", color: "#2B8A5B", x: 244 },
+      { label: "Servidores efetivos (-17%)", color: "#C85A32", x: 420 }
+    ];
+    legItems.forEach((item) => {
+      const gy = H - 14;
+      svg.appendChild(el("circle", { cx: item.x, cy: gy - 4, r: 4.5, fill: item.color }));
+      svg.appendChild(el("text", { x: item.x + 10, y: gy, fill: "#424245", "font-size": "11.5", "font-weight": "600" }, item.label));
+    });
+
+    slot.appendChild(svg);
+  }
+
+  /* ------------------------------------------------------------------------
+     Novo Gráfico 2: Pressão Operacional e Produtividade Derivada
+     ------------------------------------------------------------------------ */
+  function renderProdutividadeCharts(containerServCom, containerPropServ) {
+    if (containerServCom) {
+      const pts = window.DECOM_DATA.series.servidoresPorComissao.map((d) => ({
+        ano: d.ano,
+        valor: d.valor,
+        destaque: d.ano === 2019 || d.ano === 2023 || d.ano === 2026,
+        nota: `${fmtInt(d.servidores)} servidores ÷ ${d.comissoes} comissões`
+      }));
+      buildLineAreaChart(containerServCom, {
+        points: pts,
+        yMin: 6,
+        yMax: 11.2,
+        yTicks: [6, 7.5, 9, 10.5],
+        color: "#C85A32",
+        valueFormatter: (v) => fmtDec(v, 1),
+        height: 250,
+        ariaLabel: "Servidores efetivos por comissão permanente de 2019 a 2026"
+      });
+    }
+
+    if (containerPropServ) {
+      const pts = window.DECOM_DATA.series.proposicoesPorServidor.map((d) => ({
+        ano: d.ano,
+        valor: d.valor,
+        destaque: d.ano === 2019 || d.ano === 2025,
+        nota: `${fmtInt(d.proposicoes)} proposições ÷ ${fmtInt(d.servidores)} servidores`
+      }));
+      buildLineAreaChart(containerPropServ, {
+        points: pts,
+        yMin: 1.4,
+        yMax: 3.65,
+        yTicks: [1.5, 2.2, 2.9, 3.6],
+        color: "#1A6B43",
+        valueFormatter: (v) => fmtDec(v, 2),
+        height: 250,
+        ariaLabel: "Proposições aprovadas por servidor efetivo de 2019 a 2025"
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Figura 1 Melhorada: Organograma Interativo da Atuação Matricial
+     ------------------------------------------------------------------------ */
+  function renderOrganograma(container) {
+    const W = 760;
+    const H = 410;
+    const svg = el("svg", {
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": "Organograma da atuação matricial da Equipe de Apoio às Comissões"
+    });
+
+    const defs = el("defs");
+    const marker = el("marker", {
+      id: "arrow-matrix",
+      viewBox: "0 0 10 10",
+      refX: "8",
+      refY: "5",
+      markerWidth: "6",
+      markerHeight: "6",
+      orient: "auto-start-reverse"
+    });
+    marker.appendChild(el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#1A6B43" }));
+    defs.appendChild(marker);
+    svg.appendChild(defs);
+
+    // Linhas hierárquicas sólidas
+    const hierGroup = el("g", { class: "org-hier" });
+    const hierPaths = [
+      "M 360 72 L 360 98",
+      "M 102 98 L 605 98",
+      "M 102 98 L 102 122",
+      "M 284 98 L 284 122",
+      "M 448 98 L 448 122",
+      "M 605 98 L 605 122",
+      "M 102 168 L 102 202",
+      "M 284 168 L 284 202",
+      "M 605 168 L 605 202"
+    ];
+    hierPaths.forEach((d) => {
+      hierGroup.appendChild(el("path", {
+        d,
+        fill: "none",
+        stroke: "#424245",
+        "stroke-width": "1.8"
+      }));
+    });
+    svg.appendChild(hierGroup);
+
+    // Linhas matriciais tracejadas animadas
+    const matrixGroup = el("g", { class: "org-matrix" });
+    const matrixSupportPaths = [
+      "M 556 270 L 556 318 L 102 318 L 102 276",
+      "M 284 318 L 284 276"
+    ];
+    matrixSupportPaths.forEach((d) => {
+      const p = el("path", {
+        d,
+        fill: "none",
+        stroke: "#1A6B43",
+        "stroke-width": "2.4",
+        "stroke-dasharray": "6 5",
+        "marker-end": "url(#arrow-matrix)"
+      });
+      matrixGroup.appendChild(p);
+    });
+
+    const projectPath = el("path", {
+      d: "M 676 236 L 714 236 L 714 145 L 678 145",
+      fill: "none",
+      stroke: "#1A6B43",
+      "stroke-width": "2.2",
+      "stroke-dasharray": "5 4",
+      "marker-end": "url(#arrow-matrix)"
+    });
+    matrixGroup.appendChild(projectPath);
+    svg.appendChild(matrixGroup);
+
+    // Nós do organograma
+    const nodes = [
+      { id: "diretor", x: 225, y: 20, w: 270, h: 52, title: "Diretor do Departamento", fill: "#1A6B43", stroke: "#1A6B43", ink: "#ffffff", desc: "Direção estratégica e integração com a SGM." },
+      { id: "coper", x: 34, y: 122, w: 136, h: 46, title: "COPER", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Coordenação de Comissões Permanentes." },
+      { id: "cotem", x: 216, y: 122, w: 136, h: 46, title: "COTEM", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Coordenação de Comissões Temporárias." },
+      { id: "coata", x: 380, y: 122, w: 136, h: 46, title: "COATA", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Apoio técnico e administrativo (500 eventos, 800 processos)." },
+      { id: "assessoria", x: 538, y: 122, w: 134, h: 46, title: "Assessoria", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Articulação técnica e projetos prioritários." },
+      { id: "sec-perm", x: 16, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões permanentes", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: "30 secretarias permanentes + apoio CMO e Parlasul." },
+      { id: "sec-temp", x: 198, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões temporárias", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Comissões especiais, externas e CPIs." },
+      { id: "equipe", x: 530, y: 202, w: 146, h: 68, title: "Equipe de apoio\n5 servidores", fill: "#E8F4EE", stroke: "#1A6B43", ink: "#114B2F", desc: "Atuação matricial sob demanda: 94 atendimentos e 222h08min em 2026." }
+    ];
+
+    const nodeEls = [];
+    nodes.forEach((n) => {
+      const g = el("g", { style: "cursor:pointer; transition: opacity 0.2s ease;" });
+      if (n.id === "sec-perm" || n.id === "sec-temp") {
+        g.appendChild(el("rect", { x: n.x + 6, y: n.y + 6, width: n.w, height: n.h, rx: 12, fill: "#ffffff", stroke: n.stroke, "stroke-opacity": "0.35" }));
+        g.appendChild(el("rect", { x: n.x + 3, y: n.y + 3, width: n.w, height: n.h, rx: 12, fill: "#ffffff", stroke: n.stroke, "stroke-opacity": "0.55" }));
+      }
+      g.appendChild(el("rect", {
+        x: n.x,
+        y: n.y,
+        width: n.w,
+        height: n.h,
+        rx: 12,
+        fill: n.fill,
+        stroke: n.stroke,
+        "stroke-width": n.id === "equipe" ? "2.4" : "1.8"
+      }));
+
+      const lines = n.title.split("\n");
+      const isStack = n.id === "sec-perm" || n.id === "sec-temp";
+      lines.forEach((line, idx) => {
+        g.appendChild(el("text", {
+          x: n.x + n.w / 2,
+          y: n.y + (lines.length === 1 ? n.h / 2 + 5 : n.h / 2 - 4 + idx * 18),
+          "text-anchor": "middle",
+          fill: n.ink,
+          "font-size": isStack ? "12" : (idx === 1 && n.id === "equipe" ? "12" : "13.5"),
+          "font-weight": idx === 1 && n.id === "equipe" ? "600" : "700"
+        }, line));
+      });
+
+      bindPointTooltip(g, n.title.replace("\n", " — "), n.desc);
+      g.addEventListener("mouseenter", () => {
+        nodeEls.forEach((o) => {
+          if (o.id !== n.id && n.id === "equipe" && (o.id === "sec-perm" || o.id === "sec-temp" || o.id === "assessoria")) {
+            o.el.style.opacity = "1";
+          } else if (o.id !== n.id) {
+            o.el.style.opacity = "0.45";
+          }
+        });
+      });
+      g.addEventListener("mouseleave", () => {
+        nodeEls.forEach((o) => (o.el.style.opacity = "1"));
+      });
+
+      nodeEls.push({ id: n.id, el: g });
+      svg.appendChild(g);
+    });
+
+    // Textos explicativos do organograma
+    svg.appendChild(el("text", {
+      x: 336,
+      y: 306,
+      "text-anchor": "middle",
+      fill: "#1A6B43",
+      "font-size": "13",
+      "font-weight": "700"
+    }, "Apoio sob demanda às secretarias"));
+    svg.appendChild(el("text", {
+      x: 336,
+      y: 342,
+      "text-anchor": "middle",
+      fill: "#515154",
+      "font-size": "12"
+    }, "os servidores atuam onde a demanda está, sem mudar de lotação"));
+
+    svg.appendChild(el("text", {
+      x: 734,
+      y: 192,
+      transform: "rotate(-90 734 192)",
+      "text-anchor": "middle",
+      fill: "#1A6B43",
+      "font-size": "11.5",
+      "font-weight": "700"
+    }, "Projetos priorizados"));
+
+    // Legenda inferior
+    svg.appendChild(el("line", { x1: 140, y1: 382, x2: 184, y2: 382, stroke: "#424245", "stroke-width": "2" }));
+    svg.appendChild(el("text", { x: 194, y: 386, fill: "#424245", "font-size": "12.5" }, "Subordinação hierárquica"));
+    svg.appendChild(el("line", { x1: 392, y1: 382, x2: 436, y2: 382, stroke: "#1A6B43", "stroke-width": "2.4", "stroke-dasharray": "6 4" }));
+    svg.appendChild(el("text", { x: 446, y: 386, fill: "#1A6B43", "font-size": "12.5", "font-weight": "600" }, "Atuação matricial da equipe de apoio"));
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  /* ------------------------------------------------------------------------
+     Novo Gráfico 3: Salto 2024 vs 2025 (Proposições | Eventos) + Composição
+     ------------------------------------------------------------------------ */
+  function renderProducaoComparativa(container, mode = "proposicoes") {
+    const raw = mode === "eventos"
+      ? window.DECOM_DATA.tabelaEventos
+      : window.DECOM_DATA.tabelaProposicoes;
+
+    // Mantém apenas linhas que tenham pelo menos 2024 e 2025 preenchidos (ou múltiplos anos)
+    const rows = raw.filter((r) => r.v2024 !== null && r.v2025 !== null);
+    const years = [
+      { key: "v2023", label: "2023", color: "#528E70" },
+      { key: "v2024", label: "2024", color: "#6E8579" },
+      { key: "v2025", label: "2025", color: "#34B374" },
+      { key: "v2026", label: "2026", color: "#8EE8BA" }
+    ].filter((y) => rows.some((r) => r[y.key] !== null));
+
+    const W = 700;
+    const H = rows.length * 64 + 62;
+    const pad = { top: 24, right: 86, bottom: 28, left: 208 };
+    const plotW = W - pad.left - pad.right;
+
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Comparativo anual de produção legislativa e eventos" });
+
+    // Legenda superior
+    years.forEach((y, idx) => {
+      const lx = pad.left + idx * 88;
+      svg.appendChild(el("rect", { x: lx, y: 4, width: 12, height: 12, rx: 3, fill: y.color }));
+      svg.appendChild(el("text", { x: lx + 18, y: 14, fill: "#C7D4CD", "font-size": "12", "font-weight": "600" }, y.label));
+    });
+
+    rows.forEach((row, idx) => {
+      const rowY = pad.top + 18 + idx * 64;
+      const rowMax = Math.max(...years.map((y) => row[y.key] || 0), 1);
+
+      svg.appendChild(el("text", {
+        x: pad.left - 14,
+        y: rowY + 24,
+        "text-anchor": "end",
+        fill: "#F5F5F7",
+        "font-size": "13",
+        "font-weight": "600"
+      }, row.curto));
+
+      const barH = Math.max(12, Math.floor(38 / years.length));
+      years.forEach((y, yIdx) => {
+        const val = row[y.key];
+        if (val === null || val === undefined) return;
+        const bw = (val / rowMax) * plotW;
+        const by = rowY + yIdx * (barH + 4);
+
+        svg.appendChild(el("rect", {
+          x: pad.left,
+          y: by,
+          width: plotW,
+          height: barH,
+          rx: 5,
+          fill: "rgba(255,255,255,0.05)"
+        }));
+
+        const rect = el("rect", {
+          x: pad.left,
+          y: by,
+          width: Math.max(4, bw),
+          height: barH,
+          rx: 5,
+          fill: y.color
+        });
+        bindPointTooltip(rect, `${row.curto} (${y.label})`, `${fmtInt(val)} registros`);
+        svg.appendChild(rect);
+
+        svg.appendChild(el("text", {
+          x: pad.left + bw + 8,
+          y: by + barH - 2,
+          fill: y.key === "v2025" ? "#7EE3AF" : "#C7D4CD",
+          "font-size": "11.5",
+          "font-weight": y.key === "v2025" ? "700" : "500"
+        }, fmtInt(val)));
+      });
+
+      if (row.v2024 && row.v2025) {
+        const pct = ((row.v2025 - row.v2024) / row.v2024) * 100;
+        svg.appendChild(el("text", {
+          x: W - 10,
+          y: rowY + 24,
+          "text-anchor": "end",
+          fill: "#7EE3AF",
+          "font-size": "12",
+          "font-weight": "700"
+        }, `${pct >= 0 ? "+" : ""}${Math.round(pct)}%`));
+      }
+    });
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  function renderEventosComposicao(container) {
+    const total = 2450;
+    const delib = 1093;
+    const aud = 1357;
+    const pDelib = (delib / total) * 100;
+    const pAud = (aud / total) * 100;
+
+    const svg = el("svg", { viewBox: "0 0 340 130", role: "img", "aria-label": "Composição das 2450 reuniões em 2025" });
+    svg.appendChild(el("rect", { x: 0, y: 12, width: 340, height: 28, rx: 14, fill: "rgba(255,255,255,0.08)" }));
+    const w1 = (pDelib / 100) * 340;
+    const w2 = 340 - w1;
+    const r1 = el("rect", { x: 0, y: 12, width: w1, height: 28, rx: 14, fill: "#34B374" });
+    const r2 = el("rect", { x: w1 - 6, y: 12, width: w2 + 6, height: 28, rx: 14, fill: "#80D8AD" });
+    bindPointTooltip(r1, "Reuniões deliberativas (2025)", `1.093 reuniões (${pDelib.toFixed(1).replace(".", ",")}%)`);
+    bindPointTooltip(r2, "Audiências públicas e outros eventos (2025)", `1.357 eventos (${pAud.toFixed(1).replace(".", ",")}%)`);
+    svg.appendChild(r2);
+    svg.appendChild(r1);
+
+    svg.appendChild(el("circle", { cx: 8, cy: 66, r: 5, fill: "#34B374" }));
+    svg.appendChild(el("text", { x: 20, y: 70, fill: "#F5F5F7", "font-size": "13", "font-weight": "600" }, `Deliberativas: 1.093 (${pDelib.toFixed(1).replace(".", ",")}%)`));
+
+    svg.appendChild(el("circle", { cx: 8, cy: 96, r: 5, fill: "#80D8AD" }));
+    svg.appendChild(el("text", { x: 20, y: 100, fill: "#C7D4CD", "font-size": "13", "font-weight": "600" }, `Audiências e outros: 1.357 (${pAud.toFixed(1).replace(".", ",")}%)`));
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  /* ------------------------------------------------------------------------
+     Novo Gráfico 4: Raio-X da Equipe de Apoio (2025 × 2026)
+     ------------------------------------------------------------------------ */
+  function renderEquipeApoioCharts(containerGrowth, containerTypes) {
+    if (containerGrowth) {
+      const items = window.DECOM_DATA.equipeApoioResumo;
+      const W = 540;
+      const H = 260;
+      const pad = { top: 24, right: 72, bottom: 20, left: 162 };
+      const plotW = W - pad.left - pad.right;
+
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Crescimento da Equipe de Apoio entre 2025 e 2026" });
+      items.forEach((item, idx) => {
+        const y = pad.top + idx * 58;
+        const maxV = Math.max(item.v2025, item.v2026, 1);
+        const w25 = (item.v2025 / maxV) * plotW;
+        const w26 = (item.v2026 / maxV) * plotW;
+        const pct = Math.round(((item.v2026 - item.v2025) / item.v2025) * 100);
+
+        svg.appendChild(el("text", {
+          x: pad.left - 12,
+          y: y + 20,
+          "text-anchor": "end",
+          fill: "#F5F5F7",
+          "font-size": "12.5",
+          "font-weight": "600"
+        }, item.curto));
+
+        const b25 = el("rect", { x: pad.left, y: y + 2, width: w25, height: 13, rx: 4, fill: "#6E8579" });
+        const b26 = el("rect", { x: pad.left, y: y + 19, width: w26, height: 15, rx: 4, fill: "#34B374" });
+        bindPointTooltip(b25, `${item.curto} (2025)`, item.v2025Texto);
+        bindPointTooltip(b26, `${item.curto} (2026)`, `${item.v2026Texto} (+${pct}%)`);
+        svg.appendChild(b25);
+        svg.appendChild(b26);
+
+        svg.appendChild(el("text", { x: pad.left + w25 + 6, y: y + 12, fill: "#C7D4CD", "font-size": "11" }, item.v2025Texto));
+        svg.appendChild(el("text", { x: pad.left + w26 + 6, y: y + 31, fill: "#7EE3AF", "font-size": "12", "font-weight": "700" }, `${item.v2026Texto} (+${pct}%)`));
+      });
+
+      containerGrowth.innerHTML = "";
+      containerGrowth.appendChild(svg);
+    }
+
+    if (containerTypes) {
+      const items = window.DECOM_DATA.equipeApoioTipos;
+      const W = 540;
+      const H = 260;
+      const pad = { top: 24, right: 56, bottom: 16, left: 210 };
+      const plotW = W - pad.left - pad.right;
+      const maxV = Math.max(...items.map((d) => Math.max(d.v2025, d.v2026)));
+
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Solicitações atendidas por tipo de evento em 2025 e 2026" });
+      svg.appendChild(el("rect", { x: pad.left, y: 2, width: 10, height: 10, rx: 2, fill: "#6E8579" }));
+      svg.appendChild(el("text", { x: pad.left + 15, y: 11, fill: "#C7D4CD", "font-size": "11.5" }, "2025 (42)"));
+      svg.appendChild(el("rect", { x: pad.left + 95, y: 2, width: 10, height: 10, rx: 2, fill: "#34B374" }));
+      svg.appendChild(el("text", { x: pad.left + 110, y: 11, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700" }, "2026 (94)"));
+
+      items.forEach((item, idx) => {
+        const y = pad.top + 10 + idx * 38;
+        const w25 = (item.v2025 / maxV) * plotW;
+        const w26 = (item.v2026 / maxV) * plotW;
+
+        svg.appendChild(el("text", {
+          x: pad.left - 10,
+          y: y + 17,
+          "text-anchor": "end",
+          fill: "#F5F5F7",
+          "font-size": "12"
+        }, item.tipo));
+
+        if (item.v2025 > 0) {
+          const b25 = el("rect", { x: pad.left, y: y + 1, width: Math.max(4, w25), height: 10, rx: 3, fill: "#6E8579" });
+          bindPointTooltip(b25, `${item.tipo} (2025)`, `${item.v2025} atendimentos`);
+          svg.appendChild(b25);
+        }
+        const b26 = el("rect", { x: pad.left, y: y + 13, width: Math.max(4, w26), height: 12, rx: 3, fill: "#34B374" });
+        bindPointTooltip(b26, `${item.tipo} (2026)`, `${item.v2026} atendimentos`);
+        svg.appendChild(b26);
+
+        svg.appendChild(el("text", {
+          x: pad.left + Math.max(w25, w26) + 8,
+          y: y + 20,
+          fill: "#7EE3AF",
+          "font-size": "11.5",
+          "font-weight": "700"
+        }, `${item.v2025} → ${item.v2026}`));
+      });
+
+      containerTypes.innerHTML = "";
+      containerTypes.appendChild(svg);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Novo Gráfico 5: Mapa dos 5 Eixos, Parceiros e Transição Tecnológica
+     ------------------------------------------------------------------------ */
+  function renderAcoesOverview(containerEixos, containerParceiros, chipsWrap, activePartner, onSelectPartner) {
+    const eixos = window.DECOM_DATA.eixos;
+
+    if (containerEixos) {
+      const W = 540;
+      const H = 230;
+      const pad = { top: 28, right: 48, bottom: 16, left: 190 };
+      const plotW = W - pad.left - pad.right;
+      const maxTotal = Math.max(...eixos.map((e) => e.destaques.length + e.demais.length));
+
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Distribuição das 38 iniciativas pelos cinco eixos estratégicos" });
+      svg.appendChild(el("rect", { x: pad.left, y: 4, width: 10, height: 10, rx: 3, fill: "#1A6B43" }));
+      svg.appendChild(el("text", { x: pad.left + 15, y: 13, fill: "#1D1D1F", "font-size": "11.5", "font-weight": "600" }, "Estruturantes (11)"));
+      svg.appendChild(el("rect", { x: pad.left + 135, y: 4, width: 10, height: 10, rx: 3, fill: "#9AD2B6" }));
+      svg.appendChild(el("text", { x: pad.left + 150, y: 13, fill: "#515154", "font-size": "11.5", "font-weight": "600" }, "Demais iniciativas (27)"));
+
+      eixos.forEach((eixo, idx) => {
+        const y = pad.top + 8 + idx * 38;
+        const dLen = eixo.destaques.length;
+        const mLen = eixo.demais.length;
+        const total = dLen + mLen;
+        const wD = (dLen / maxTotal) * plotW;
+        const wM = (mLen / maxTotal) * plotW;
+
+        svg.appendChild(el("text", {
+          x: pad.left - 10,
+          y: y + 17,
+          "text-anchor": "end",
+          fill: "#1D1D1F",
+          "font-size": "12.5",
+          "font-weight": "600"
+        }, `${eixo.codigo} (${eixo.titulo.split(" ")[0].replace(/,$/, "")})`));
+
+        const rD = el("rect", { x: pad.left, y: y + 3, width: wD, height: 20, rx: 5, fill: "#1A6B43" });
+        const rM = el("rect", { x: pad.left + wD + 2, y: y + 3, width: wM, height: 20, rx: 5, fill: "#9AD2B6" });
+        bindPointTooltip(rD, eixo.titulo, `${dLen} entregas estruturantes em destaque`);
+        bindPointTooltip(rM, eixo.titulo, `${mLen} demais iniciativas implementadas`);
+        svg.appendChild(rD);
+        svg.appendChild(rM);
+
+        svg.appendChild(el("text", {
+          x: pad.left + wD + wM + 10,
+          y: y + 18,
+          fill: "#1A6B43",
+          "font-size": "12.5",
+          "font-weight": "700"
+        }, String(total)));
+      });
+
+      containerEixos.innerHTML = "";
+      containerEixos.appendChild(svg);
+    }
+
+    // Contagem de menções por unidade parceira
+    const counts = {};
+    eixos.forEach((eixo) => {
+      [...eixo.destaques, ...eixo.demais].forEach((item) => {
+        item.unidades.forEach((u) => {
+          counts[u] = (counts[u] || 0) + 1;
+        });
+      });
+    });
+
+    const sortedPartners = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+    if (containerParceiros) {
+      const top = sortedPartners.slice(0, 7);
+      const maxP = top[0] ? top[0][1] : 1;
+      const W = 520;
+      const H = top.length * 29 + 16;
+      const pad = { top: 6, right: 40, bottom: 6, left: 168 };
+      const plotW = W - pad.left - pad.right;
+
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Ranking de unidades parceiras nas iniciativas do DECOM" });
+      top.forEach(([unit, count], idx) => {
+        const y = pad.top + idx * 29;
+        const bw = (count / maxP) * plotW;
+        const isActive = activePartner === unit;
+
+        svg.appendChild(el("text", {
+          x: pad.left - 10,
+          y: y + 16,
+          "text-anchor": "end",
+          fill: isActive ? "#1A6B43" : "#1D1D1F",
+          "font-size": "12",
+          "font-weight": isActive ? "700" : "600"
+        }, unit));
+
+        const rect = el("rect", {
+          x: pad.left,
+          y: y + 3,
+          width: Math.max(8, bw),
+          height: 17,
+          rx: 5,
+          fill: isActive ? "#C85A32" : "#1A6B43",
+          style: "cursor:pointer"
+        });
+        rect.addEventListener("click", () => onSelectPartner(unit));
+        bindPointTooltip(rect, unit, `${count} iniciativas em parceria (clique para filtrar)`);
+        svg.appendChild(rect);
+
+        svg.appendChild(el("text", {
+          x: pad.left + bw + 8,
+          y: y + 16,
+          fill: "#515154",
+          "font-size": "12",
+          "font-weight": "700"
+        }, String(count)));
+      });
+
+      containerParceiros.innerHTML = "";
+      containerParceiros.appendChild(svg);
+    }
+
+    if (chipsWrap) {
+      chipsWrap.innerHTML = "";
+      sortedPartners.forEach(([unit, count]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `partner-chip ${activePartner === unit ? "is-active" : ""}`;
+        btn.textContent = `${unit} (${count})`;
+        btn.addEventListener("click", () => onSelectPartner(unit));
+        chipsWrap.appendChild(btn);
+      });
+    }
+  }
+
+  function renderTransicaoTech(container) {
+    const items = window.DECOM_DATA.transicoesTech;
+    const W = 980;
+    const H = 170;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Substituição de sistemas legados pelos novos sistemas no Eixo A" });
+
+    const defs = el("defs");
+    const m = el("marker", { id: "arrow-tech", viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto" });
+    m.appendChild(el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#1A6B43" }));
+    defs.appendChild(m);
+    svg.appendChild(defs);
+
+    const colW = 304;
+    const gap = 34;
+
+    items.forEach((item, i) => {
+      const x = i * (colW + gap);
+      svg.appendChild(el("rect", {
+        x,
+        y: 12,
+        width: colW,
+        height: 142,
+        rx: 18,
+        fill: "#F5F5F7",
+        stroke: "rgba(29,29,31,0.09)"
+      }));
+
+      // Caixa legado
+      svg.appendChild(el("rect", { x: x + 18, y: 34, width: 100, height: 42, rx: 10, fill: "#ffffff", stroke: "#C85A32", "stroke-opacity": "0.5" }));
+      svg.appendChild(el("text", { x: x + 68, y: 60, "text-anchor": "middle", fill: "#C85A32", "font-size": "13.5", "font-weight": "700" }, item.legado));
+
+      // Seta
+      svg.appendChild(el("line", {
+        x1: x + 124,
+        y1: 55,
+        x2: x + 168,
+        y2: 55,
+        stroke: "#1A6B43",
+        "stroke-width": "2.4",
+        "marker-end": "url(#arrow-tech)"
+      }));
+
+      // Caixa novo sistema
+      svg.appendChild(el("rect", { x: x + 176, y: 34, width: 110, height: 42, rx: 10, fill: "#1A6B43" }));
+      svg.appendChild(el("text", { x: x + 231, y: 60, "text-anchor": "middle", fill: "#ffffff", "font-size": "13.5", "font-weight": "700" }, item.novo));
+
+      svg.appendChild(el("text", {
+        x: x + colW / 2,
+        y: 112,
+        "text-anchor": "middle",
+        fill: "#1D1D1F",
+        "font-size": "13",
+        "font-weight": "600"
+      }, item.papel));
+
+      svg.appendChild(el("text", {
+        x: x + colW / 2,
+        y: 134,
+        "text-anchor": "middle",
+        fill: "#6E6E73",
+        "font-size": "11.5"
+      }, "Em produção contínua"));
+    });
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  return {
+    renderComissoesChart,
+    renderServidoresChart,
+    renderProposicoesChart,
+    renderTesouraChart,
+    renderProdutividadeCharts,
+    renderOrganograma,
+    renderProducaoComparativa,
+    renderEventosComposicao,
+    renderEquipeApoioCharts,
+    renderAcoesOverview,
+    renderTransicaoTech
+  };
+})();
