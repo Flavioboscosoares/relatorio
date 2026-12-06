@@ -485,6 +485,49 @@ a {
   border-left: 2px solid rgba(26, 107, 67, 0.22);
 }
 
+/* ==========================================================================
+   Seção de Interlúdio Visual (pós Palavras do diretor)
+   ========================================================================== */
+
+.visual-interlude {
+  position: relative;
+  width: 100%;
+  height: clamp(340px, 64vh, 640px);
+  background: var(--bg-soft);
+  overflow: hidden;
+  overflow-x: clip;
+}
+
+.visual-interlude-media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.visual-interlude-media img {
+  position: relative;
+  top: -9%;
+  width: 100%;
+  height: 118%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0.78;
+  will-change: transform;
+}
+
+.visual-interlude-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.14) 18%,
+    rgba(245, 245, 247, 0.14) 82%,
+    var(--bg-soft) 100%
+  );
+}
+
 .director-quote-mark {
   display: inline-block;
   font-size: 42px;
@@ -1828,6 +1871,10 @@ body.presentation-mode .photo-slot:not(.has-image) {
     object-position: 28% bottom;
   }
 
+  .visual-interlude {
+    height: clamp(240px, 44vh, 360px);
+  }
+
   .data-table {
     font-size: 12px;
   }
@@ -1887,10 +1934,17 @@ body.presentation-mode .photo-slot:not(.has-image) {
   [data-reveal],
   .svg-draw-line,
   .svg-grow-bar,
-  .hero-bg-art img {
+  .hero-bg-art img,
+  .visual-interlude-media img {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+
+  .visual-interlude-media img {
+    top: 0;
+    height: 100%;
+    opacity: 0.78 !important;
   }
 }
 
@@ -1920,6 +1974,10 @@ body.presentation-mode .photo-slot:not(.has-image) {
   .hero-title {
     color: #1d1d1f !important;
     -webkit-text-fill-color: #1d1d1f !important;
+  }
+
+  .visual-interlude {
+    height: 220px;
   }
 
   .section-dark .section-lead,
