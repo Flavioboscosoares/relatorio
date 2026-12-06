@@ -801,9 +801,9 @@ window.DECOM_CHARTS = (function () {
   function renderEquipeApoioCharts(containerGrowth, containerTypes) {
     if (containerGrowth) {
       const items = window.DECOM_DATA.equipeApoioResumo;
-      const W = 540;
+      const W = 560;
       const H = 260;
-      const pad = { top: 24, right: 72, bottom: 20, left: 162 };
+      const pad = { top: 24, right: 126, bottom: 20, left: 162 };
       const plotW = W - pad.left - pad.right;
 
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Crescimento da Equipe de Apoio entre 2025 e 2026" });
