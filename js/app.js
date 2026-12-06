@@ -564,7 +564,7 @@
 
   function initScrollProgress() {
     const bar = document.getElementById("reading-progress");
-    const heroVisual = document.getElementById("hero-visual");
+    const heroBgImg = document.getElementById("hero-bg-img");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let ticking = false;
 
@@ -575,9 +575,9 @@
       const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       if (bar) bar.style.width = `${(ratio * 100).toFixed(2)}%`;
 
-      if (heroVisual && !reduce && window.innerWidth > 1040 && window.scrollY < 700) {
-        const shift = window.scrollY * 0.05;
-        heroVisual.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
+      if (heroBgImg && !reduce && window.innerWidth > 1040 && window.scrollY < 800) {
+        const shift = Math.min(24, window.scrollY * 0.04);
+        heroBgImg.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.03)`;
       }
     };
 

@@ -586,24 +586,8 @@ window.DECOM_DATA = {
     }
   ],
 
-  // Manifesto dos 14 espaços planejados para imagens
+  // Manifesto dos 12 espaços planejados para fotografias (a capa já conta com arte do Congresso Nacional)
   imagens: {
-    "capa-hero": {
-      src: "",
-      arquivoEsperado: "imagens/capa-hero.jpg",
-      proporcao: "16/9",
-      titulo: "Imagem de capa — Câmara dos Deputados / Plenários de Comissão",
-      sugestao: "Foto panorâmica de plenário de comissão ou fachada/arquitetura do Anexo II.",
-      legenda: "Departamento de Comissões — 57ª Legislatura (2023–2026)"
-    },
-    "diretor-flavio": {
-      src: "",
-      arquivoEsperado: "imagens/diretor-flavio.jpg",
-      proporcao: "4/5",
-      titulo: "Retrato — Flávio Bosco Soares",
-      sugestao: "Retrato editorial do Diretor do Departamento de Comissões (proporção vertical 4:5).",
-      legenda: "Flávio Bosco Soares — Diretor do Departamento de Comissões"
-    },
     "contexto-comissoes": {
       src: "",
       arquivoEsperado: "imagens/contexto-comissoes.jpg",

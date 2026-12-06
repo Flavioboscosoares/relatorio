@@ -4,10 +4,10 @@ Salve suas fotografias nesta pasta (`imagens/`) usando os nomes abaixo e depois 
 
 Você também pode testar qualquer foto diretamente pelo navegador clicando ou arrastando a imagem para dentro da moldura correspondente na página.
 
+A capa do relatório já conta com a arte arquitetônica sutil do Congresso Nacional (`imagens/capa-congresso.jpg`). Abaixo estão os 12 espaços disponíveis para fotografias das seções internas:
+
 | Slot | Arquivo sugerido | Proporção | Onde aparece |
 |---|---|---|---|
-| Capa (Hero) | `imagens/capa-hero.jpg` | `16:9` (mín. 1920×1080) | Fundo/destaque da capa inicial |
-| Retrato do Diretor | `imagens/diretor-flavio.jpg` | `4:5` (mín. 800×1000) | Seção 1 — Palavras do diretor |
 | Contexto das Comissões | `imagens/contexto-comissoes.jpg` | `21:9` (mín. 1920×820) | Seção 2 — Faixa editorial de contexto |
 | Eixo A — Tecnologia | `imagens/eixo-a-tecnologia.jpg` | `16:9` (mín. 1440×810) | Seção 4 — Inovação em Sistemas e Tecnologia |
 | Eixo B — Processos | `imagens/eixo-b-processos.jpg` | `16:9` (mín. 1440×810) | Seção 4 — Otimização de Processos e Normativos |
