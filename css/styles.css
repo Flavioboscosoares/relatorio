@@ -283,9 +283,9 @@ a {
 
 .hero {
   position: relative;
-  min-height: clamp(680px, 92vh, 880px);
-  padding-top: calc(var(--nav-height) + clamp(36px, 5vw, 68px));
-  padding-bottom: clamp(190px, 28vh, 300px);
+  min-height: 100vh;
+  padding-top: calc(var(--nav-height) + clamp(24px, 3.2vw, 46px));
+  padding-bottom: clamp(320px, 43vh, 430px);
   background: #08110d;
   color: var(--ink-on-dark);
   display: flex;
@@ -335,23 +335,23 @@ a {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  padding: 6px 14px;
+  gap: 6px 10px;
+  padding: 5px 13px;
   border-radius: 999px;
   background: rgba(8, 17, 13, 0.52);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-on-dark-secondary);
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .hero-title {
   margin: 0;
-  font-size: clamp(34px, 4.4vw, 58px);
+  font-size: clamp(32px, 3.9vw, 52px);
   line-height: 1.05;
   letter-spacing: -0.035em;
   font-weight: 700;
@@ -362,8 +362,8 @@ a {
 }
 
 .hero-subtitle {
-  margin: 16px 0 0;
-  font-size: clamp(18px, 1.9vw, 22px);
+  margin: 12px 0 0;
+  font-size: clamp(17px, 1.75vw, 21px);
   line-height: 1.38;
   font-weight: 500;
   color: var(--ink-on-dark-secondary);
@@ -383,14 +383,14 @@ a {
 }
 
 .hero-highlights {
-  margin-top: 24px;
+  margin-top: 18px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .hero-pill-stat {
-  padding: 14px 16px;
+  padding: 12px 14px;
   border-radius: var(--radius-md);
   background: rgba(8, 17, 13, 0.56);
   backdrop-filter: blur(10px);
@@ -399,7 +399,7 @@ a {
 
 .hero-pill-num {
   display: block;
-  font-size: clamp(20px, 2vw, 26px);
+  font-size: clamp(20px, 1.9vw, 25px);
   font-weight: 700;
   letter-spacing: -0.03em;
   color: #ffffff;
@@ -416,14 +416,14 @@ a {
 
 .hero-pill-label {
   display: block;
-  margin-top: 4px;
-  font-size: 12px;
-  line-height: 1.35;
+  margin-top: 3px;
+  font-size: 11.5px;
+  line-height: 1.32;
   color: var(--ink-on-dark-muted);
 }
 
 .hero-actions {
-  margin-top: 24px;
+  margin-top: 18px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
