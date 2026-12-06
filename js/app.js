@@ -565,8 +565,6 @@
   function initScrollProgress() {
     const bar = document.getElementById("reading-progress");
     const heroBgImg = document.getElementById("hero-bg-img");
-    const interludeImg = document.getElementById("interlude-anexo-img");
-    const interludeSection = document.getElementById("interludio-anexo2");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let ticking = false;
 
@@ -580,16 +578,6 @@
       if (heroBgImg && !reduce && window.innerWidth > 1040 && window.scrollY < 800) {
         const shift = Math.min(24, window.scrollY * 0.04);
         heroBgImg.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0) scale(1.03)`;
-      }
-
-      if (interludeImg && interludeSection && !reduce) {
-        const rect = interludeSection.getBoundingClientRect();
-        const vh = window.innerHeight || 900;
-        if (rect.bottom >= 0 && rect.top <= vh) {
-          const progress = (vh - rect.top) / (vh + rect.height);
-          const offset = (progress - 0.5) * 56;
-          interludeImg.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
-        }
       }
     };
 
