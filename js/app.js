@@ -335,6 +335,160 @@
     }
   }
 
+  function renderTemporariasDestaque() {
+    const container = document.getElementById("temporarias-destaque");
+    const temp = DATA.comissoesTemporariasDestaque;
+    if (!container || !temp) return;
+
+    const gt = temp.reformaTributaria;
+    const pne = temp.pne;
+    const seminariosItem = (pne.frentesTrabalho || []).find((f) => f.id === "seminariosEstaduais");
+    const internasItem = (pne.frentesTrabalho || []).find((f) => f.id === "reunioesTecnicas");
+
+    const agendaIntlHtml = (pne.agendaInternacional || [])
+      .map(
+        (item) => `
+          <div class="temp-compact-item">
+            <strong>${fmtInt(item.quantidade)}</strong>
+            <span>${item.label}</span>
+          </div>
+        `
+      )
+      .join("");
+
+    container.innerHTML = `
+      <div class="section-header temp-section-header">
+        <span class="section-kicker">${temp.kicker}</span>
+        <h3 class="section-title" style="font-size: clamp(26px, 3.2vw, 38px);">${temp.titulo}</h3>
+        <p class="section-lead temp-intro">${temp.introducao}</p>
+      </div>
+
+      <div class="temp-cases-stack">
+        <!-- Caso 1: GT Regulamentação da Reforma Tributária -->
+        <article class="temp-case-card" id="${gt.id}">
+          <div class="temp-case-head">
+            <div class="temp-case-text">
+              <span class="chart-badge">${gt.badge}</span>
+              <h4 class="temp-case-title">${gt.titulo}</h4>
+              <p class="temp-case-desc">${gt.descricao}</p>
+              <div class="temp-callout">${gt.destaqueHistorico}</div>
+            </div>
+            <div class="photo-slot" data-photo-slot="${gt.fotoSlotId}" data-ratio="16/9"></div>
+          </div>
+
+          <div class="temp-mini-kpis">
+            <div class="temp-mini-kpi">
+              <strong>${gt.duracaoTotalTexto}</strong>
+              <span>de trabalho em ${fmtInt(gt.diasFuncionamento)} dias</span>
+            </div>
+            <div class="temp-mini-kpi">
+              <strong>${fmtInt(gt.totalExpositoresRepresentantes)}</strong>
+              <span>expositores e representantes recebidos</span>
+            </div>
+            <div class="temp-mini-kpi">
+              <strong>${gt.custoExpositoresTexto}</strong>
+              <span>custo com expositores e representantes</span>
+            </div>
+            <div class="temp-mini-kpi">
+              <strong>${fmtInt(gt.documentosEscritos)}</strong>
+              <span>documentos de ${fmtInt(gt.entidadesContribuicoesEscritas)} entidades</span>
+            </div>
+          </div>
+
+          <div class="temp-case-body">
+            <div class="temp-subpanel">
+              <div>
+                <div class="temp-subpanel-head">
+                  <h5>Distribuição das ${gt.duracaoTotalTexto} por atividade</h5>
+                  <span>Quantidade de encontros indicada entre parênteses</span>
+                </div>
+                <div class="chart-svg-wrap" id="chart-temp-gt-horas"></div>
+              </div>
+              <p class="temp-panel-footnote">* Mesas de diálogo contabilizam ocorrências simultâneas; duração total inclui reunião de instalação e coletiva de imprensa.</p>
+            </div>
+
+            <div class="temp-subpanel">
+              <div>
+                <div class="temp-subpanel-head">
+                  <h5>Participação social recebida (${fmtInt(gt.totalExpositoresRepresentantes)} pessoas)</h5>
+                  <span>Representantes em mesas de diálogo e expositores em audiências</span>
+                </div>
+                <div class="chart-svg-wrap" id="chart-temp-gt-part"></div>
+              </div>
+              <div class="temp-compact-strip">
+                <div class="temp-compact-item">
+                  <strong>${fmtInt(gt.entidadesContribuicoesEscritas)}</strong>
+                  <span>entidades/especialistas enviaram sugestões por escrito</span>
+                </div>
+                <div class="temp-compact-item">
+                  <strong>${fmtInt(gt.documentosEscritos)}</strong>
+                  <span>documentos recebidos por escrito</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Caso 2: Comissão Especial do PNE -->
+        <article class="temp-case-card" id="${pne.id}">
+          <div class="temp-case-head">
+            <div class="temp-case-text">
+              <span class="chart-badge">${pne.badge}</span>
+              <h4 class="temp-case-title">${pne.titulo}</h4>
+              <p class="temp-case-desc">${pne.descricao}</p>
+            </div>
+            <div class="photo-slot" data-photo-slot="${pne.fotoSlotId}" data-ratio="16/9"></div>
+          </div>
+
+          <div class="temp-mini-kpis">
+            <div class="temp-mini-kpi">
+              <strong>${pne.duracaoReunioesTexto}</strong>
+              <span>de reuniões realizadas</span>
+            </div>
+            <div class="temp-mini-kpi">
+              <strong>${fmtInt(pne.totalEmendas)}</strong>
+              <span>emendas parlamentares analisadas</span>
+            </div>
+            <div class="temp-mini-kpi">
+              <strong>${fmtInt(pne.expositoresOuvidos)}</strong>
+              <span>expositores ouvidos</span>
+            </div>
+            <div class="temp-mini-kpi">
+              <strong>${fmtInt(seminariosItem ? seminariosItem.quantidade : 27)}</strong>
+              <span>seminários estaduais (todas as UFs)</span>
+            </div>
+          </div>
+
+          <div class="temp-case-body">
+            <div class="temp-subpanel">
+              <div>
+                <div class="temp-subpanel-head">
+                  <h5>Composição das ${fmtInt(pne.totalEmendas)} emendas parlamentares</h5>
+                  <span>Projeto de Lei vs. Substitutivo do Relator</span>
+                </div>
+                <div class="chart-svg-wrap" id="chart-temp-pne-emendas"></div>
+              </div>
+              <div class="temp-compact-strip">
+                ${agendaIntlHtml}
+              </div>
+            </div>
+
+            <div class="temp-subpanel">
+              <div>
+                <div class="temp-subpanel-head">
+                  <h5>Frentes de debate e articulação técnica</h5>
+                  <span>Reuniões, seminários estaduais e audiências</span>
+                </div>
+                <div class="chart-svg-wrap" id="chart-temp-pne-frentes"></div>
+              </div>
+              <p class="temp-panel-footnote">${internasItem ? `Reuniões técnicas internas (${fmtInt(internasItem.quantidade)}): Presidente, Relator, Secretaria da Comissão e Consultoria Legislativa.` : ""}</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    `;
+  }
+
   /* ------------------------------------------------------------------------
      Seção 4 — Renderização dos 5 Eixos Estratégicos e Filtro por Parceiro
      ------------------------------------------------------------------------ */
@@ -597,10 +751,149 @@
   /* ------------------------------------------------------------------------
      Inicialização geral
      ------------------------------------------------------------------------ */
+  function setBoundText(key, text) {
+    document.querySelectorAll(`[data-bind="${key}"]`).forEach((node) => {
+      node.textContent = text;
+    });
+  }
+
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString("pt-BR");
+  }
+
+  function fmtDec(n, digits = 1) {
+    return Number(n).toLocaleString("pt-BR", {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+  }
+
+  function fmtSigned(n) {
+    return `${n > 0 ? "+" : ""}${n}`;
+  }
+
+  function renderBoundMetrics() {
+    // 1. Pílulas da Capa (hero-highlights)
+    const comissoes = DATA.series.comissoes || [];
+    const comLast = comissoes[comissoes.length - 1];
+    const comJumpIdx = comissoes.findIndex((p, i) => i > 0 && p.valor > comissoes[i - 1].valor && p.ano >= 2023);
+    const comBase = comJumpIdx > 0 ? comissoes[comJumpIdx - 1] : comissoes[0];
+    if (comBase && comLast) {
+      const comPct = comBase.valor > 0 ? Math.round(((comLast.valor - comBase.valor) / comBase.valor) * 100) : 0;
+      const totalSec = comLast.valor + (DATA.meta.secretariasExtras || 0);
+      setBoundText("hero-comissoes-num", `${fmtInt(comBase.valor)} → ${fmtInt(comLast.valor)}`);
+      setBoundText("hero-comissoes-label", `Comissões permanentes (${fmtSigned(comPct)}% / ${fmtInt(totalSec)} secretarias)`);
+    }
+
+    const props = DATA.series.proposicoesAprovadas || [];
+    const propPeak = props.reduce((best, p) => (!best || p.valor >= best.valor ? p : best), null);
+    if (propPeak) {
+      setBoundText("hero-proposicoes-num", fmtInt(propPeak.valor));
+      setBoundText("hero-proposicoes-label", `Proposições aprovadas conclusivamente em ${propPeak.ano}`);
+    }
+
+    const servs = DATA.series.servidores || [];
+    const servFirst = servs[0];
+    const servLast = servs[servs.length - 1];
+    if (servFirst && servLast) {
+      const servPct = servFirst.valor > 0 ? Math.round(((servLast.valor - servFirst.valor) / servFirst.valor) * 100) : 0;
+      setBoundText("hero-servidores-num", `${fmtInt(servFirst.valor)} → ${fmtInt(servLast.valor)}`);
+      setBoundText("hero-servidores-label", `Servidores efetivos desde ${servFirst.ano} (${fmtSigned(servPct)}%)`);
+    }
+
+    // 2. Cards derivados (Seção 2)
+    const servCom = DATA.series.servidoresPorComissao || [];
+    if (servCom.length >= 2) {
+      const scFirst = servCom[0];
+      const scLast = servCom[servCom.length - 1];
+      const scPct = scFirst.valor > 0 ? ((scLast.valor - scFirst.valor) / scFirst.valor) * 100 : 0;
+      const verb = scPct <= 0 ? "Redução" : "Variação";
+      setBoundText("derived-serv-com-val", `${fmtDec(scFirst.valor, 1)} → ${fmtDec(scLast.valor, 1)}`);
+      setBoundText(
+        "derived-serv-com-caption",
+        `${verb} de ${fmtDec(Math.abs(scPct), 1)}% na razão de servidores efetivos por comissão permanente entre ${scFirst.ano} (${fmtInt(scFirst.servidores)} ÷ ${fmtInt(scFirst.comissoes)}) e ${scLast.ano} (${fmtInt(scLast.servidores)} ÷ ${fmtInt(scLast.comissoes)}).`
+      );
+    }
+
+    const propServ = DATA.series.proposicoesPorServidor || [];
+    if (propServ.length >= 2) {
+      const psFirst = propServ[0];
+      const psLast = propServ[propServ.length - 1];
+      const psPct = psFirst.valor > 0 ? Math.round(((psLast.valor - psFirst.valor) / psFirst.valor) * 100) : 0;
+      const verb = psPct >= 0 ? "Aumento" : "Redução";
+      setBoundText("derived-prop-serv-val", `${fmtDec(psFirst.valor, 2)} → ${fmtDec(psLast.valor, 2)}`);
+      setBoundText(
+        "derived-prop-serv-caption",
+        `${verb} de ${Math.abs(psPct)}% na produção conclusiva por servidor efetivo entre ${psFirst.ano} (${fmtInt(psFirst.proposicoes)} ÷ ${fmtInt(psFirst.servidores)}) e ${psLast.ano} (${fmtInt(psLast.proposicoes)} ÷ ${fmtInt(psLast.servidores)}).`
+      );
+    }
+
+    // 3. Composição de Eventos e Convidados (Seção 3)
+    const eventos = DATA.tabelaEventos || [];
+    const findEv = (id) => eventos.find((r) => r.id === id);
+    const totalEvRow = findEv("reunioesTotais");
+    const delibRow = findEv("reunioesDeliberativas");
+    const audRow = findEv("audienciasOutros");
+    const convRow = findEv("convidadosOuvidos");
+    const yearKeys = [
+      { ano: 2026, key: "v2026" },
+      { ano: 2025, key: "v2025" },
+      { ano: 2024, key: "v2024" },
+      { ano: 2023, key: "v2023" }
+    ];
+    const compYear = yearKeys.find(
+      (y) => delibRow && audRow && typeof delibRow[y.key] === "number" && typeof audRow[y.key] === "number"
+    );
+    if (compYear) {
+      const totalReunioes = totalEvRow && typeof totalEvRow[compYear.key] === "number"
+        ? totalEvRow[compYear.key]
+        : delibRow[compYear.key] + audRow[compYear.key];
+      setBoundText("eventos-comp-title", `Perfil das ${fmtInt(totalReunioes)} reuniões em ${compYear.ano}`);
+    }
+    const convYear = yearKeys.find((y) => convRow && typeof convRow[y.key] === "number");
+    if (convYear) {
+      setBoundText("eventos-convidados-val", fmtInt(convRow[convYear.key]));
+      setBoundText("eventos-convidados-label", `Convidados ouvidos em reuniões e audiências públicas em ${convYear.ano}`);
+    }
+
+    // 4. Equipe de Apoio (Seção 3)
+    const apoioPcts = (DATA.equipeApoioResumo || [])
+      .filter((r) => r.v2025 > 0 && typeof r.v2026 === "number")
+      .map((r) => Math.round(((r.v2026 - r.v2025) / r.v2025) * 100));
+    if (apoioPcts.length > 0) {
+      const minP = Math.min(...apoioPcts);
+      const maxP = Math.max(...apoioPcts);
+      setBoundText(
+        "apoio-crescimento-badge",
+        minP === maxP ? `${fmtSigned(minP)}%` : `${fmtSigned(minP)}% a ${fmtSigned(maxP)}%`
+      );
+    }
+    const tipos = DATA.equipeApoioTipos || [];
+    const sumT25 = tipos.reduce((s, r) => s + r.v2025, 0);
+    const sumT26 = tipos.reduce((s, r) => s + r.v2026, 0);
+    setBoundText("apoio-tipos-subtitle", `Comparativo detalhado por categoria (${fmtInt(sumT25)} em 2025 → ${fmtInt(sumT26)} em 2026)`);
+
+    // 5. COATA (Seção 3)
+    (DATA.coata || []).forEach((item, idx) => {
+      setBoundText(`coata-val-${idx}`, fmtInt(item.quantidade));
+      setBoundText(`coata-label-${idx}`, item.indicador);
+    });
+
+    // 6. Resumo dos Eixos (Seção 4)
+    const eixos = DATA.eixos || [];
+    const totalDest = eixos.reduce((s, e) => s + e.destaques.length, 0);
+    const totalDem = eixos.reduce((s, e) => s + e.demais.length, 0);
+    setBoundText("acoes-total-title", `Distribuição das ${fmtInt(totalDest + totalDem)} iniciativas por eixo estratégico`);
+    setBoundText("acoes-total-subtitle", `${fmtInt(totalDest)} entregas estruturantes em destaque + ${fmtInt(totalDem)} demais iniciativas implementadas`);
+    setBoundText("acoes-eixos-badge", `${eixos.length} Eixos`);
+  }
+
   function init() {
+    renderBoundMetrics();
     renderKPIs();
     renderYearMatrixTable("table-proposicoes-wrap", "Proposições", DATA.tabelaProposicoes);
     renderYearMatrixTable("table-eventos-wrap", "Eventos", DATA.tabelaEventos);
+    renderTemporariasDestaque();
     renderApoioTables();
     renderEixos();
 
@@ -615,6 +908,12 @@
     CHARTS.renderOrganograma(document.getElementById("chart-organograma"));
     CHARTS.renderProducaoComparativa(document.getElementById("chart-volume-comparativo"), activeVolumeMode);
     CHARTS.renderEventosComposicao(document.getElementById("chart-eventos-composicao"));
+    CHARTS.renderTemporariasCharts(
+      document.getElementById("chart-temp-gt-horas"),
+      document.getElementById("chart-temp-gt-part"),
+      document.getElementById("chart-temp-pne-emendas"),
+      document.getElementById("chart-temp-pne-frentes")
+    );
     CHARTS.renderEquipeApoioCharts(
       document.getElementById("chart-apoio-crescimento"),
       document.getElementById("chart-apoio-tipos")

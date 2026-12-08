@@ -23,6 +23,77 @@ window.DECOM_CHARTS = (function () {
     });
   }
 
+  function fmtSigned(n) {
+    return `${n > 0 ? "+" : ""}${n}`;
+  }
+
+  function computeNiceAxis(values, options = {}) {
+    const {
+      tickCount = 4,
+      minFloor = null,
+      includeZero = false,
+      padTopRatio = 0.22,
+      padBottomRatio = 0.16
+    } = options;
+
+    const valid = (values || []).filter((v) => typeof v === "number" && !Number.isNaN(v));
+    if (valid.length === 0) {
+      return { yMin: 0, yMax: 100, yTicks: [0, 25, 50, 75, 100] };
+    }
+
+    let dataMin = Math.min(...valid);
+    let dataMax = Math.max(...valid);
+    if (includeZero) {
+      dataMin = Math.min(0, dataMin);
+      dataMax = Math.max(0, dataMax);
+    }
+
+    const span = dataMax - dataMin || Math.max(Math.abs(dataMax) * 0.2, 1);
+    let rawMin = dataMin - span * padBottomRatio;
+    let rawMax = dataMax + span * padTopRatio;
+    if (minFloor !== null && rawMin < minFloor) {
+      rawMin = minFloor;
+    }
+    if (includeZero && dataMin === 0) {
+      rawMin = 0;
+    }
+
+    const rawSpan = Math.max(rawMax - rawMin, 1e-6);
+    const roughStep = rawSpan / Math.max(tickCount, 2);
+    const mag = Math.pow(10, Math.floor(Math.log10(roughStep)));
+    const residual = roughStep / mag;
+
+    let niceMult = 1;
+    if (residual <= 1) niceMult = 1;
+    else if (residual <= 1.5) niceMult = 1.5;
+    else if (residual <= 2) niceMult = 2;
+    else if (residual <= 2.5) niceMult = 2.5;
+    else if (residual <= 5) niceMult = 5;
+    else niceMult = 10;
+
+    const step = niceMult * mag;
+    let yMin = Math.floor(rawMin / step) * step;
+    if (minFloor !== null && yMin < minFloor) {
+      yMin = minFloor;
+    }
+    let yMax = Math.ceil(rawMax / step) * step;
+    if (yMax - dataMax < span * 0.14) {
+      yMax += step * 0.5;
+    }
+    if (yMax <= yMin) {
+      yMax = yMin + step;
+    }
+
+    const yTicks = [];
+    const startTick = Math.ceil((yMin - 1e-9) / step) * step;
+    for (let t = startTick; t <= yMax + 1e-9; t += step) {
+      yTicks.push(Number(t.toFixed(6)));
+      if (yTicks.length > 10) break;
+    }
+
+    return { yMin: Number(yMin.toFixed(6)), yMax: Number(yMax.toFixed(6)), yTicks };
+  }
+
   function el(tag, attrs = {}, text) {
     const node = document.createElementNS(NS, tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -94,20 +165,31 @@ window.DECOM_CHARTS = (function () {
      ------------------------------------------------------------------------ */
   function buildLineAreaChart(container, config) {
     const {
-      points,
-      yMin,
-      yMax,
-      yTicks,
+      points = [],
       color = "#1A6B43",
       dark = false,
       valueFormatter = fmtInt,
       callout,
-      height = 310
+      height = 310,
+      axisOptions = {}
     } = config;
+
+    if (!points || points.length === 0) {
+      container.innerHTML = "";
+      return;
+    }
+
+    const autoAxis = computeNiceAxis(
+      points.map((p) => p.valor),
+      axisOptions
+    );
+    const yMin = config.yMin !== undefined ? config.yMin : autoAxis.yMin;
+    const yMax = config.yMax !== undefined ? config.yMax : autoAxis.yMax;
+    const yTicks = config.yTicks !== undefined ? config.yTicks : autoAxis.yTicks;
 
     const W = 640;
     const H = height;
-    const pad = { top: 46, right: 34, bottom: 44, left: 58 };
+    const pad = { top: callout ? 56 : 42, right: 34, bottom: 44, left: 58 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
@@ -117,7 +199,8 @@ window.DECOM_CHARTS = (function () {
       if (maxX === minX) return pad.left + plotW / 2;
       return pad.left + 14 + ((ano - minX) / (maxX - minX)) * (plotW - 24);
     };
-    const yScale = (val) => pad.top + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
+    const ySpan = Math.max(yMax - yMin, 1e-6);
+    const yScale = (val) => pad.top + plotH - ((val - yMin) / ySpan) * plotH;
 
     const svg = el("svg", {
       viewBox: `0 0 ${W} ${H}`,
@@ -252,106 +335,141 @@ window.DECOM_CHARTS = (function () {
      Gráficos 1, 2 e 3 + Novo Gráfico 1 (Efeito Tesoura)
      ------------------------------------------------------------------------ */
   function renderComissoesChart(container) {
+    const points = window.DECOM_DATA.series.comissoes;
+    const first = points[0];
+    const last = points[points.length - 1];
+    const jumpIdx = points.findIndex((p, i) => i > 0 && p.valor > points[i - 1].valor && p.ano >= 2023);
+    const basePoint = jumpIdx > 0 ? points[jumpIdx - 1] : first;
+    const jumpPoint = jumpIdx > 0 ? points[jumpIdx] : last;
+    const pct = basePoint.valor > 0 ? Math.round(((last.valor - basePoint.valor) / basePoint.valor) * 100) : 0;
+    const totalSec = last.valor + (window.DECOM_DATA.meta.secretariasExtras || 0);
+    const calloutTexto = jumpPoint.ano === 2023
+      ? `Res. 1/2023: ${fmtSigned(pct)}%`
+      : `${jumpPoint.ano}: ${fmtSigned(pct)}%`;
+
     container.innerHTML = `
       <div class="chart-header">
         <div>
-          <h3 class="chart-title">Evolução das Comissões Permanentes na Câmara (2015–2026)</h3>
+          <h3 class="chart-title">Evolução das Comissões Permanentes na Câmara (${first.ano}–${last.ano})</h3>
           <p class="chart-subtitle">Resolução nº 1/2023 promoveu a maior expansão da década</p>
         </div>
-        <span class="chart-badge">25 → 30 (+20%) • 32 secretarias</span>
+        <span class="chart-badge">${fmtInt(basePoint.valor)} → ${fmtInt(last.valor)} (${fmtSigned(pct)}%) • ${fmtInt(totalSec)} secretarias</span>
       </div>
       <div class="chart-svg-wrap" id="stage-svg-slot"></div>
-      <p class="chart-caption">Gráfico 1 – Evolução das comissões permanentes na Câmara dos Deputados (2015–2026). Com CMO e Parlasul, o DECOM responde por 32 Secretarias Executivas.</p>
+      <p class="chart-caption">Gráfico 1 – Evolução das comissões permanentes na Câmara dos Deputados (${first.ano}–${last.ano}). Com CMO e Parlasul, o DECOM responde por ${fmtInt(totalSec)} Secretarias Executivas.</p>
     `;
     buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
-      points: window.DECOM_DATA.series.comissoes,
-      yMin: 18,
-      yMax: 34,
-      yTicks: [18, 22, 26, 30, 34],
+      points,
+      axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.25, padBottomRatio: 0.25 },
       color: "#1A6B43",
-      callout: { ano: 2023, texto: "Res. 1/2023: +20%" },
-      ariaLabel: "Evolução das comissões permanentes na Câmara dos Deputados de 2015 a 2026"
+      callout: { ano: jumpPoint.ano, texto: calloutTexto },
+      ariaLabel: `Evolução das comissões permanentes na Câmara dos Deputados de ${first.ano} a ${last.ano}`
     });
   }
 
   function renderServidoresChart(container) {
+    const points = window.DECOM_DATA.series.servidores;
+    const first = points[0];
+    const legStart = points.find((p) => p.ano === 2023) || first;
+    const last = points[points.length - 1];
+    const diffLeg = last.valor - legStart.valor;
+    const pctLeg = legStart.valor > 0 ? Math.round((diffLeg / legStart.valor) * 100) : 0;
+    const diffAll = last.valor - first.valor;
+    const pctAll = first.valor > 0 ? Math.round((diffAll / first.valor) * 100) : 0;
+
     container.innerHTML = `
       <div class="chart-header">
         <div>
-          <h3 class="chart-title">Evolução do Total Geral de Servidores Efetivos — DECOM (2019–2026)</h3>
+          <h3 class="chart-title">Evolução do Total Geral de Servidores Efetivos — DECOM (${first.ano}–${last.ano})</h3>
           <p class="chart-subtitle">Trajetória contínua de redução mesmo com nomeações recentes</p>
         </div>
-        <span class="chart-badge is-terracotta">-17 na legislatura (-8%) • -41 desde 2019 (-17%)</span>
+        <span class="chart-badge is-terracotta">${fmtSigned(diffLeg)} na legislatura (${fmtSigned(pctLeg)}%) • ${fmtSigned(diffAll)} desde ${first.ano} (${fmtSigned(pctAll)}%)</span>
       </div>
       <div class="chart-svg-wrap" id="stage-svg-slot"></div>
-      <p class="chart-caption">Gráfico 2 – Evolução do total de servidores efetivos do DECOM (2019–2026).</p>
+      <p class="chart-caption">Gráfico 2 – Evolução do total de servidores efetivos do DECOM (${first.ano}–${last.ano}).</p>
     `;
     buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
-      points: window.DECOM_DATA.series.servidores,
-      yMin: 195,
-      yMax: 266,
-      yTicks: [200, 220, 240, 260],
+      points,
+      axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.28, padBottomRatio: 0.18 },
       color: "#C85A32",
-      callout: { ano: 2026, texto: "-41 servidores (-17%)" },
-      ariaLabel: "Evolução do total de servidores efetivos do DECOM de 2019 a 2026"
+      callout: { ano: last.ano, texto: `${fmtSigned(diffAll)} servidores (${fmtSigned(pctAll)}%)` },
+      ariaLabel: `Evolução do total de servidores efetivos do DECOM de ${first.ano} a ${last.ano}`
     });
   }
 
   function renderProposicoesChart(container) {
+    const points = window.DECOM_DATA.series.proposicoesAprovadas;
+    const first = points[0];
+    const last = points[points.length - 1];
+    const refPoint = points.find((p) => p.ano === 2022) || points[Math.max(0, points.length - 2)];
+    const peak = points.reduce((best, p) => (p.valor >= best.valor ? p : best), points[0]);
+    const pctRef = refPoint.valor > 0 ? Math.round(((peak.valor - refPoint.valor) / refPoint.valor) * 100) : 0;
+    const pctFirst = first.valor > 0 ? Math.round(((peak.valor - first.valor) / first.valor) * 100) : 0;
+
     container.innerHTML = `
       <div class="chart-header">
         <div>
-          <h3 class="chart-title">Proposições Aprovadas Conclusivamente nas Comissões (2017–2025)</h3>
+          <h3 class="chart-title">Proposições Aprovadas Conclusivamente nas Comissões (${first.ano}–${last.ano})</h3>
           <p class="chart-subtitle">Maior volume da série histórica registrada pela Câmara</p>
         </div>
-        <span class="chart-badge">+37% vs. 2022 • +123% vs. 2017</span>
+        <span class="chart-badge">${fmtSigned(pctRef)}% vs. ${refPoint.ano} • ${fmtSigned(pctFirst)}% vs. ${first.ano}</span>
       </div>
       <div class="chart-svg-wrap" id="stage-svg-slot"></div>
-      <p class="chart-caption">Gráfico 3 – Proposições aprovadas conclusivamente nas comissões (2017–2025).</p>
+      <p class="chart-caption">Gráfico 3 – Proposições aprovadas conclusivamente nas comissões (${first.ano}–${last.ano}).</p>
     `;
     buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
-      points: window.DECOM_DATA.series.proposicoesAprovadas,
-      yMin: 200,
-      yMax: 760,
-      yTicks: [200, 350, 500, 650],
+      points,
+      axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.18 },
       color: "#1A6B43",
-      callout: { ano: 2025, texto: "Recorde: 670 (+37%)" },
-      ariaLabel: "Proposições aprovadas conclusivamente nas comissões de 2017 a 2025"
+      callout: { ano: peak.ano, texto: `Recorde: ${fmtInt(peak.valor)} (${fmtSigned(pctRef)}%)` },
+      ariaLabel: `Proposições aprovadas conclusivamente nas comissões de ${first.ano} a ${last.ano}`
     });
   }
 
   function renderTesouraChart(container) {
+    const data = window.DECOM_DATA.series.efeitoTesoura;
+    const propSeries = data.series.find((s) => s.id === "proposicoes");
+    const servSeries = data.series.find((s) => s.id === "servidores");
+    const propLast = propSeries && propSeries.pontos.length ? propSeries.pontos[propSeries.pontos.length - 1] : { pct: 0 };
+    const servLast = servSeries && servSeries.pontos.length ? servSeries.pontos[servSeries.pontos.length - 1] : { pct: 0 };
+
     container.innerHTML = `
       <div class="chart-header">
         <div>
           <h3 class="chart-title">Efeito Tesoura: Demanda Legislativa × Força de Trabalho</h3>
           <p class="chart-subtitle">Variação percentual acumulada em relação ao início de cada série</p>
         </div>
-        <span class="chart-badge">+123% produção vs. -17% efetivo</span>
+        <span class="chart-badge">${fmtSigned(Math.round(propLast.pct))}% produção vs. ${fmtSigned(Math.round(servLast.pct))}% efetivo</span>
       </div>
       <div class="chart-svg-wrap" id="stage-svg-slot"></div>
       <p class="chart-caption">Síntese analítica construída com as séries dos Gráficos 1, 2 e 3: enquanto as entregas e os colegiados cresceram, o quadro efetivo retraiu.</p>
     `;
 
     const slot = container.querySelector("#stage-svg-slot");
-    const data = window.DECOM_DATA.series.efeitoTesoura;
     const W = 640;
     const H = 330;
     const pad = { top: 34, right: 34, bottom: 58, left: 54 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
-    const minX = 2017;
-    const maxX = 2026;
-    const yMin = -30;
-    const yMax = 140;
-    const xScale = (ano) => pad.left + ((ano - minX) / (maxX - minX)) * plotW;
-    const yScale = (pct) => pad.top + plotH - ((pct - yMin) / (yMax - yMin)) * plotH;
+    const minX = Math.min(...data.anos);
+    const maxX = Math.max(...data.anos);
+    const allPcts = data.series.flatMap((s) => s.pontos.map((p) => p.pct));
+    const { yMin, yMax, yTicks } = computeNiceAxis(allPcts, {
+      includeZero: true,
+      tickCount: 5,
+      padTopRatio: 0.16,
+      padBottomRatio: 0.18
+    });
+
+    const xScale = (ano) => (maxX === minX ? pad.left + plotW / 2 : pad.left + ((ano - minX) / (maxX - minX)) * plotW);
+    const ySpan = Math.max(yMax - yMin, 1e-6);
+    const yScale = (pct) => pad.top + plotH - ((pct - yMin) / ySpan) * plotH;
 
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Gráfico comparativo de variação percentual (Efeito Tesoura)" });
     const zeroY = yScale(0);
 
-    [-20, 0, 40, 80, 120].forEach((tick) => {
+    yTicks.forEach((tick) => {
       const y = yScale(tick);
       svg.appendChild(el("line", {
         x1: pad.left,
@@ -368,10 +486,10 @@ window.DECOM_CHARTS = (function () {
         fill: "#6E6E73",
         "font-size": "11.5",
         "font-weight": tick === 0 ? "700" : "500"
-      }, `${tick > 0 ? "+" : ""}${tick}%`));
+      }, `${tick > 0 ? "+" : ""}${Math.round(tick)}%`));
     });
 
-    [2017, 2019, 2021, 2022, 2023, 2024, 2025, 2026].forEach((ano) => {
+    data.anos.forEach((ano) => {
       svg.appendChild(el("text", {
         x: xScale(ano),
         y: pad.top + plotH + 22,
@@ -383,6 +501,7 @@ window.DECOM_CHARTS = (function () {
 
     // Área sutil entre a linha de proposições e a linha zero (e entre zero e servidores)
     data.series.forEach((s) => {
+      if (!s.pontos || s.pontos.length === 0) return;
       const coords = s.pontos.map((p) => ({ ...p, x: xScale(p.ano), y: yScale(p.pct) }));
       const d = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
       const areaD = `${d} L ${coords[coords.length - 1].x.toFixed(1)} ${zeroY.toFixed(1)} L ${coords[0].x.toFixed(1)} ${zeroY.toFixed(1)} Z`;
@@ -436,16 +555,26 @@ window.DECOM_CHARTS = (function () {
       });
     });
 
-    // Legenda compacta com folga horizontal
-    const legItems = [
-      { label: "Proposições (+123%)", color: "#1A6B43", x: 54 },
-      { label: "Comissões (+20%)", color: "#2B8A5B", x: 244 },
-      { label: "Servidores efetivos (-17%)", color: "#C85A32", x: 420 }
-    ];
-    legItems.forEach((item) => {
+    // Legenda compacta dinâmica com folga horizontal
+    const shortLabels = {
+      proposicoes: "Proposições",
+      comissoes: "Comissões",
+      servidores: "Servidores efetivos"
+    };
+    const legPositions = [54, 244, 420];
+    data.series.forEach((s, idx) => {
+      const lastPt = s.pontos[s.pontos.length - 1];
+      const pctTxt = lastPt ? `${fmtSigned(Math.round(lastPt.pct))}%` : "0%";
+      const x = legPositions[idx] || 54 + idx * 185;
       const gy = H - 14;
-      svg.appendChild(el("circle", { cx: item.x, cy: gy - 4, r: 4.5, fill: item.color }));
-      svg.appendChild(el("text", { x: item.x + 10, y: gy, fill: "#424245", "font-size": "11.5", "font-weight": "600" }, item.label));
+      svg.appendChild(el("circle", { cx: x, cy: gy - 4, r: 4.5, fill: s.corClara }));
+      svg.appendChild(el("text", {
+        x: x + 10,
+        y: gy,
+        fill: "#424245",
+        "font-size": "11.5",
+        "font-weight": "600"
+      }, `${shortLabels[s.id] || s.label} (${pctTxt})`));
     });
 
     slot.appendChild(svg);
@@ -456,40 +585,43 @@ window.DECOM_CHARTS = (function () {
      ------------------------------------------------------------------------ */
   function renderProdutividadeCharts(containerServCom, containerPropServ) {
     if (containerServCom) {
-      const pts = window.DECOM_DATA.series.servidoresPorComissao.map((d) => ({
+      const raw = window.DECOM_DATA.series.servidoresPorComissao;
+      const firstAno = raw[0]?.ano;
+      const lastAno = raw[raw.length - 1]?.ano;
+      const pts = raw.map((d) => ({
         ano: d.ano,
         valor: d.valor,
-        destaque: d.ano === 2019 || d.ano === 2023 || d.ano === 2026,
+        destaque: d.ano === firstAno || d.ano === 2023 || d.ano === lastAno,
         nota: `${fmtInt(d.servidores)} servidores ÷ ${d.comissoes} comissões`
       }));
       buildLineAreaChart(containerServCom, {
         points: pts,
-        yMin: 6,
-        yMax: 11.2,
-        yTicks: [6, 7.5, 9, 10.5],
+        axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.2 },
         color: "#C85A32",
         valueFormatter: (v) => fmtDec(v, 1),
         height: 250,
-        ariaLabel: "Servidores efetivos por comissão permanente de 2019 a 2026"
+        ariaLabel: `Servidores efetivos por comissão permanente de ${firstAno} a ${lastAno}`
       });
     }
 
     if (containerPropServ) {
-      const pts = window.DECOM_DATA.series.proposicoesPorServidor.map((d) => ({
+      const raw = window.DECOM_DATA.series.proposicoesPorServidor;
+      const firstAno = raw[0]?.ano;
+      const lastAno = raw[raw.length - 1]?.ano;
+      const maxVal = Math.max(...raw.map((d) => d.valor));
+      const pts = raw.map((d) => ({
         ano: d.ano,
         valor: d.valor,
-        destaque: d.ano === 2019 || d.ano === 2025,
+        destaque: d.ano === firstAno || d.valor === maxVal || d.ano === lastAno,
         nota: `${fmtInt(d.proposicoes)} proposições ÷ ${fmtInt(d.servidores)} servidores`
       }));
       buildLineAreaChart(containerPropServ, {
         points: pts,
-        yMin: 1.4,
-        yMax: 3.65,
-        yTicks: [1.5, 2.2, 2.9, 3.6],
+        axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.2 },
         color: "#1A6B43",
         valueFormatter: (v) => fmtDec(v, 2),
         height: 250,
-        ariaLabel: "Proposições aprovadas por servidor efetivo de 2019 a 2025"
+        ariaLabel: `Proposições aprovadas por servidor efetivo de ${firstAno} a ${lastAno}`
       });
     }
   }
@@ -572,16 +704,23 @@ window.DECOM_CHARTS = (function () {
     matrixGroup.appendChild(projectPath);
     svg.appendChild(matrixGroup);
 
-    // Nós do organograma
+    // Nós do organograma com números lidos de window.DECOM_DATA
+    const DATA = window.DECOM_DATA;
+    const coataEv = DATA.coata.find((c) => c.id === "eventosApoiados")?.quantidade || 0;
+    const coataProc = DATA.coata.find((c) => c.id === "processosDespachados")?.quantidade || 0;
+    const lastCom = DATA.series.comissoes[DATA.series.comissoes.length - 1]?.valor || 30;
+    const apoioAtend = DATA.equipeApoioResumo.find((r) => r.id === "solicitacoesAtendidas");
+    const apoioHoras = DATA.equipeApoioResumo.find((r) => r.id === "horasAtendimento");
+
     const nodes = [
       { id: "diretor", x: 225, y: 20, w: 270, h: 52, title: "Diretor do Departamento", fill: "#1A6B43", stroke: "#1A6B43", ink: "#ffffff", desc: "Direção estratégica e integração com a SGM." },
       { id: "coper", x: 34, y: 122, w: 136, h: 46, title: "COPER", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Coordenação de Comissões Permanentes." },
       { id: "cotem", x: 216, y: 122, w: 136, h: 46, title: "COTEM", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Coordenação de Comissões Temporárias." },
-      { id: "coata", x: 380, y: 122, w: 136, h: 46, title: "COATA", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Apoio técnico e administrativo (500 eventos, 800 processos)." },
+      { id: "coata", x: 380, y: 122, w: 136, h: 46, title: "COATA", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: `Apoio técnico e administrativo (${fmtInt(coataEv)} eventos, ${fmtInt(coataProc)} processos).` },
       { id: "assessoria", x: 538, y: 122, w: 134, h: 46, title: "Assessoria", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Articulação técnica e projetos prioritários." },
-      { id: "sec-perm", x: 16, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões permanentes", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: "30 secretarias permanentes + apoio CMO e Parlasul." },
+      { id: "sec-perm", x: 16, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões permanentes", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: `${fmtInt(lastCom)} secretarias permanentes + apoio CMO e Parlasul.` },
       { id: "sec-temp", x: 198, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões temporárias", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Comissões especiais, externas e CPIs." },
-      { id: "equipe", x: 530, y: 202, w: 146, h: 68, title: "Equipe de apoio\n5 servidores", fill: "#E8F4EE", stroke: "#1A6B43", ink: "#114B2F", desc: "Atuação matricial sob demanda: 94 atendimentos e 222h08min em 2026." }
+      { id: "equipe", x: 530, y: 202, w: 146, h: 68, title: "Equipe de apoio\n5 servidores", fill: "#E8F4EE", stroke: "#1A6B43", ink: "#114B2F", desc: `Atuação matricial sob demanda: ${apoioAtend ? apoioAtend.v2026Texto : "—"} atendimentos e ${apoioHoras ? apoioHoras.v2026Texto : "—"} em 2026.` }
     ];
 
     const nodeEls = [];
@@ -671,27 +810,46 @@ window.DECOM_CHARTS = (function () {
   }
 
   /* ------------------------------------------------------------------------
-     Novo Gráfico 3: Salto 2024 vs 2025 (Proposições | Eventos) + Composição
+     Novo Gráfico 3: Comparativo Anual (Proposições | Eventos) + Composição
      ------------------------------------------------------------------------ */
   function renderProducaoComparativa(container, mode = "proposicoes") {
     const raw = mode === "eventos"
       ? window.DECOM_DATA.tabelaEventos
       : window.DECOM_DATA.tabelaProposicoes;
 
-    // Mantém apenas linhas que tenham pelo menos 2024 e 2025 preenchidos (ou múltiplos anos)
-    const rows = raw.filter((r) => r.v2024 !== null && r.v2025 !== null);
-    const years = [
+    const allYearDefs = [
       { key: "v2023", label: "2023", color: "#528E70" },
       { key: "v2024", label: "2024", color: "#6E8579" },
       { key: "v2025", label: "2025", color: "#34B374" },
       { key: "v2026", label: "2026", color: "#8EE8BA" }
-    ].filter((y) => rows.some((r) => r[y.key] !== null));
+    ];
 
+    // Exibe todas as linhas que possuam ao menos 1 ano preenchido
+    const rows = raw.filter((r) =>
+      allYearDefs.some((y) => typeof r[y.key] === "number" && !Number.isNaN(r[y.key]))
+    );
+    const years = allYearDefs.filter((y) =>
+      rows.some((r) => typeof r[y.key] === "number" && !Number.isNaN(r[y.key]))
+    );
+
+    const pad = { top: 26, right: 118, bottom: 20, left: 214 };
     const W = 700;
-    const H = rows.length * 64 + 62;
-    const pad = { top: 24, right: 86, bottom: 28, left: 208 };
     const plotW = W - pad.left - pad.right;
 
+    // Pré-calcula layout vertical de cada linha conforme quantidade de anos preenchidos
+    let cursorY = pad.top + 14;
+    const rowLayouts = rows.map((row) => {
+      const filledYears = years.filter((y) => typeof row[y.key] === "number" && !Number.isNaN(row[y.key]));
+      const barH = filledYears.length >= 4 ? 11 : filledYears.length === 3 ? 13 : 16;
+      const barGap = 4;
+      const barsH = filledYears.length * barH + Math.max(0, filledYears.length - 1) * barGap;
+      const blockH = Math.max(40, barsH + 18);
+      const layout = { row, filledYears, barH, barGap, barsH, y: cursorY, blockH };
+      cursorY += blockH;
+      return layout;
+    });
+
+    const H = Math.max(140, cursorY + pad.bottom);
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Comparativo anual de produção legislativa e eventos" });
 
     // Legenda superior
@@ -701,25 +859,23 @@ window.DECOM_CHARTS = (function () {
       svg.appendChild(el("text", { x: lx + 18, y: 14, fill: "#C7D4CD", "font-size": "12", "font-weight": "600" }, y.label));
     });
 
-    rows.forEach((row, idx) => {
-      const rowY = pad.top + 18 + idx * 64;
-      const rowMax = Math.max(...years.map((y) => row[y.key] || 0), 1);
+    rowLayouts.forEach(({ row, filledYears, barH, barGap, barsH, y: rowY }) => {
+      const rowMax = Math.max(...filledYears.map((y) => row[y.key] || 0), 1);
+      const midY = rowY + barsH / 2 + 4;
 
       svg.appendChild(el("text", {
         x: pad.left - 14,
-        y: rowY + 24,
+        y: midY,
         "text-anchor": "end",
         fill: "#F5F5F7",
-        "font-size": "13",
+        "font-size": "12.5",
         "font-weight": "600"
       }, row.curto));
 
-      const barH = Math.max(12, Math.floor(38 / years.length));
-      years.forEach((y, yIdx) => {
+      filledYears.forEach((y, yIdx) => {
         const val = row[y.key];
-        if (val === null || val === undefined) return;
         const bw = (val / rowMax) * plotW;
-        const by = rowY + yIdx * (barH + 4);
+        const by = rowY + yIdx * (barH + barGap);
 
         svg.appendChild(el("rect", {
           x: pad.left,
@@ -744,22 +900,30 @@ window.DECOM_CHARTS = (function () {
         svg.appendChild(el("text", {
           x: pad.left + bw + 8,
           y: by + barH - 2,
-          fill: y.key === "v2025" ? "#7EE3AF" : "#C7D4CD",
+          fill: y.key === "v2025" || y.key === "v2026" ? "#7EE3AF" : "#C7D4CD",
           "font-size": "11.5",
-          "font-weight": y.key === "v2025" ? "700" : "500"
+          "font-weight": y.key === "v2025" || y.key === "v2026" ? "700" : "500"
         }, fmtInt(val)));
       });
 
-      if (row.v2024 && row.v2025) {
-        const pct = ((row.v2025 - row.v2024) / row.v2024) * 100;
-        svg.appendChild(el("text", {
-          x: W - 10,
-          y: rowY + 24,
-          "text-anchor": "end",
-          fill: "#7EE3AF",
-          "font-size": "12",
-          "font-weight": "700"
-        }, `${pct >= 0 ? "+" : ""}${Math.round(pct)}%`));
+      if (filledYears.length >= 2) {
+        const prevY = filledYears[filledYears.length - 2];
+        const currY = filledYears[filledYears.length - 1];
+        const prevVal = row[prevY.key];
+        const currVal = row[currY.key];
+        if (prevVal > 0) {
+          const pct = Math.round(((currVal - prevVal) / prevVal) * 100);
+          const pctText = el("text", {
+            x: W - 10,
+            y: midY,
+            "text-anchor": "end",
+            fill: pct >= 0 ? "#7EE3AF" : "#F3A689",
+            "font-size": "12",
+            "font-weight": "700"
+          }, `${fmtSigned(pct)}%`);
+          bindPointTooltip(pctText, `${row.curto} (${prevY.label} → ${currY.label})`, `${fmtInt(prevVal)} → ${fmtInt(currVal)} (${fmtSigned(pct)}%)`);
+          svg.appendChild(pctText);
+        }
       }
     });
 
@@ -768,28 +932,44 @@ window.DECOM_CHARTS = (function () {
   }
 
   function renderEventosComposicao(container) {
-    const total = 2450;
-    const delib = 1093;
-    const aud = 1357;
-    const pDelib = (delib / total) * 100;
-    const pAud = (aud / total) * 100;
+    const eventos = window.DECOM_DATA.tabelaEventos || [];
+    const totalRow = eventos.find((r) => r.id === "reunioesTotais");
+    const delibRow = eventos.find((r) => r.id === "reunioesDeliberativas");
+    const audRow = eventos.find((r) => r.id === "audienciasOutros");
 
-    const svg = el("svg", { viewBox: "0 0 340 130", role: "img", "aria-label": "Composição das 2450 reuniões em 2025" });
+    const yearCandidates = [
+      { ano: 2026, key: "v2026" },
+      { ano: 2025, key: "v2025" },
+      { ano: 2024, key: "v2024" },
+      { ano: 2023, key: "v2023" }
+    ];
+    const chosen = yearCandidates.find(
+      (y) => delibRow && audRow && typeof delibRow[y.key] === "number" && typeof audRow[y.key] === "number"
+    ) || { ano: 2025, key: "v2025" };
+
+    const delib = delibRow ? delibRow[chosen.key] || 0 : 0;
+    const aud = audRow ? audRow[chosen.key] || 0 : 0;
+    const total = totalRow && typeof totalRow[chosen.key] === "number" ? totalRow[chosen.key] : delib + aud;
+    const safeTotal = Math.max(total, 1);
+    const pDelib = (delib / safeTotal) * 100;
+    const pAud = (aud / safeTotal) * 100;
+
+    const svg = el("svg", { viewBox: "0 0 340 130", role: "img", "aria-label": `Composição das ${fmtInt(total)} reuniões em ${chosen.ano}` });
     svg.appendChild(el("rect", { x: 0, y: 12, width: 340, height: 28, rx: 14, fill: "rgba(255,255,255,0.08)" }));
     const w1 = (pDelib / 100) * 340;
     const w2 = 340 - w1;
     const r1 = el("rect", { x: 0, y: 12, width: w1, height: 28, rx: 14, fill: "#34B374" });
-    const r2 = el("rect", { x: w1 - 6, y: 12, width: w2 + 6, height: 28, rx: 14, fill: "#80D8AD" });
-    bindPointTooltip(r1, "Reuniões deliberativas (2025)", `1.093 reuniões (${pDelib.toFixed(1).replace(".", ",")}%)`);
-    bindPointTooltip(r2, "Audiências públicas e outros eventos (2025)", `1.357 eventos (${pAud.toFixed(1).replace(".", ",")}%)`);
+    const r2 = el("rect", { x: Math.max(0, w1 - 6), y: 12, width: Math.min(340, w2 + 6), height: 28, rx: 14, fill: "#80D8AD" });
+    bindPointTooltip(r1, `Reuniões deliberativas (${chosen.ano})`, `${fmtInt(delib)} reuniões (${pDelib.toFixed(1).replace(".", ",")}%)`);
+    bindPointTooltip(r2, `Audiências públicas e outros eventos (${chosen.ano})`, `${fmtInt(aud)} eventos (${pAud.toFixed(1).replace(".", ",")}%)`);
     svg.appendChild(r2);
     svg.appendChild(r1);
 
     svg.appendChild(el("circle", { cx: 8, cy: 66, r: 5, fill: "#34B374" }));
-    svg.appendChild(el("text", { x: 20, y: 70, fill: "#F5F5F7", "font-size": "13", "font-weight": "600" }, `Deliberativas: 1.093 (${pDelib.toFixed(1).replace(".", ",")}%)`));
+    svg.appendChild(el("text", { x: 20, y: 70, fill: "#F5F5F7", "font-size": "13", "font-weight": "600" }, `Deliberativas: ${fmtInt(delib)} (${pDelib.toFixed(1).replace(".", ",")}%)`));
 
     svg.appendChild(el("circle", { cx: 8, cy: 96, r: 5, fill: "#80D8AD" }));
-    svg.appendChild(el("text", { x: 20, y: 100, fill: "#C7D4CD", "font-size": "13", "font-weight": "600" }, `Audiências e outros: 1.357 (${pAud.toFixed(1).replace(".", ",")}%)`));
+    svg.appendChild(el("text", { x: 20, y: 100, fill: "#C7D4CD", "font-size": "13", "font-weight": "600" }, `Audiências e outros: ${fmtInt(aud)} (${pAud.toFixed(1).replace(".", ",")}%)`));
 
     container.innerHTML = "";
     container.appendChild(svg);
@@ -812,7 +992,8 @@ window.DECOM_CHARTS = (function () {
         const maxV = Math.max(item.v2025, item.v2026, 1);
         const w25 = (item.v2025 / maxV) * plotW;
         const w26 = (item.v2026 / maxV) * plotW;
-        const pct = Math.round(((item.v2026 - item.v2025) / item.v2025) * 100);
+        const pct = item.v2025 > 0 ? Math.round(((item.v2026 - item.v2025) / item.v2025) * 100) : 0;
+        const pctLabel = item.v2025 > 0 ? ` (${fmtSigned(pct)}%)` : "";
 
         svg.appendChild(el("text", {
           x: pad.left - 12,
@@ -826,12 +1007,12 @@ window.DECOM_CHARTS = (function () {
         const b25 = el("rect", { x: pad.left, y: y + 2, width: w25, height: 13, rx: 4, fill: "#6E8579" });
         const b26 = el("rect", { x: pad.left, y: y + 19, width: w26, height: 15, rx: 4, fill: "#34B374" });
         bindPointTooltip(b25, `${item.curto} (2025)`, item.v2025Texto);
-        bindPointTooltip(b26, `${item.curto} (2026)`, `${item.v2026Texto} (+${pct}%)`);
+        bindPointTooltip(b26, `${item.curto} (2026)`, `${item.v2026Texto}${pctLabel}`);
         svg.appendChild(b25);
         svg.appendChild(b26);
 
         svg.appendChild(el("text", { x: pad.left + w25 + 6, y: y + 12, fill: "#C7D4CD", "font-size": "11" }, item.v2025Texto));
-        svg.appendChild(el("text", { x: pad.left + w26 + 6, y: y + 31, fill: "#7EE3AF", "font-size": "12", "font-weight": "700" }, `${item.v2026Texto} (+${pct}%)`));
+        svg.appendChild(el("text", { x: pad.left + w26 + 6, y: y + 31, fill: "#7EE3AF", "font-size": "12", "font-weight": "700" }, `${item.v2026Texto}${pctLabel}`));
       });
 
       containerGrowth.innerHTML = "";
@@ -840,17 +1021,19 @@ window.DECOM_CHARTS = (function () {
 
     if (containerTypes) {
       const items = window.DECOM_DATA.equipeApoioTipos;
+      const total25 = items.reduce((s, d) => s + d.v2025, 0);
+      const total26 = items.reduce((s, d) => s + d.v2026, 0);
       const W = 540;
       const H = 260;
       const pad = { top: 24, right: 56, bottom: 16, left: 210 };
       const plotW = W - pad.left - pad.right;
-      const maxV = Math.max(...items.map((d) => Math.max(d.v2025, d.v2026)));
+      const maxV = Math.max(...items.map((d) => Math.max(d.v2025, d.v2026)), 1);
 
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Solicitações atendidas por tipo de evento em 2025 e 2026" });
       svg.appendChild(el("rect", { x: pad.left, y: 2, width: 10, height: 10, rx: 2, fill: "#6E8579" }));
-      svg.appendChild(el("text", { x: pad.left + 15, y: 11, fill: "#C7D4CD", "font-size": "11.5" }, "2025 (42)"));
+      svg.appendChild(el("text", { x: pad.left + 15, y: 11, fill: "#C7D4CD", "font-size": "11.5" }, `2025 (${fmtInt(total25)})`));
       svg.appendChild(el("rect", { x: pad.left + 95, y: 2, width: 10, height: 10, rx: 2, fill: "#34B374" }));
-      svg.appendChild(el("text", { x: pad.left + 110, y: 11, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700" }, "2026 (94)"));
+      svg.appendChild(el("text", { x: pad.left + 110, y: 11, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700" }, `2026 (${fmtInt(total26)})`));
 
       items.forEach((item, idx) => {
         const y = pad.top + 10 + idx * 38;
@@ -895,17 +1078,20 @@ window.DECOM_CHARTS = (function () {
     const eixos = window.DECOM_DATA.eixos;
 
     if (containerEixos) {
+      const totalDestaques = eixos.reduce((s, e) => s + e.destaques.length, 0);
+      const totalDemais = eixos.reduce((s, e) => s + e.demais.length, 0);
+      const totalInic = totalDestaques + totalDemais;
       const W = 540;
       const H = 230;
       const pad = { top: 28, right: 48, bottom: 16, left: 190 };
       const plotW = W - pad.left - pad.right;
-      const maxTotal = Math.max(...eixos.map((e) => e.destaques.length + e.demais.length));
+      const maxTotal = Math.max(...eixos.map((e) => e.destaques.length + e.demais.length), 1);
 
-      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Distribuição das 38 iniciativas pelos cinco eixos estratégicos" });
+      const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Distribuição das ${totalInic} iniciativas pelos ${eixos.length} eixos estratégicos` });
       svg.appendChild(el("rect", { x: pad.left, y: 4, width: 10, height: 10, rx: 3, fill: "#1A6B43" }));
-      svg.appendChild(el("text", { x: pad.left + 15, y: 13, fill: "#1D1D1F", "font-size": "11.5", "font-weight": "600" }, "Estruturantes (11)"));
+      svg.appendChild(el("text", { x: pad.left + 15, y: 13, fill: "#1D1D1F", "font-size": "11.5", "font-weight": "600" }, `Estruturantes (${totalDestaques})`));
       svg.appendChild(el("rect", { x: pad.left + 135, y: 4, width: 10, height: 10, rx: 3, fill: "#9AD2B6" }));
-      svg.appendChild(el("text", { x: pad.left + 150, y: 13, fill: "#515154", "font-size": "11.5", "font-weight": "600" }, "Demais iniciativas (27)"));
+      svg.appendChild(el("text", { x: pad.left + 150, y: 13, fill: "#515154", "font-size": "11.5", "font-weight": "600" }, `Demais iniciativas (${totalDemais})`));
 
       eixos.forEach((eixo, idx) => {
         const y = pad.top + 8 + idx * 38;
@@ -1086,6 +1272,291 @@ window.DECOM_CHARTS = (function () {
     container.appendChild(svg);
   }
 
+  /* ------------------------------------------------------------------------
+     Comissões Temporárias em Destaque (GT Reforma Tributária e CE PNE)
+     ------------------------------------------------------------------------ */
+  function appendClippedStackedBar(svg, { width, y = 8, height = 26, radius = 13, segments }) {
+    const clipId = uid("pill-clip");
+    const defs = el("defs");
+    const clip = el("clipPath", { id: clipId });
+    clip.appendChild(el("rect", { x: 0, y, width, height, rx: radius }));
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+
+    svg.appendChild(el("rect", { x: 0, y, width, height, rx: radius, fill: "rgba(255,255,255,0.08)" }));
+    const group = el("g", { "clip-path": `url(#${clipId})` });
+    let cursorX = 0;
+    segments.forEach((seg) => {
+      const segW = Math.max(0, (seg.pct / 100) * width);
+      const rect = el("rect", {
+        x: cursorX,
+        y,
+        width: segW + 0.5,
+        height,
+        fill: seg.color
+      });
+      bindPointTooltip(rect, seg.tooltipTitle, seg.tooltipBody);
+      group.appendChild(rect);
+      cursorX += segW;
+    });
+    svg.appendChild(group);
+  }
+
+  function renderTemporariasCharts(containerGtHoras, containerGtPart, containerPneEmendas, containerPneFrentes) {
+    const temp = window.DECOM_DATA.comissoesTemporariasDestaque;
+    if (!temp) return;
+
+    if (containerGtHoras && temp.reformaTributaria) {
+      const gt = temp.reformaTributaria;
+      const totalMin = Math.max(gt.duracaoTotalMin || 1, 1);
+      const bars = (gt.atividades || []).map((a) => {
+        const qtdStr = `(${fmtInt(a.quantidade)})${a.notaDuracao ? "*" : ""}`;
+        return {
+          label: `${a.curto || a.categoria} ${qtdStr}`,
+          title: a.curto || a.categoria,
+          duracaoMin: a.duracaoMin || 0,
+          duracaoTexto: a.duracaoTexto,
+          cor: a.cor || "#34B374",
+          detalhe: [
+            `${a.quantidadeLabel}: ${fmtInt(a.quantidade)}`,
+            typeof a.participantes === "number" ? `Participantes: ${fmtInt(a.participantes)}` : null,
+            `Duração: ${a.duracaoTexto}`
+          ].filter(Boolean).join(" • ")
+        };
+      });
+
+      if (gt.duracaoOutrosMin > 0) {
+        bars.push({
+          label: "Instalação e coletiva",
+          title: "Instalação e coletiva",
+          duracaoMin: gt.duracaoOutrosMin,
+          duracaoTexto: gt.duracaoOutrosTexto,
+          cor: "#4C6A5B",
+          detalhe: `Reunião de instalação e coletiva de imprensa • Duração: ${gt.duracaoOutrosTexto}`
+        });
+      }
+
+      bars.sort((a, b) => b.duracaoMin - a.duracaoMin);
+
+      const W = 600;
+      const rowH = 38;
+      const pad = { top: 8, right: 126, bottom: 8, left: 186 };
+      const H = pad.top + bars.length * rowH + pad.bottom;
+      const plotW = W - pad.left - pad.right;
+      const maxMin = Math.max(...bars.map((b) => b.duracaoMin), 1);
+
+      const svg = el("svg", {
+        viewBox: `0 0 ${W} ${H}`,
+        role: "img",
+        "aria-label": `Distribuição das ${gt.duracaoTotalTexto} de trabalho do GT da Reforma Tributária por atividade`
+      });
+
+      bars.forEach((b, idx) => {
+        const y = pad.top + idx * rowH;
+        const bw = (b.duracaoMin / maxMin) * plotW;
+        const pct = ((b.duracaoMin / totalMin) * 100).toFixed(1).replace(".", ",");
+
+        svg.appendChild(el("text", {
+          x: pad.left - 12,
+          y: y + 20,
+          "text-anchor": "end",
+          fill: "#F5F5F7",
+          "font-size": "12",
+          "font-weight": "600"
+        }, b.label));
+
+        svg.appendChild(el("rect", {
+          x: pad.left,
+          y: y + 6,
+          width: plotW,
+          height: 18,
+          rx: 6,
+          fill: "rgba(255,255,255,0.06)"
+        }));
+
+        const rect = el("rect", {
+          x: pad.left,
+          y: y + 6,
+          width: Math.max(6, bw),
+          height: 18,
+          rx: 6,
+          fill: b.cor
+        });
+        bindPointTooltip(rect, b.title, `${b.detalhe} (${pct}% do total)`);
+        svg.appendChild(rect);
+
+        svg.appendChild(el("text", {
+          x: pad.left + bw + 8,
+          y: y + 19,
+          fill: idx === 0 ? "#7EE3AF" : "#C7D4CD",
+          "font-size": "11.5",
+          "font-weight": idx < 2 ? "700" : "500"
+        }, `${b.duracaoTexto} (${pct}%)`));
+      });
+
+      containerGtHoras.innerHTML = "";
+      containerGtHoras.appendChild(svg);
+    }
+
+    if (containerGtPart && temp.reformaTributaria) {
+      const gt = temp.reformaTributaria;
+      const partAtividades = (gt.atividades || [])
+        .filter((a) => typeof a.participantes === "number" && a.participantes > 0)
+        .sort((a, b) => b.participantes - a.participantes);
+      const totalPart = Math.max(partAtividades.reduce((s, a) => s + a.participantes, 0), 1);
+      const colors = ["#34B374", "#80D8AD", "#6FD49E"];
+
+      const W = 540;
+      const H = 104;
+      const svg = el("svg", {
+        viewBox: `0 0 ${W} ${H}`,
+        role: "img",
+        "aria-label": `Participação social recebida no GT da Reforma Tributária: ${fmtInt(totalPart)} pessoas`
+      });
+
+      const segments = partAtividades.map((a, idx) => {
+        const pct = (a.participantes / totalPart) * 100;
+        const unitLabel = a.id === "mesas" ? "representantes" : "expositores";
+        return {
+          pct,
+          color: colors[idx % colors.length],
+          tooltipTitle: `${a.curto} (${fmtInt(a.quantidade)} encontros)`,
+          tooltipBody: `${fmtInt(a.participantes)} ${unitLabel} (${pct.toFixed(1).replace(".", ",")}%)`,
+          legendText: `${a.curto}: ${fmtInt(a.participantes)} ${unitLabel} (${pct.toFixed(1).replace(".", ",")}%)`
+        };
+      });
+
+      appendClippedStackedBar(svg, { width: W, y: 8, height: 26, radius: 13, segments });
+
+      segments.forEach((seg, idx) => {
+        const cy = 56 + idx * 28;
+        svg.appendChild(el("circle", { cx: 8, cy, r: 5, fill: seg.color }));
+        svg.appendChild(el("text", {
+          x: 20,
+          y: cy + 4,
+          fill: idx === 0 ? "#F5F5F7" : "#C7D4CD",
+          "font-size": "12.5",
+          "font-weight": "600"
+        }, seg.legendText));
+      });
+
+      containerGtPart.innerHTML = "";
+      containerGtPart.appendChild(svg);
+    }
+
+    if (containerPneEmendas && temp.pne) {
+      const pne = temp.pne;
+      const total = Math.max(pne.totalEmendas || 1, 1);
+      const pl = pne.emendasPL || 0;
+      const sub = pne.emendasSubstitutivo || 0;
+      const pPL = (pl / total) * 100;
+      const pSub = (sub / total) * 100;
+
+      const W = 540;
+      const H = 104;
+      const svg = el("svg", {
+        viewBox: `0 0 ${W} ${H}`,
+        role: "img",
+        "aria-label": `Composição das ${fmtInt(total)} emendas parlamentares na Comissão Especial do PNE`
+      });
+
+      const segments = [
+        {
+          pct: pPL,
+          color: "#34B374",
+          tooltipTitle: "Emendas ao Projeto de Lei (PL 2614/2024)",
+          tooltipBody: `${fmtInt(pl)} emendas (${pPL.toFixed(1).replace(".", ",")}%)`,
+          legendText: `Apresentadas ao Projeto de Lei: ${fmtInt(pl)} (${pPL.toFixed(1).replace(".", ",")}%)`
+        },
+        {
+          pct: pSub,
+          color: "#80D8AD",
+          tooltipTitle: "Emendas ao Substitutivo do Relator",
+          tooltipBody: `${fmtInt(sub)} emendas (${pSub.toFixed(1).replace(".", ",")}%)`,
+          legendText: `Apresentadas ao Substitutivo do Relator: ${fmtInt(sub)} (${pSub.toFixed(1).replace(".", ",")}%)`
+        }
+      ];
+
+      appendClippedStackedBar(svg, { width: W, y: 8, height: 26, radius: 13, segments });
+
+      segments.forEach((seg, idx) => {
+        const cy = 56 + idx * 28;
+        svg.appendChild(el("circle", { cx: 8, cy, r: 5, fill: seg.color }));
+        svg.appendChild(el("text", {
+          x: 20,
+          y: cy + 4,
+          fill: idx === 0 ? "#F5F5F7" : "#C7D4CD",
+          "font-size": "12.5",
+          "font-weight": "600"
+        }, seg.legendText));
+      });
+
+      containerPneEmendas.innerHTML = "";
+      containerPneEmendas.appendChild(svg);
+    }
+
+    if (containerPneFrentes && temp.pne) {
+      const frentes = temp.pne.frentesTrabalho || [];
+      const W = 540;
+      const rowH = 36;
+      const pad = { top: 6, right: 48, bottom: 6, left: 202 };
+      const H = pad.top + frentes.length * rowH + pad.bottom;
+      const plotW = W - pad.left - pad.right;
+      const maxVal = Math.max(...frentes.map((f) => f.quantidade), 1);
+
+      const svg = el("svg", {
+        viewBox: `0 0 ${W} ${H}`,
+        role: "img",
+        "aria-label": "Frentes de debate e articulação técnica da Comissão Especial do PNE"
+      });
+
+      frentes.forEach((f, idx) => {
+        const y = pad.top + idx * rowH;
+        const bw = (f.quantidade / maxVal) * plotW;
+
+        svg.appendChild(el("text", {
+          x: pad.left - 12,
+          y: y + 19,
+          "text-anchor": "end",
+          fill: "#F5F5F7",
+          "font-size": "12",
+          "font-weight": "600"
+        }, f.curto || f.label));
+
+        svg.appendChild(el("rect", {
+          x: pad.left,
+          y: y + 5,
+          width: plotW,
+          height: 18,
+          rx: 6,
+          fill: "rgba(255,255,255,0.06)"
+        }));
+
+        const rect = el("rect", {
+          x: pad.left,
+          y: y + 5,
+          width: Math.max(6, bw),
+          height: 18,
+          rx: 6,
+          fill: f.cor || "#34B374"
+        });
+        bindPointTooltip(rect, `${fmtInt(f.quantidade)} eventos`, f.label);
+        svg.appendChild(rect);
+
+        svg.appendChild(el("text", {
+          x: pad.left + bw + 8,
+          y: y + 18,
+          fill: "#7EE3AF",
+          "font-size": "12",
+          "font-weight": "700"
+        }, fmtInt(f.quantidade)));
+      });
+
+      containerPneFrentes.innerHTML = "";
+      containerPneFrentes.appendChild(svg);
+    }
+  }
+
   return {
     renderComissoesChart,
     renderServidoresChart,
@@ -1096,6 +1567,7 @@ window.DECOM_CHARTS = (function () {
     renderProducaoComparativa,
     renderEventosComposicao,
     renderEquipeApoioCharts,
+    renderTemporariasCharts,
     renderAcoesOverview,
     renderTransicaoTech
   };

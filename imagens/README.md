@@ -4,11 +4,13 @@ Salve suas fotografias nesta pasta (`imagens/`) usando os nomes abaixo e depois 
 
 Você também pode testar qualquer foto diretamente pelo navegador clicando ou arrastando a imagem para dentro da moldura correspondente na página.
 
-A capa do relatório já conta com a arte arquitetônica sutil do Congresso Nacional (`imagens/capa-congresso.jpg`). Abaixo estão os 12 espaços disponíveis para fotografias das seções internas:
+A capa do relatório já conta com a arte arquitetônica sutil do Congresso Nacional (`imagens/capa-congresso.jpg`). Abaixo estão os 14 espaços disponíveis para fotografias das seções internas:
 
 | Slot | Arquivo sugerido | Proporção | Onde aparece |
 |---|---|---|---|
 | Contexto das Comissões | `imagens/contexto-comissoes.jpg` | `21:9` (mín. 1920×820) | Seção 2 — Faixa editorial de contexto |
+| GT Reforma Tributária | `imagens/temp-reforma-tributaria.jpg` | `16:9` (mín. 1440×810) | Seção 3 — Comissões Temporárias (PLP 68/2024) |
+| Comissão Especial do PNE | `imagens/temp-pne.jpg` | `16:9` (mín. 1440×810) | Seção 3 — Comissões Temporárias (PL 2614/2024) |
 | Eixo A — Tecnologia | `imagens/eixo-a-tecnologia.jpg` | `16:9` (mín. 1440×810) | Seção 4 — Inovação em Sistemas e Tecnologia |
 | Eixo B — Processos | `imagens/eixo-b-processos.jpg` | `16:9` (mín. 1440×810) | Seção 4 — Otimização de Processos e Normativos |
 | Eixo C — Acessibilidade | `imagens/eixo-c-libras.jpg` | `16:9` (mín. 1440×810) | Seção 4 — Comunicação, Transparência e Acessibilidade |

@@ -1,9 +1,15 @@
 /**
  * Fonte única de dados do Relatório de Atividades da 57ª Legislatura (DECOM / 2023–2026).
  *
- * COMO ATUALIZAR NÚMEROS PENDENTES:
- * - Nas tabelas "tabelaProposicoes" e "tabelaEventos", substitua `null` pelos valores de 2023, 2024 ou 2026.
- * - Os totais das linhas e os gráficos comparativos serão recalculados automaticamente.
+ * COMO ATUALIZAR NÚMEROS E DADOS PENDENTES:
+ * - Comissões e Servidores: edite `series.comissoes` e `series.servidores`.
+ * - Proposições e Eventos (2023–2026): edite `tabelaProposicoes` e `tabelaEventos` (substitua `null` pelos valores).
+ *   A linha "Projetos aprovados conclusivamente" alimenta automaticamente o Gráfico 3, o Efeito Tesoura e os indicadores derivados.
+ * - Equipe de Apoio e COATA: edite `equipeApoioResumo`, `equipeApoioTipos` e `coata`.
+ * - Comissões Temporárias em Destaque: edite `comissoesTemporariasDestaque` (GT Reforma Tributária e CE PNE).
+ * - Todos os gráficos, escalas, badges, totais das linhas (quando os 4 anos estiverem preenchidos),
+ *   séries derivadas (`efeitoTesoura`, `servidoresPorComissao`, `proposicoesPorServidor`) e `kpis`
+ *   são recalculados automaticamente.
  *
  * COMO ADICIONAR IMAGENS DEFINITIVAS:
  * - Salve os arquivos na pasta `imagens/` e preencha o campo `src` abaixo (ex.: src: "imagens/diretor-flavio.jpg").
@@ -15,10 +21,11 @@ window.DECOM_DATA = {
     orgaoSuperior: "SECRETARIA-GERAL DA MESA",
     titulo: "Relatório de Atividades da 57ª Legislatura",
     departamento: "Departamento de Comissões (DECOM)",
-    periodo: "2023–2026"
+    periodo: "2023–2026",
+    secretariasExtras: 2 // CMO e Parlasul
   },
 
-  // Séries históricas dos Gráficos 1, 2 e 3 + séries derivadas (Seção 2)
+  // Séries históricas primárias (Gráficos 1, 2 e 3). As séries derivadas são calculadas automaticamente ao final deste arquivo.
   series: {
     comissoes: [
       { ano: 2015, valor: 23, nota: "Estrutura anterior com 23 colegiados" },
@@ -26,123 +33,30 @@ window.DECOM_DATA = {
       { ano: 2018, valor: 25, nota: "25 comissões permanentes" },
       { ano: 2020, valor: 25, nota: "25 comissões permanentes" },
       { ano: 2022, valor: 25, nota: "Último ano com 25 colegiados" },
-      { ano: 2023, valor: 30, nota: "Resolução nº 1/2023: +5 comissões (+20%)", destaque: true },
-      { ano: 2026, valor: 30, nota: "30 permanentes (+ CMO e Parlasul = 32 secretarias)" }
+      { ano: 2023, valor: 30, destaque: true },
+      { ano: 2026, valor: 30 }
     ],
     servidores: [
       { ano: 2019, valor: 247, nota: "Marco inicial da série histórica" },
-      { ano: 2021, valor: 233, nota: "-14 servidores em relação a 2019" },
-      { ano: 2023, valor: 223, nota: "Início da 57ª Legislatura (-24 vs. 2019)", destaque: true },
+      { ano: 2021, valor: 233 },
+      { ano: 2023, valor: 223, destaque: true },
       { ano: 2024, valor: 216, nota: "Redução contínua mesmo com nomeações" },
-      { ano: 2025, valor: 215, nota: "215 servidores efetivos lotados no DECOM" },
-      { ano: 2026, valor: 206, nota: "-17 na legislatura (-8%) | -41 desde 2019 (-17%)", destaque: true }
+      { ano: 2025, valor: 215 },
+      { ano: 2026, valor: 206, destaque: true }
     ],
+    // Histórico anterior à 57ª Legislatura (os anos 2023–2026 são sincronizados automaticamente de `tabelaProposicoes`)
     proposicoesAprovadas: [
       { ano: 2017, valor: 300, nota: "Base comparativa de 2017" },
-      { ano: 2019, valor: 464, nota: "464 proposições aprovadas conclusivamente" },
-      { ano: 2021, valor: 408, nota: "408 proposições aprovadas conclusivamente" },
-      { ano: 2022, valor: 488, nota: "Último ano da 56ª Legislatura", destaque: true },
-      { ano: 2025, valor: 670, nota: "Recorde histórico: +37% vs. 2022 e mais que o dobro de 2017", destaque: true }
-    ],
-    // Efeito Tesoura: evolução percentual relativa à base de cada série
-    efeitoTesoura: {
-      anos: [2017, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
-      series: [
-        {
-          id: "proposicoes",
-          label: "Proposições aprovadas conclusivamente",
-          baseLabel: "Base 2017 = 300",
-          cor: "#34B374",
-          corClara: "#1A6B43",
-          pontos: [
-            { ano: 2017, pct: 0, abs: 300, unidade: "proposições" },
-            { ano: 2019, pct: 54.7, abs: 464, unidade: "proposições" },
-            { ano: 2021, pct: 36.0, abs: 408, unidade: "proposições" },
-            { ano: 2022, pct: 62.7, abs: 488, unidade: "proposições" },
-            { ano: 2024, pct: 66.0, abs: 498, unidade: "proposições" },
-            { ano: 2025, pct: 123.3, abs: 670, unidade: "proposições" }
-          ]
-        },
-        {
-          id: "comissoes",
-          label: "Comissões permanentes",
-          baseLabel: "Base 2016–2022 = 25",
-          cor: "#6FD49E",
-          corClara: "#2B8A5B",
-          pontos: [
-            { ano: 2017, pct: 0, abs: 25, unidade: "comissões" },
-            { ano: 2019, pct: 0, abs: 25, unidade: "comissões" },
-            { ano: 2021, pct: 0, abs: 25, unidade: "comissões" },
-            { ano: 2022, pct: 0, abs: 25, unidade: "comissões" },
-            { ano: 2023, pct: 20.0, abs: 30, unidade: "comissões" },
-            { ano: 2025, pct: 20.0, abs: 30, unidade: "comissões" },
-            { ano: 2026, pct: 20.0, abs: 30, unidade: "comissões" }
-          ]
-        },
-        {
-          id: "servidores",
-          label: "Servidores efetivos do DECOM",
-          baseLabel: "Base 2019 = 247",
-          cor: "#EA7A52",
-          corClara: "#C85A32",
-          pontos: [
-            { ano: 2019, pct: 0, abs: 247, unidade: "servidores" },
-            { ano: 2021, pct: -5.7, abs: 233, unidade: "servidores" },
-            { ano: 2023, pct: -9.7, abs: 223, unidade: "servidores" },
-            { ano: 2024, pct: -12.6, abs: 216, unidade: "servidores" },
-            { ano: 2025, pct: -13.0, abs: 215, unidade: "servidores" },
-            { ano: 2026, pct: -16.6, abs: 206, unidade: "servidores" }
-          ]
-        }
-      ]
-    },
-    // Indicadores derivados de pressão operacional e produtividade
-    servidoresPorComissao: [
-      { ano: 2019, valor: 9.88, servidores: 247, comissoes: 25 },
-      { ano: 2021, valor: 9.32, servidores: 233, comissoes: 25 },
-      { ano: 2023, valor: 7.43, servidores: 223, comissoes: 30 },
-      { ano: 2024, valor: 7.20, servidores: 216, comissoes: 30 },
-      { ano: 2025, valor: 7.17, servidores: 215, comissoes: 30 },
-      { ano: 2026, valor: 6.87, servidores: 206, comissoes: 30 }
-    ],
-    proposicoesPorServidor: [
-      { ano: 2019, valor: 1.88, proposicoes: 464, servidores: 247 },
-      { ano: 2021, valor: 1.75, proposicoes: 408, servidores: 233 },
-      { ano: 2024, valor: 2.31, proposicoes: 498, servidores: 216 },
-      { ano: 2025, valor: 3.12, proposicoes: 670, servidores: 215 }
+      { ano: 2019, valor: 464 },
+      { ano: 2021, valor: 408 },
+      { ano: 2022, valor: 488, nota: "Último ano da 56ª Legislatura", destaque: true }
     ]
   },
 
-  // Seção 3 — DECOM em Números
-  kpis: [
-    {
-      valor: 670,
-      sufixo: "",
-      rotulo: "Projetos aprovados conclusivamente (2025)",
-      destaque: "Maior marca da série histórica"
-    },
-    {
-      valor: 71951,
-      sufixo: "",
-      rotulo: "Proposições recebidas nas comissões (2025)",
-      destaque: "Volume anual de tramitação"
-    },
-    {
-      valor: 3430,
-      sufixo: " h",
-      rotulo: "Horas totais em reuniões de comissão (2025)",
-      destaque: "2.450 reuniões realizadas no ano"
-    },
-    {
-      valor: 34,
-      sufixo: "",
-      rotulo: "Comissões atendidas pela Equipe de Apoio (2026)",
-      destaque: "Dobro do alcance registrado em 2025"
-    }
-  ],
-
+  // Seção 3 — Tabelas de Proposições e Eventos (KPIs derivados automaticamente)
   tabelaProposicoes: [
     {
+      id: "pareceresPlPec",
       indicador: "Pareceres a projetos e a PEC",
       curto: "Pareceres (PL / PEC)",
       v2023: null,
@@ -151,6 +65,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "pareceresOutros",
       indicador: "Pareceres a outros tipos de proposições deliberados (MSC, PFC, REC, REP, SAP, SUG e TVR)",
       curto: "Pareceres (demais proposições)",
       v2023: null,
@@ -159,6 +74,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "aprovadosConclusivamente",
       indicador: "Projetos aprovados conclusivamente",
       curto: "Aprovados conclusivamente",
       v2023: null,
@@ -167,6 +83,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "reqDeliberados",
       indicador: "Requerimentos deliberados",
       curto: "Req. deliberados",
       v2023: 5629,
@@ -175,6 +92,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "reqProcedimentais",
       indicador: "Requerimentos procedimentais",
       curto: "Req. procedimentais",
       v2023: 13921,
@@ -183,6 +101,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "redacoesFinais",
       indicador: "Redações finais aprovadas",
       curto: "Redações finais",
       v2023: null,
@@ -192,6 +111,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "proposicoesRecebidas",
       indicador: "Proposições recebidas",
       curto: "Proposições recebidas",
       v2023: null,
@@ -203,6 +123,7 @@ window.DECOM_DATA = {
 
   tabelaEventos: [
     {
+      id: "reunioesTotais",
       indicador: "Reuniões totais realizadas",
       curto: "Reuniões totais",
       v2023: null,
@@ -211,6 +132,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "reunioesDeliberativas",
       indicador: "Reuniões deliberativas",
       curto: "Deliberativas",
       v2023: null,
@@ -219,6 +141,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "audienciasOutros",
       indicador: "Audiências públicas e outros eventos",
       curto: "Audiências e outros",
       v2023: null,
@@ -227,6 +150,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "horasReunioes",
       indicador: "Horas totais em reuniões",
       curto: "Horas em reuniões",
       v2023: null,
@@ -235,6 +159,7 @@ window.DECOM_DATA = {
       v2026: null
     },
     {
+      id: "convidadosOuvidos",
       indicador: "Convidados ouvidos em reuniões",
       curto: "Convidados ouvidos",
       v2023: null,
@@ -246,36 +171,33 @@ window.DECOM_DATA = {
 
   equipeApoioResumo: [
     {
+      id: "comissoesSolicitantes",
       indicador: "Comissões solicitantes*",
       curto: "Comissões atendidas",
       v2025: 17,
-      v2026: 34,
-      v2025Texto: "17",
-      v2026Texto: "34"
+      v2026: 34
     },
     {
+      id: "solicitacoesRecebidas",
       indicador: "Solicitações recebidas**",
       curto: "Solicitações recebidas",
       v2025: 55,
-      v2026: 120,
-      v2025Texto: "55",
-      v2026Texto: "120"
+      v2026: 120
     },
     {
+      id: "solicitacoesAtendidas",
       indicador: "Solicitações atendidas",
       curto: "Solicitações atendidas",
       v2025: 42,
-      v2026: 94,
-      v2025Texto: "42",
-      v2026Texto: "94"
+      v2026: 94
     },
     {
+      id: "horasAtendimento",
       indicador: "Horas totais de atendimento (incluindo atividades prévias à reunião)",
       curto: "Horas de atendimento",
       v2025: 103.77,
       v2026: 222.13,
-      v2025Texto: "103h46min",
-      v2026Texto: "222h08min"
+      formato: "horas"
     }
   ],
 
@@ -289,9 +211,118 @@ window.DECOM_DATA = {
   ],
 
   coata: [
-    { indicador: "Eventos apoiados", quantidade: 500 },
-    { indicador: "Processos administrativos despachados", quantidade: 800 }
+    { id: "eventosApoiados", indicador: "Eventos apoiados", quantidade: 500 },
+    { id: "processosDespachados", indicador: "Processos administrativos despachados", quantidade: 800 }
   ],
+
+  comissoesTemporariasDestaque: {
+    kicker: "Comissões Temporárias — Destaques",
+    titulo: "Colegiados de alta complexidade e dedicação intensiva",
+    introducao: "Algumas Comissões apresentam características que extrapolam o padrão habitual de funcionamento, seja pelo volume de atividades, seja pela complexidade técnica e pela sensibilidade dos temas tratados. Esses Colegiados costumam demandar um número maior de audiências e reuniões, além do processamento de grande quantidade de proposições, documentos e informações. Nesses casos, torna-se necessária a dedicação exclusiva ou prioritária de parte significativa da equipe, bem como acompanhamento sistemático e estrutura técnica compatível com o nível de responsabilidade institucional.",
+    reformaTributaria: {
+      id: "gt-reforma-tributaria",
+      badge: "Grupo de Trabalho • 2024 • 49 dias",
+      titulo: "Grupo de Trabalho sobre a Regulamentação da Reforma Tributária (PLP 68/2024)",
+      descricao: "Um dos colegiados mais relevantes de 2024, o Grupo de Trabalho que analisou e debateu o Projeto de Lei Complementar (PLP) nº 68/2024 — regulamentação da Reforma Tributária — alcançou marcas expressivas em 49 dias de funcionamento.",
+      destaqueHistorico: "Recorde histórico na Câmara: as três audiências públicas com o maior número de convidados presentes e registrados de forma estruturada na história da Câmara dos Deputados (43, 33 e 30 participantes).",
+      fotoSlotId: "temp-reforma-tributaria",
+      diasFuncionamento: 49,
+      duracaoTotalMin: 13646,
+      custoExpositores: 0,
+      entidadesContribuicoesEscritas: 444,
+      documentosEscritos: 939,
+      atividades: [
+        {
+          id: "audiencias",
+          categoria: "Audiências públicas",
+          curto: "Audiências públicas",
+          quantidadeLabel: "Audiências realizadas",
+          quantidade: 22,
+          participantesLabel: "Total de expositores presentes (entre representantes de entidades e especialistas)",
+          participantes: 408,
+          duracaoMin: 4636,
+          cor: "#34B374"
+        },
+        {
+          id: "mesas",
+          categoria: "Mesas de diálogo",
+          curto: "Mesas de diálogo",
+          quantidadeLabel: "Encontros realizados",
+          quantidade: 231,
+          participantesLabel: "Total de representantes recebidos",
+          participantes: 936,
+          duracaoMin: 5550,
+          notaDuracao: "contabilizando os casos em que ocorreram mais de uma simultaneamente",
+          cor: "#6FD49E"
+        },
+        {
+          id: "imersao",
+          categoria: "Reuniões de imersão para análise do texto",
+          curto: "Reuniões de imersão",
+          quantidadeLabel: "Reuniões de imersão realizadas",
+          quantidade: 8,
+          participantes: null,
+          duracaoMin: 2357,
+          cor: "#258757"
+        },
+        {
+          id: "externos",
+          categoria: "Eventos externos",
+          curto: "Eventos externos",
+          quantidadeLabel: "Eventos realizados",
+          quantidade: 5,
+          participantes: null,
+          duracaoMin: 919,
+          cor: "#9AD2B6"
+        }
+      ]
+    },
+    pne: {
+      id: "ce-pne",
+      badge: "Comissão Especial • 2025",
+      titulo: "Comissão Especial — Plano Nacional de Educação (PL 2614/2024)",
+      descricao: "A Comissão Especial que apreciou o Plano Nacional de Educação – PL 2614/2024 – constitui um exemplo desse cenário. Embora tenha sido instalada aproximadamente um mês após as Comissões Permanentes em 2025, liderou, durante alguns meses, o ranking das Comissões com o maior número de horas de trabalho. Ao longo de suas atividades, o Colegiado desenvolveu uma agenda intensa, marcada pelo amplo debate com a sociedade e pela análise de um elevado volume de emendas parlamentares.",
+      fotoSlotId: "temp-pne",
+      duracaoReunioesMin: 16122,
+      emendasPL: 3070,
+      emendasSubstitutivo: 1380,
+      expositoresOuvidos: 767,
+      frentesTrabalho: [
+        {
+          id: "reunioesSociedade",
+          label: "Reuniões técnicas com a sociedade civil",
+          curto: "Reuniões com sociedade civil",
+          quantidade: 67,
+          cor: "#34B374"
+        },
+        {
+          id: "reunioesTecnicas",
+          label: "Reuniões técnicas entre a Presidente, o Relator e a equipe técnica da comissão (Secretaria da Comissão e Consultoria Legislativa) para análise de emendas e elaboração do parecer do relator",
+          curto: "Reuniões técnicas internas",
+          quantidade: 34,
+          cor: "#6FD49E"
+        },
+        {
+          id: "seminariosEstaduais",
+          label: "Seminários estaduais, realizados em todas as unidades da Federação",
+          curto: "Seminários estaduais (27 UFs)",
+          quantidade: 27,
+          cor: "#258757"
+        },
+        {
+          id: "reunioesComissao",
+          label: "Reuniões da comissão, entre reuniões deliberativas e audiências públicas",
+          curto: "Deliberativas e audiências",
+          quantidade: 22,
+          cor: "#9AD2B6"
+        }
+      ],
+      agendaInternacional: [
+        { id: "missaoInternacional", label: "Missão oficial internacional", quantidade: 1 },
+        { id: "delegacaoEstrangeira", label: "Recepção de delegação oficial de parlamentares estrangeiros", quantidade: 1 }
+      ]
+    }
+  },
 
   // Seção 4 — 5 Eixos Estratégicos (textos 100% preservados)
   transicoesTech: [
@@ -683,6 +714,342 @@ window.DECOM_DATA = {
       titulo: "Politéia",
       sugestao: "Simulação legislativa universitária do programa Politéia nos plenários.",
       legenda: "Educação para a democracia — Programa Politéia."
+    },
+    "temp-reforma-tributaria": {
+      src: "",
+      arquivoEsperado: "imagens/temp-reforma-tributaria.jpg",
+      proporcao: "16/9",
+      titulo: "GT Regulamentação da Reforma Tributária (PLP 68/2024)",
+      sugestao: "Registro de audiência pública ou mesa de diálogo do GT da Reforma Tributária.",
+      legenda: "GT da Reforma Tributária (PLP 68/2024) — 227h26min de trabalhos em 49 dias."
+    },
+    "temp-pne": {
+      src: "",
+      arquivoEsperado: "imagens/temp-pne.jpg",
+      proporcao: "16/9",
+      titulo: "Comissão Especial do PNE (PL 2614/2024)",
+      sugestao: "Plenário em audiência pública ou seminário da Comissão Especial do PNE.",
+      legenda: "Comissão Especial do Plano Nacional de Educação (PL 2614/2024) — 268h42min de reuniões."
     }
   }
 };
+
+/**
+ * Recalcula automaticamente todas as séries derivadas, notas dinâmicas,
+ * textos formatados e KPIs a partir dos dados primários em window.DECOM_DATA.
+ */
+(function () {
+  const DATA = window.DECOM_DATA;
+  const YEAR_KEYS = [
+    { ano: 2023, key: "v2023" },
+    { ano: 2024, key: "v2024" },
+    { ano: 2025, key: "v2025" },
+    { ano: 2026, key: "v2026" }
+  ];
+
+  // Preserva o histórico pré-2023 de proposições aprovadas para que chamadas repetidas sejam idempotentes
+  const PROPOSICOES_HISTORICO_BASE = (DATA.series.proposicoesAprovadas || [])
+    .filter((p) => p.ano < 2023)
+    .map((p) => ({ ...p }));
+
+  function fmtInt(n) {
+    return Math.round(n).toLocaleString("pt-BR");
+  }
+
+  function fmtSigned(n) {
+    return `${n > 0 ? "+" : ""}${n}`;
+  }
+
+  function formatHoursMin(val) {
+    if (typeof val !== "number" || Number.isNaN(val)) return "—";
+    const totalMinutes = Math.round(val * 60);
+    const hours = Math.floor(totalMinutes / 60);
+    const mins = totalMinutes % 60;
+    return `${hours}h${String(mins).padStart(2, "0")}min`;
+  }
+
+  function formatMinutes(totalMinutes) {
+    if (typeof totalMinutes !== "number" || Number.isNaN(totalMinutes)) return "—";
+    const m = Math.max(0, Math.round(totalMinutes));
+    const hours = Math.floor(m / 60);
+    const mins = m % 60;
+    return `${hours}h${String(mins).padStart(2, "0")}min`;
+  }
+
+  function getStepValue(series, ano) {
+    if (!series || series.length === 0) return null;
+    const sorted = [...series].sort((a, b) => a.ano - b.ano);
+    let chosen = sorted[0].valor;
+    for (const item of sorted) {
+      if (item.ano <= ano) chosen = item.valor;
+    }
+    return chosen;
+  }
+
+  function findRowById(rows, id) {
+    return (rows || []).find((r) => r.id === id) || null;
+  }
+
+  function getLatestYearEntry(row) {
+    if (!row) return null;
+    for (let i = YEAR_KEYS.length - 1; i >= 0; i -= 1) {
+      const { ano, key } = YEAR_KEYS[i];
+      if (typeof row[key] === "number" && !Number.isNaN(row[key])) {
+        return { ano, valor: row[key] };
+      }
+    }
+    return null;
+  }
+
+  function recomputeDerived() {
+    // 1. Ordenar e enriquecer notas dinâmicas das séries primárias
+    DATA.series.comissoes.sort((a, b) => a.ano - b.ano);
+    const comissoes = DATA.series.comissoes;
+    const extras = DATA.meta.secretariasExtras || 0;
+    comissoes.forEach((item, idx) => {
+      if (idx === comissoes.length - 1) {
+        item.nota = `${fmtInt(item.valor)} permanentes (+ CMO e Parlasul = ${fmtInt(item.valor + extras)} secretarias)`;
+      } else if (item.ano === 2023 && idx > 0) {
+        const prev = comissoes[idx - 1];
+        const diff = item.valor - prev.valor;
+        const pct = Math.round((diff / prev.valor) * 100);
+        item.nota = `Resolução nº 1/2023: ${fmtSigned(diff)} comissões (${fmtSigned(pct)}%)`;
+      } else if (!item.nota) {
+        item.nota = `${fmtInt(item.valor)} comissões permanentes`;
+      }
+    });
+
+    DATA.series.servidores.sort((a, b) => a.ano - b.ano);
+    const servidores = DATA.series.servidores;
+    const servFirst = servidores[0];
+    const servLegStart = servidores.find((s) => s.ano === 2023) || servFirst;
+    servidores.forEach((item, idx) => {
+      if (idx === 0) {
+        item.nota = item.nota || `Marco inicial da série histórica`;
+        return;
+      }
+      const diffAll = item.valor - servFirst.valor;
+      const pctAll = Math.round((diffAll / servFirst.valor) * 100);
+      if (item.ano === 2023) {
+        item.nota = `Início da 57ª Legislatura (${fmtSigned(diffAll)} vs. ${servFirst.ano})`;
+      } else if (idx === servidores.length - 1) {
+        const diffLeg = item.valor - servLegStart.valor;
+        const pctLeg = Math.round((diffLeg / servLegStart.valor) * 100);
+        item.nota = `${fmtSigned(diffLeg)} na legislatura (${fmtSigned(pctLeg)}%) | ${fmtSigned(diffAll)} desde ${servFirst.ano} (${fmtSigned(pctAll)}%)`;
+      } else if (item.ano === 2021) {
+        item.nota = `${fmtSigned(diffAll)} servidores em relação a ${servFirst.ano}`;
+      } else if (item.ano === 2025) {
+        item.nota = `${fmtInt(item.valor)} servidores efetivos lotados no DECOM`;
+      } else if (!item.nota) {
+        item.nota = `${fmtInt(item.valor)} servidores efetivos (${fmtSigned(pctAll)}% vs. ${servFirst.ano})`;
+      }
+    });
+
+    // 2. Sincronizar proposicoesAprovadas (2023–2026) a partir de tabelaProposicoes
+    const aprovRow = findRowById(DATA.tabelaProposicoes, "aprovadosConclusivamente");
+    const mergedPropMap = new Map();
+    PROPOSICOES_HISTORICO_BASE.forEach((p) => mergedPropMap.set(p.ano, { ...p }));
+    if (aprovRow) {
+      YEAR_KEYS.forEach(({ ano, key }) => {
+        const val = aprovRow[key];
+        if (typeof val === "number" && !Number.isNaN(val)) {
+          mergedPropMap.set(ano, { ano, valor: val });
+        }
+      });
+    }
+    const propSeries = Array.from(mergedPropMap.values()).sort((a, b) => a.ano - b.ano);
+    const propFirst = propSeries[0];
+    const propRef2022 = propSeries.find((p) => p.ano === 2022) || propSeries[Math.max(0, propSeries.length - 2)];
+    const propMaxVal = Math.max(...propSeries.map((p) => p.valor));
+    propSeries.forEach((item, idx) => {
+      if (item.ano >= 2023) {
+        item.destaque = item.valor === propMaxVal;
+      }
+      if (idx === 0) {
+        item.nota = item.nota || `Base comparativa de ${item.ano}`;
+      } else if (item.valor === propMaxVal && propRef2022 && item.ano > propRef2022.ano) {
+        const pctRef = Math.round(((item.valor - propRef2022.valor) / propRef2022.valor) * 100);
+        const mult = (item.valor / propFirst.valor).toFixed(1).replace(".", ",");
+        item.nota = `Recorde histórico: ${fmtSigned(pctRef)}% vs. ${propRef2022.ano} (${mult}x o volume de ${propFirst.ano})`;
+      } else if (!item.nota) {
+        item.nota = `${fmtInt(item.valor)} proposições aprovadas conclusivamente`;
+      }
+    });
+    DATA.series.proposicoesAprovadas = propSeries;
+
+    // 3. Calcular Efeito Tesoura dinamicamente
+    const baseAnoProp = propFirst ? propFirst.ano : 2017;
+    const allYearsSet = new Set();
+    propSeries.forEach((p) => allYearsSet.add(p.ano));
+    servidores.forEach((s) => allYearsSet.add(s.ano));
+    comissoes.filter((c) => c.ano >= baseAnoProp).forEach((c) => allYearsSet.add(c.ano));
+    const anosTesoura = Array.from(allYearsSet).sort((a, b) => a - b);
+
+    const basePropVal = propFirst ? propFirst.valor : 1;
+    const baseComVal = getStepValue(comissoes, baseAnoProp) || 1;
+    const baseServVal = servFirst ? servFirst.valor : 1;
+
+    DATA.series.efeitoTesoura = {
+      anos: anosTesoura,
+      series: [
+        {
+          id: "proposicoes",
+          label: "Proposições aprovadas conclusivamente",
+          baseLabel: `Base ${baseAnoProp} = ${fmtInt(basePropVal)}`,
+          cor: "#34B374",
+          corClara: "#1A6B43",
+          pontos: propSeries.map((p) => ({
+            ano: p.ano,
+            pct: Number((((p.valor - basePropVal) / basePropVal) * 100).toFixed(1)),
+            abs: p.valor,
+            unidade: "proposições"
+          }))
+        },
+        {
+          id: "comissoes",
+          label: "Comissões permanentes",
+          baseLabel: `Base ${baseAnoProp} = ${fmtInt(baseComVal)}`,
+          cor: "#6FD49E",
+          corClara: "#2B8A5B",
+          pontos: anosTesoura.map((ano) => {
+            const abs = getStepValue(comissoes, ano);
+            return {
+              ano,
+              pct: Number((((abs - baseComVal) / baseComVal) * 100).toFixed(1)),
+              abs,
+              unidade: "comissões"
+            };
+          })
+        },
+        {
+          id: "servidores",
+          label: "Servidores efetivos do DECOM",
+          baseLabel: `Base ${servFirst ? servFirst.ano : 2019} = ${fmtInt(baseServVal)}`,
+          cor: "#EA7A52",
+          corClara: "#C85A32",
+          pontos: servidores.map((s) => ({
+            ano: s.ano,
+            pct: Number((((s.valor - baseServVal) / baseServVal) * 100).toFixed(1)),
+            abs: s.valor,
+            unidade: "servidores"
+          }))
+        }
+      ]
+    };
+
+    // 4. Calcular indicadores derivados de pressão operacional e produtividade
+    DATA.series.servidoresPorComissao = servidores.map((s) => {
+      const com = getStepValue(comissoes, s.ano) || 1;
+      return {
+        ano: s.ano,
+        valor: Number((s.valor / com).toFixed(2)),
+        servidores: s.valor,
+        comissoes: com
+      };
+    });
+
+    const servByYear = new Map(servidores.map((s) => [s.ano, s.valor]));
+    DATA.series.proposicoesPorServidor = propSeries
+      .filter((p) => servByYear.has(p.ano))
+      .map((p) => {
+        const serv = servByYear.get(p.ano);
+        return {
+          ano: p.ano,
+          valor: Number((p.valor / serv).toFixed(2)),
+          proposicoes: p.valor,
+          servidores: serv
+        };
+      });
+
+    // 5. Formatar textos derivados de equipeApoioResumo
+    (DATA.equipeApoioResumo || []).forEach((item) => {
+      if (item.formato === "horas") {
+        item.v2025Texto = formatHoursMin(item.v2025);
+        item.v2026Texto = formatHoursMin(item.v2026);
+      } else {
+        item.v2025Texto = typeof item.v2025 === "number" ? fmtInt(item.v2025) : "—";
+        item.v2026Texto = typeof item.v2026 === "number" ? fmtInt(item.v2026) : "—";
+      }
+    });
+
+    // 6. Gerar os 4 KPIs da Seção 3 dinamicamente
+    const kpiPropAprov = getLatestYearEntry(aprovRow);
+    const kpiPropRec = getLatestYearEntry(findRowById(DATA.tabelaProposicoes, "proposicoesRecebidas"));
+    const horasRow = findRowById(DATA.tabelaEventos, "horasReunioes");
+    const reunioesRow = findRowById(DATA.tabelaEventos, "reunioesTotais");
+    const kpiHoras = getLatestYearEntry(horasRow);
+    const kpiReunioes = kpiHoras && reunioesRow ? reunioesRow[`v${kpiHoras.ano}`] : null;
+    const apoioComRow = findRowById(DATA.equipeApoioResumo, "comissoesSolicitantes");
+
+    const apoioPct = apoioComRow && apoioComRow.v2025 > 0
+      ? Math.round(((apoioComRow.v2026 - apoioComRow.v2025) / apoioComRow.v2025) * 100)
+      : 0;
+    const apoioDestaque = apoioComRow && apoioComRow.v2025 > 0 && apoioComRow.v2026 === apoioComRow.v2025 * 2
+      ? "Dobro do alcance registrado em 2025"
+      : `${fmtSigned(apoioPct)}% em relação a 2025`;
+
+    const isPropRecord = kpiPropAprov && kpiPropAprov.valor >= propMaxVal;
+    DATA.kpis = [
+      {
+        valor: kpiPropAprov ? kpiPropAprov.valor : 0,
+        sufixo: "",
+        rotulo: `Projetos aprovados conclusivamente (${kpiPropAprov ? kpiPropAprov.ano : "—"})`,
+        destaque: isPropRecord ? "Maior marca da série histórica" : "Deliberação conclusiva nas comissões"
+      },
+      {
+        valor: kpiPropRec ? kpiPropRec.valor : 0,
+        sufixo: "",
+        rotulo: `Proposições recebidas nas comissões (${kpiPropRec ? kpiPropRec.ano : "—"})`,
+        destaque: "Volume anual de tramitação"
+      },
+      {
+        valor: kpiHoras ? kpiHoras.valor : 0,
+        sufixo: " h",
+        rotulo: `Horas totais em reuniões de comissão (${kpiHoras ? kpiHoras.ano : "—"})`,
+        destaque: typeof kpiReunioes === "number"
+          ? `${fmtInt(kpiReunioes)} reuniões realizadas no ano`
+          : "Carga horária anual em plenários"
+      },
+      {
+        valor: apoioComRow ? apoioComRow.v2026 : 0,
+        sufixo: "",
+        rotulo: "Comissões atendidas pela Equipe de Apoio (2026)",
+        destaque: apoioDestaque
+      }
+    ];
+
+    // 7. Recalcular derivados das Comissões Temporárias em Destaque
+    const temp = DATA.comissoesTemporariasDestaque;
+    if (temp) {
+      const gt = temp.reformaTributaria;
+      if (gt) {
+        let sumAtivMin = 0;
+        let sumParticipantes = 0;
+        (gt.atividades || []).forEach((a) => {
+          a.duracaoTexto = formatMinutes(a.duracaoMin);
+          sumAtivMin += a.duracaoMin || 0;
+          if (typeof a.participantes === "number" && !Number.isNaN(a.participantes)) {
+            sumParticipantes += a.participantes;
+          }
+        });
+        gt.duracaoTotalTexto = formatMinutes(gt.duracaoTotalMin);
+        gt.duracaoOutrosMin = Math.max(0, (gt.duracaoTotalMin || 0) - sumAtivMin);
+        gt.duracaoOutrosTexto = formatMinutes(gt.duracaoOutrosMin);
+        gt.totalExpositoresRepresentantes = sumParticipantes;
+        gt.custoExpositoresTexto = `R$ ${fmtInt(gt.custoExpositores || 0)}`;
+      }
+
+      const pne = temp.pne;
+      if (pne) {
+        pne.duracaoReunioesTexto = formatMinutes(pne.duracaoReunioesMin);
+        pne.totalEmendas = (pne.emendasPL || 0) + (pne.emendasSubstitutivo || 0);
+        const safeEmendas = Math.max(pne.totalEmendas, 1);
+        pne.pctEmendasPL = Number((((pne.emendasPL || 0) / safeEmendas) * 100).toFixed(1));
+        pne.pctEmendasSubstitutivo = Number((((pne.emendasSubstitutivo || 0) / safeEmendas) * 100).toFixed(1));
+      }
+    }
+  }
+
+  recomputeDerived();
+  DATA.recomputeDerived = recomputeDerived;
+})();
