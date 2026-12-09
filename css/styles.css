@@ -1927,6 +1927,25 @@ body.presentation-mode .photo-slot:not(.has-image) {
   color: var(--ink-on-dark-muted);
 }
 
+/* Justificação editorial dos textos corridos (com hifenização pt-BR) */
+.editorial-prose p,
+.scrolly-step p,
+.support-prose p,
+.section-lead,
+.temp-intro,
+.temp-case-desc,
+.temp-callout,
+.axis-summary,
+.initiative-detail,
+.demais-table td:nth-child(2),
+.event-card-body p,
+.challenge-card p {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
 /* ==========================================================================
    Responsividade
    ========================================================================== */
@@ -2094,6 +2113,23 @@ body.presentation-mode .photo-slot:not(.has-image) {
 
   .photo-slot[data-ratio="21/9"] {
     aspect-ratio: 16 / 9;
+  }
+
+  .editorial-prose p,
+  .scrolly-step p,
+  .support-prose p,
+  .section-lead,
+  .temp-intro,
+  .temp-case-desc,
+  .temp-callout,
+  .axis-summary,
+  .initiative-detail,
+  .demais-table td:nth-child(2),
+  .event-card-body p,
+  .challenge-card p {
+    text-align: left;
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 }
 
