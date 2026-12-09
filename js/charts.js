@@ -106,7 +106,13 @@ window.DECOM_CHARTS = (function () {
   function showTooltip(event, title, body) {
     const tip = document.getElementById("chart-tooltip");
     if (!tip) return;
-    tip.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
+    tip.textContent = "";
+    const strong = document.createElement("strong");
+    strong.textContent = title || "";
+    const span = document.createElement("span");
+    span.textContent = body || "";
+    tip.appendChild(strong);
+    if (body) tip.appendChild(span);
     tip.classList.add("is-visible");
     positionTooltip(event);
   }
@@ -114,39 +120,136 @@ window.DECOM_CHARTS = (function () {
   function positionTooltip(event) {
     const tip = document.getElementById("chart-tooltip");
     if (!tip) return;
-    const x = Math.min(window.innerWidth - 150, Math.max(150, event.clientX));
-    const y = Math.max(80, event.clientY);
+    const nav = document.getElementById("top-nav");
+    const navBottom = nav ? nav.getBoundingClientRect().bottom : 64;
+    const tipRect = tip.getBoundingClientRect();
+    const pad = 12;
+    const halfW = Math.max(tipRect.width / 2, 60);
+    const maxX = Math.max(halfW + pad, window.innerWidth - halfW - pad);
+    const x = Math.min(maxX, Math.max(halfW + pad, event.clientX));
+    const flipBelow = event.clientY - tipRect.height - 16 < navBottom;
+    tip.classList.toggle("is-below", flipBelow);
+    const y = flipBelow
+      ? Math.min(window.innerHeight - tipRect.height - pad, Math.max(navBottom + 4, event.clientY))
+      : Math.min(window.innerHeight - pad, event.clientY);
     tip.style.left = `${x}px`;
     tip.style.top = `${y}px`;
   }
 
   function hideTooltip() {
     const tip = document.getElementById("chart-tooltip");
-    if (tip) tip.classList.remove("is-visible");
+    if (!tip) return;
+    tip.classList.remove("is-visible", "is-below");
   }
 
-  function bindPointTooltip(target, title, body) {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hideTooltip();
+  });
+  window.addEventListener("scroll", hideTooltip, { passive: true });
+
+  function bindPointTooltip(target, title, body, options = {}) {
+    const { onEnter, onLeave, onActivate, pressed } = options;
     target.style.cursor = "pointer";
-    target.addEventListener("mouseenter", (e) => showTooltip(e, title, body));
+    target.setAttribute("tabindex", "0");
+    target.setAttribute("role", onActivate ? "button" : "graphics-symbol");
+    target.setAttribute("aria-label", body ? `${title}: ${body}` : title);
+    target.classList.add("svg-interactive");
+    if (typeof pressed === "boolean") {
+      target.setAttribute("aria-pressed", String(pressed));
+    }
+
+    const handleEnter = (e) => {
+      showTooltip(e, title, body);
+      if (typeof onEnter === "function") onEnter(e);
+    };
+    const handleLeave = (e) => {
+      hideTooltip();
+      if (typeof onLeave === "function") onLeave(e);
+    };
+
+    target.addEventListener("mouseenter", handleEnter);
     target.addEventListener("mousemove", positionTooltip);
-    target.addEventListener("mouseleave", hideTooltip);
-    target.addEventListener("focus", (e) => {
+    target.addEventListener("mouseleave", handleLeave);
+    target.addEventListener("focus", () => {
       const r = target.getBoundingClientRect();
-      showTooltip({ clientX: r.left + r.width / 2, clientY: r.top }, title, body);
+      handleEnter({ clientX: r.left + r.width / 2, clientY: r.top });
     });
-    target.addEventListener("blur", hideTooltip);
+    target.addEventListener("blur", handleLeave);
+
+    if (typeof onActivate === "function") {
+      target.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onActivate(e);
+        }
+      });
+    }
   }
 
-  function animateLine(path, delayMs = 40) {
+  const svgEnterCallbacks = new WeakMap();
+  let svgEntranceObserver = null;
+
+  function getSvgEntranceObserver() {
+    if (svgEntranceObserver) return svgEntranceObserver;
+    svgEntranceObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const svg = entry.target;
+          svg.classList.add("is-svg-entered");
+          const cbs = svgEnterCallbacks.get(svg);
+          if (Array.isArray(cbs)) {
+            cbs.forEach((fn) => fn());
+            svgEnterCallbacks.delete(svg);
+          }
+          obs.unobserve(svg);
+        });
+      },
+      { threshold: 0.16, rootMargin: "0px 0px -24px 0px" }
+    );
+    return svgEntranceObserver;
+  }
+
+  function observeSvgEntrance(svg, onEnter) {
+    if (!svg) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      svg.classList.add("is-svg-entered");
+      if (typeof onEnter === "function") onEnter();
+      return;
+    }
+    if (typeof onEnter === "function") {
+      const existing = svgEnterCallbacks.get(svg) || [];
+      existing.push(onEnter);
+      svgEnterCallbacks.set(svg, existing);
+    }
+    getSvgEntranceObserver().observe(svg);
+  }
+
+  function markGrowBar(rect, direction, index, skipAnimation = false) {
+    if (!rect || skipAnimation) return;
+    rect.classList.add("svg-grow-bar", direction === "y" ? "svg-grow-y" : "svg-grow-x");
+    rect.style.setProperty("--bar-delay", `${Math.min(index, 10) * 55}ms`);
+  }
+
+  function animateLine(path, svg, delayMs = 40) {
     try {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce) return;
       const len = path.getTotalLength();
       path.style.strokeDasharray = `${len}`;
       path.style.strokeDashoffset = `${len}`;
-      path.getBoundingClientRect();
-      path.classList.add("svg-draw-line");
-      setTimeout(() => {
-        path.style.strokeDashoffset = "0";
-      }, delayMs);
+
+      const startDraw = () => {
+        requestAnimationFrame(() => {
+          path.getBoundingClientRect();
+          path.classList.add("svg-draw-line");
+          setTimeout(() => {
+            path.style.strokeDashoffset = "0";
+          }, delayMs);
+        });
+      };
+
       path.addEventListener(
         "transitionend",
         () => {
@@ -155,6 +258,12 @@ window.DECOM_CHARTS = (function () {
         },
         { once: true }
       );
+
+      if (svg) {
+        observeSvgEntrance(svg, startDraw);
+      } else {
+        startDraw();
+      }
     } catch (_) {
       // Fallback caso o SVG ainda não tenha geometria medida
     }
@@ -172,6 +281,8 @@ window.DECOM_CHARTS = (function () {
       tickFormatter = valueFormatter,
       callout,
       referenceLine = null,
+      highlightBand = null,
+      curve = "linear",
       height = 310,
       axisOptions = {}
     } = config;
@@ -222,6 +333,49 @@ window.DECOM_CHARTS = (function () {
     const axisInk = dark ? "#90A499" : "#6E6E73";
     const textInk = dark ? "#F5F5F7" : "#1D1D1F";
 
+    // Faixa visual destacando a 57ª Legislatura (2023–2026)
+    if (highlightBand && typeof highlightBand.startAno === "number" && typeof highlightBand.endAno === "number" && maxX >= highlightBand.startAno) {
+      const bx1 = xScale(Math.max(highlightBand.startAno, minX));
+      const bx2 = Math.min(W - pad.right, xScale(Math.min(highlightBand.endAno, maxX)) + 12);
+      if (bx2 > bx1) {
+        svg.appendChild(el("rect", {
+          x: bx1,
+          y: pad.top,
+          width: bx2 - bx1,
+          height: plotH,
+          rx: 8,
+          fill: "rgba(26, 107, 67, 0.055)"
+        }));
+
+        if (!referenceLine || referenceLine.ano !== highlightBand.startAno) {
+          svg.appendChild(el("line", {
+            x1: bx1,
+            y1: pad.top,
+            x2: bx1,
+            y2: pad.top + plotH,
+            stroke: "rgba(26, 107, 67, 0.22)",
+            "stroke-width": "1.2",
+            "stroke-dasharray": "4 4"
+          }));
+        }
+
+        if (highlightBand.label) {
+          const labelY = highlightBand.labelPos === "bottom-right"
+            ? pad.top + plotH - 8
+            : pad.top + 14;
+          svg.appendChild(el("text", {
+            x: bx2 - 8,
+            y: labelY,
+            "text-anchor": "end",
+            fill: "#1A6B43",
+            "fill-opacity": "0.75",
+            "font-size": "10.5",
+            "font-weight": "600"
+          }, highlightBand.label));
+        }
+      }
+    }
+
     // Linhas horizontais de grade
     yTicks.forEach((tick) => {
       const y = yScale(tick);
@@ -269,9 +423,15 @@ window.DECOM_CHARTS = (function () {
       }
     }
 
-    // Área e linha principal
+    // Área e linha principal (linear ou degrau normativo)
     const coords = points.map((p) => ({ ...p, x: xScale(p.ano), y: yScale(p.valor) }));
-    const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+    const lineD = curve === "step"
+      ? coords
+          .map((c, i) => (i === 0 ? `M ${c.x.toFixed(1)} ${c.y.toFixed(1)}` : `H ${c.x.toFixed(1)} V ${c.y.toFixed(1)}`))
+          .join(" ")
+      : coords
+          .map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
+          .join(" ");
     const areaD = `${lineD} L ${coords[coords.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
 
     svg.appendChild(el("path", { d: areaD, fill: `url(#${gradId})` }));
@@ -282,10 +442,36 @@ window.DECOM_CHARTS = (function () {
       stroke: color,
       "stroke-width": "3.2",
       "stroke-linecap": "round",
-      "stroke-linejoin": "round"
+      "stroke-linejoin": curve === "step" ? "miter" : "round"
     });
     svg.appendChild(linePath);
-    animateLine(linePath);
+
+    // Crosshair vertical e anel de foco no ponto ativo
+    const crosshair = el("line", {
+      x1: 0,
+      y1: pad.top,
+      x2: 0,
+      y2: pad.top + plotH,
+      stroke: color,
+      "stroke-opacity": "0.35",
+      "stroke-width": "1.3",
+      "stroke-dasharray": "3 3",
+      opacity: "0",
+      "pointer-events": "none",
+      class: "svg-crosshair"
+    });
+    svg.appendChild(crosshair);
+
+    const activeRing = el("circle", {
+      cx: 0,
+      cy: 0,
+      r: 11,
+      fill: color,
+      "fill-opacity": "0.14",
+      opacity: "0",
+      "pointer-events": "none"
+    });
+    svg.appendChild(activeRing);
 
     // Callout opcional de marco histórico
     if (callout) {
@@ -335,14 +521,14 @@ window.DECOM_CHARTS = (function () {
         "font-weight": "700"
       }, valueFormatter(c.valor)));
 
+      const baseR = c.destaque ? 6.5 : 5;
       const dot = el("circle", {
         cx: c.x,
         cy: c.y,
-        r: c.destaque ? 6.5 : 5,
+        r: baseR,
         fill: dark ? "#0B1611" : "#ffffff",
         stroke: color,
-        "stroke-width": c.destaque ? "3.2" : "2.5",
-        tabindex: "0"
+        "stroke-width": c.destaque ? "3.2" : "2.5"
       });
       const hit = el("circle", {
         cx: c.x,
@@ -350,13 +536,29 @@ window.DECOM_CHARTS = (function () {
         r: 18,
         fill: "transparent"
       });
-      bindPointTooltip(hit, `${c.ano} • ${valueFormatter(c.valor)}`, c.nota || "");
+      bindPointTooltip(hit, `${c.ano} • ${valueFormatter(c.valor)}`, c.nota || "", {
+        onEnter: () => {
+          crosshair.setAttribute("x1", c.x);
+          crosshair.setAttribute("x2", c.x);
+          crosshair.setAttribute("opacity", "1");
+          activeRing.setAttribute("cx", c.x);
+          activeRing.setAttribute("cy", c.y);
+          activeRing.setAttribute("opacity", "1");
+          dot.setAttribute("r", String(baseR + 1.5));
+        },
+        onLeave: () => {
+          crosshair.setAttribute("opacity", "0");
+          activeRing.setAttribute("opacity", "0");
+          dot.setAttribute("r", String(baseR));
+        }
+      });
       svg.appendChild(dot);
       svg.appendChild(hit);
     });
 
     container.innerHTML = "";
     container.appendChild(svg);
+    animateLine(linePath, svg);
   }
 
   /* ------------------------------------------------------------------------
@@ -388,6 +590,8 @@ window.DECOM_CHARTS = (function () {
     `;
     buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
       points,
+      curve: "step",
+      highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "bottom-right" },
       axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.25, padBottomRatio: 0.25 },
       color: "#1A6B43",
       callout: { ano: jumpPoint.ano, texto: calloutTexto },
@@ -418,6 +622,7 @@ window.DECOM_CHARTS = (function () {
     `;
     buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
       points,
+      highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "top-right" },
       axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.28, padBottomRatio: 0.18 },
       color: "#C85A32",
       callout: { ano: last.ano, texto: `${fmtSigned(diffAll)} servidores (${fmtSigned(pctAll)}%)` },
@@ -449,6 +654,7 @@ window.DECOM_CHARTS = (function () {
     `;
     buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
       points,
+      highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "bottom-right" },
       axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.18 },
       color: "#1A6B43",
       callout: { ano: peak.ano, texto: `Recorde: ${fmtInt(peak.valor)} (${fmtSigned(pctRef)}%)` },
@@ -478,7 +684,7 @@ window.DECOM_CHARTS = (function () {
     const slot = container.querySelector("#stage-svg-slot");
     const W = 640;
     const H = 330;
-    const pad = { top: 34, right: 34, bottom: 58, left: 54 };
+    const pad = { top: 38, right: 34, bottom: 58, left: 54 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
@@ -498,6 +704,40 @@ window.DECOM_CHARTS = (function () {
 
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Gráfico comparativo de variação percentual (Efeito Tesoura)" });
     const zeroY = yScale(0);
+
+    // Faixa destacando a 57ª Legislatura (2023–2026)
+    if (maxX >= 2023) {
+      const bx1 = xScale(Math.max(2023, minX));
+      const bx2 = Math.min(W - pad.right, xScale(Math.min(2026, maxX)) + 10);
+      if (bx2 > bx1) {
+        svg.appendChild(el("rect", {
+          x: bx1,
+          y: pad.top,
+          width: bx2 - bx1,
+          height: plotH,
+          rx: 8,
+          fill: "rgba(26, 107, 67, 0.055)"
+        }));
+        svg.appendChild(el("line", {
+          x1: bx1,
+          y1: pad.top,
+          x2: bx1,
+          y2: pad.top + plotH,
+          stroke: "rgba(26, 107, 67, 0.22)",
+          "stroke-width": "1.2",
+          "stroke-dasharray": "4 4"
+        }));
+        svg.appendChild(el("text", {
+          x: (bx1 + bx2) / 2,
+          y: pad.top - 10,
+          "text-anchor": "middle",
+          fill: "#1A6B43",
+          "fill-opacity": "0.8",
+          "font-size": "10.5",
+          "font-weight": "600"
+        }, "57ª Legislatura"));
+      }
+    }
 
     yTicks.forEach((tick) => {
       const y = yScale(tick);
@@ -529,6 +769,22 @@ window.DECOM_CHARTS = (function () {
       }, String(ano)));
     });
 
+    const crosshair = el("line", {
+      x1: 0,
+      y1: pad.top,
+      x2: 0,
+      y2: pad.top + plotH,
+      stroke: "rgba(26, 107, 67, 0.35)",
+      "stroke-width": "1.3",
+      "stroke-dasharray": "3 3",
+      opacity: "0",
+      "pointer-events": "none",
+      class: "svg-crosshair"
+    });
+    svg.appendChild(crosshair);
+
+    const animatedPaths = [];
+
     // Área sutil entre a linha de proposições e a linha zero (e entre zero e servidores)
     data.series.forEach((s) => {
       if (!s.pontos || s.pontos.length === 0) return;
@@ -551,13 +807,14 @@ window.DECOM_CHARTS = (function () {
         "stroke-linecap": "round"
       });
       svg.appendChild(path);
-      if (s.id !== "comissoes") animateLine(path);
+      if (s.id !== "comissoes") animatedPaths.push(path);
 
       coords.forEach((c, idx) => {
+        const baseR = idx === coords.length - 1 ? 5.5 : 4;
         const dot = el("circle", {
           cx: c.x,
           cy: c.y,
-          r: idx === coords.length - 1 ? 5.5 : 4,
+          r: baseR,
           fill: "#ffffff",
           stroke: s.corClara,
           "stroke-width": "2.4"
@@ -567,7 +824,19 @@ window.DECOM_CHARTS = (function () {
         bindPointTooltip(
           hit,
           `${s.label} (${c.ano})`,
-          `${sinal}${c.pct.toFixed(1).replace(".", ",")}% (${fmtInt(c.abs)} ${c.unidade})`
+          `${sinal}${c.pct.toFixed(1).replace(".", ",")}% (${fmtInt(c.abs)} ${c.unidade})`,
+          {
+            onEnter: () => {
+              crosshair.setAttribute("x1", c.x);
+              crosshair.setAttribute("x2", c.x);
+              crosshair.setAttribute("opacity", "1");
+              dot.setAttribute("r", String(baseR + 1.5));
+            },
+            onLeave: () => {
+              crosshair.setAttribute("opacity", "0");
+              dot.setAttribute("r", String(baseR));
+            }
+          }
         );
         svg.appendChild(dot);
         svg.appendChild(hit);
@@ -608,6 +877,7 @@ window.DECOM_CHARTS = (function () {
     });
 
     slot.appendChild(svg);
+    animatedPaths.forEach((p) => animateLine(p, svg));
   }
 
   /* ------------------------------------------------------------------------
@@ -632,6 +902,7 @@ window.DECOM_CHARTS = (function () {
       }));
       buildLineAreaChart(containerServCom, {
         points: pts,
+        highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "top-right" },
         axisOptions: { minFloor: 0, tickCount: 6, padTopRatio: 0.16, padBottomRatio: 0.12 },
         color: "#C85A32",
         valueFormatter: (v) => fmtDec(v, 2),
@@ -665,6 +936,7 @@ window.DECOM_CHARTS = (function () {
       }));
       buildLineAreaChart(containerPropServ, {
         points: pts,
+        highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "bottom-right" },
         axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.28, padBottomRatio: 0.2 },
         color: "#1A6B43",
         valueFormatter: (v) => fmtDec(v, 2),
@@ -680,6 +952,7 @@ window.DECOM_CHARTS = (function () {
      Figura 1 Melhorada: Organograma Interativo da Atuação Matricial
      ------------------------------------------------------------------------ */
   function renderOrganograma(container) {
+    if (!container) return;
     const W = 760;
     const H = 410;
     const svg = el("svg", {
@@ -702,56 +975,58 @@ window.DECOM_CHARTS = (function () {
     defs.appendChild(marker);
     svg.appendChild(defs);
 
-    // Linhas hierárquicas sólidas
+    const edgeSpecs = [
+      // Segmentos hierárquicos sólidos sem sobreposição
+      { type: "hier", d: "M 360 72 L 360 98", nodes: ["diretor", "coper", "cotem", "coata", "assessoria"] },
+      { type: "hier", d: "M 102 98 L 284 98", nodes: ["diretor", "coper"] },
+      { type: "hier", d: "M 284 98 L 360 98", nodes: ["diretor", "coper", "cotem"] },
+      { type: "hier", d: "M 360 98 L 448 98", nodes: ["diretor", "coata", "assessoria"] },
+      { type: "hier", d: "M 448 98 L 605 98", nodes: ["diretor", "assessoria"] },
+      { type: "hier", d: "M 102 98 L 102 122", nodes: ["diretor", "coper"] },
+      { type: "hier", d: "M 284 98 L 284 122", nodes: ["diretor", "cotem"] },
+      { type: "hier", d: "M 448 98 L 448 122", nodes: ["diretor", "coata"] },
+      { type: "hier", d: "M 605 98 L 605 122", nodes: ["diretor", "assessoria"] },
+      { type: "hier", d: "M 102 168 L 102 202", nodes: ["coper", "sec-perm"] },
+      { type: "hier", d: "M 284 168 L 284 202", nodes: ["cotem", "sec-temp"] },
+      { type: "hier", d: "M 605 168 L 605 202", nodes: ["assessoria", "equipe"] },
+      // Segmentos matriciais tracejados
+      { type: "matrix", branch: "apoio", d: "M 556 270 L 556 318 L 284 318", nodes: ["equipe", "sec-perm", "sec-temp"] },
+      { type: "matrix", branch: "apoio", d: "M 284 318 L 284 276", nodes: ["equipe", "sec-temp"], markerEnd: "url(#arrow-matrix)" },
+      { type: "matrix", branch: "apoio", d: "M 284 318 L 102 318 L 102 276", nodes: ["equipe", "sec-perm"], markerEnd: "url(#arrow-matrix)" },
+      { type: "matrix", branch: "projetos", d: "M 676 236 L 714 236 L 714 145 L 678 145", nodes: ["equipe", "assessoria"], markerEnd: "url(#arrow-matrix)" }
+    ];
+
     const hierGroup = el("g", { class: "org-hier" });
-    const hierPaths = [
-      "M 360 72 L 360 98",
-      "M 102 98 L 605 98",
-      "M 102 98 L 102 122",
-      "M 284 98 L 284 122",
-      "M 448 98 L 448 122",
-      "M 605 98 L 605 122",
-      "M 102 168 L 102 202",
-      "M 284 168 L 284 202",
-      "M 605 168 L 605 202"
-    ];
-    hierPaths.forEach((d) => {
-      hierGroup.appendChild(el("path", {
-        d,
-        fill: "none",
-        stroke: "#424245",
-        "stroke-width": "1.8"
-      }));
-    });
-    svg.appendChild(hierGroup);
-
-    // Linhas matriciais tracejadas animadas
     const matrixGroup = el("g", { class: "org-matrix" });
-    const matrixSupportPaths = [
-      "M 556 270 L 556 318 L 102 318 L 102 276",
-      "M 284 318 L 284 276"
-    ];
-    matrixSupportPaths.forEach((d) => {
-      const p = el("path", {
-        d,
+    const edgeEls = [];
+
+    edgeSpecs.forEach((spec) => {
+      const isMatrix = spec.type === "matrix";
+      const baseWidth = isMatrix ? (spec.branch === "projetos" ? 2.2 : 2.4) : 1.8;
+      const attrs = {
+        d: spec.d,
         fill: "none",
-        stroke: "#1A6B43",
-        "stroke-width": "2.4",
-        "stroke-dasharray": "6 5",
-        "marker-end": "url(#arrow-matrix)"
+        stroke: isMatrix ? "#1A6B43" : "#424245",
+        "stroke-width": String(baseWidth),
+        class: "org-edge"
+      };
+      if (isMatrix) {
+        attrs["stroke-dasharray"] = spec.branch === "projetos" ? "5 4" : "6 5";
+      }
+      if (spec.markerEnd) {
+        attrs["marker-end"] = spec.markerEnd;
+      }
+      const pathEl = el("path", attrs);
+      (isMatrix ? matrixGroup : hierGroup).appendChild(pathEl);
+      edgeEls.push({
+        el: pathEl,
+        type: spec.type,
+        nodes: spec.nodes,
+        baseWidth
       });
-      matrixGroup.appendChild(p);
     });
 
-    const projectPath = el("path", {
-      d: "M 676 236 L 714 236 L 714 145 L 678 145",
-      fill: "none",
-      stroke: "#1A6B43",
-      "stroke-width": "2.2",
-      "stroke-dasharray": "5 4",
-      "marker-end": "url(#arrow-matrix)"
-    });
-    matrixGroup.appendChild(projectPath);
+    svg.appendChild(hierGroup);
     svg.appendChild(matrixGroup);
 
     // Nós do organograma com números lidos de window.DECOM_DATA
@@ -786,7 +1061,94 @@ window.DECOM_CHARTS = (function () {
       { id: "equipe", x: 530, y: 202, w: 146, h: 68, title: "Equipe de apoio\n5 servidores", fill: "#E8F4EE", stroke: "#1A6B43", ink: "#114B2F", desc: `Atuação matricial sob demanda: ${apoioAtend ? apoioAtend.v2026Texto : "—"} atendimentos e ${apoioHoras ? apoioHoras.v2026Texto : "—"} em 2026.` }
     ];
 
+    const adjacency = {
+      diretor: ["diretor", "coper", "cotem", "coata", "assessoria"],
+      coper: ["coper", "diretor", "sec-perm"],
+      cotem: ["cotem", "diretor", "sec-temp"],
+      coata: ["coata", "diretor"],
+      assessoria: ["assessoria", "diretor", "equipe"],
+      "sec-perm": ["sec-perm", "coper", "equipe"],
+      "sec-temp": ["sec-temp", "cotem", "equipe"],
+      equipe: ["equipe", "assessoria", "sec-perm", "sec-temp"]
+    };
+
+    // Textos explicativos do organograma (criados antes para referência em applyOrgHighlight)
+    const apoioText1 = el("text", {
+      x: 336,
+      y: 306,
+      "text-anchor": "middle",
+      fill: "#1A6B43",
+      "font-size": "13",
+      "font-weight": "700",
+      style: "transition: opacity 0.2s ease;"
+    }, "Apoio sob demanda às secretarias");
+    const apoioText2 = el("text", {
+      x: 336,
+      y: 342,
+      "text-anchor": "middle",
+      fill: "#515154",
+      "font-size": "12",
+      style: "transition: opacity 0.2s ease;"
+    }, "os servidores atuam onde a demanda está, sem mudar de lotação");
+    const projText = el("text", {
+      x: 734,
+      y: 192,
+      transform: "rotate(-90 734 192)",
+      "text-anchor": "middle",
+      fill: "#1A6B43",
+      "font-size": "11.5",
+      "font-weight": "700",
+      style: "transition: opacity 0.2s ease;"
+    }, "Projetos priorizados");
+
     const nodeEls = [];
+    let hoveredNodeId = null;
+    let pinnedNodeId = null;
+
+    function applyOrgHighlight(activeId) {
+      if (!activeId) {
+        nodeEls.forEach((o) => {
+          o.el.style.opacity = "1";
+          o.el.classList.remove("is-org-focused");
+        });
+        edgeEls.forEach((edge) => {
+          edge.el.style.opacity = "1";
+          edge.el.setAttribute("stroke-width", String(edge.baseWidth));
+          edge.el.classList.remove("is-matrix-active");
+        });
+        apoioText1.style.opacity = "1";
+        apoioText2.style.opacity = "1";
+        projText.style.opacity = "1";
+        return;
+      }
+
+      const relatedNodes = adjacency[activeId] || [activeId];
+      nodeEls.forEach((o) => {
+        const isRelated = relatedNodes.includes(o.id);
+        o.el.style.opacity = isRelated ? "1" : "0.34";
+        o.el.classList.toggle("is-org-focused", o.id === activeId);
+      });
+
+      edgeEls.forEach((edge) => {
+        const isConnected = edge.nodes.includes(activeId);
+        edge.el.style.opacity = isConnected ? "1" : "0.16";
+        edge.el.setAttribute("stroke-width", String(isConnected ? edge.baseWidth + 0.8 : edge.baseWidth));
+        edge.el.classList.toggle("is-matrix-active", Boolean(isConnected && edge.type === "matrix"));
+      });
+
+      const showApoioText = activeId === "equipe" || activeId === "sec-perm" || activeId === "sec-temp";
+      const showProjText = activeId === "equipe" || activeId === "assessoria";
+      apoioText1.style.opacity = showApoioText ? "1" : "0.28";
+      apoioText2.style.opacity = showApoioText ? "1" : "0.28";
+      projText.style.opacity = showProjText ? "1" : "0.28";
+    }
+
+    function syncPinnedAria() {
+      nodeEls.forEach((o) => {
+        o.el.setAttribute("aria-pressed", String(pinnedNodeId === o.id));
+      });
+    }
+
     nodes.forEach((n) => {
       const g = el("g", { style: "cursor:pointer; transition: opacity 0.2s ease;" });
       if (n.id === "sec-perm" || n.id === "sec-temp") {
@@ -817,50 +1179,51 @@ window.DECOM_CHARTS = (function () {
         }, line));
       });
 
-      bindPointTooltip(g, n.title.replace("\n", " — "), n.desc);
-      g.addEventListener("mouseenter", () => {
-        nodeEls.forEach((o) => {
-          if (o.id !== n.id && n.id === "equipe" && (o.id === "sec-perm" || o.id === "sec-temp" || o.id === "assessoria")) {
-            o.el.style.opacity = "1";
-          } else if (o.id !== n.id) {
-            o.el.style.opacity = "0.45";
-          }
-        });
+      const togglePin = () => {
+        pinnedNodeId = pinnedNodeId === n.id ? null : n.id;
+        syncPinnedAria();
+        applyOrgHighlight(pinnedNodeId || hoveredNodeId);
+      };
+
+      bindPointTooltip(g, n.title.replace("\n", " — "), n.desc, {
+        pressed: false,
+        onEnter: () => {
+          hoveredNodeId = n.id;
+          applyOrgHighlight(n.id);
+        },
+        onLeave: () => {
+          if (hoveredNodeId === n.id) hoveredNodeId = null;
+          applyOrgHighlight(pinnedNodeId);
+        },
+        onActivate: togglePin
       });
-      g.addEventListener("mouseleave", () => {
-        nodeEls.forEach((o) => (o.el.style.opacity = "1"));
+      g.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePin();
       });
 
       nodeEls.push({ id: n.id, el: g });
       svg.appendChild(g);
     });
 
-    // Textos explicativos do organograma
-    svg.appendChild(el("text", {
-      x: 336,
-      y: 306,
-      "text-anchor": "middle",
-      fill: "#1A6B43",
-      "font-size": "13",
-      "font-weight": "700"
-    }, "Apoio sob demanda às secretarias"));
-    svg.appendChild(el("text", {
-      x: 336,
-      y: 342,
-      "text-anchor": "middle",
-      fill: "#515154",
-      "font-size": "12"
-    }, "os servidores atuam onde a demanda está, sem mudar de lotação"));
+    svg.addEventListener("click", (e) => {
+      if (e.target === svg && pinnedNodeId) {
+        pinnedNodeId = null;
+        syncPinnedAria();
+        applyOrgHighlight(hoveredNodeId);
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pinnedNodeId && container.contains(svg)) {
+        pinnedNodeId = null;
+        syncPinnedAria();
+        applyOrgHighlight(hoveredNodeId);
+      }
+    });
 
-    svg.appendChild(el("text", {
-      x: 734,
-      y: 192,
-      transform: "rotate(-90 734 192)",
-      "text-anchor": "middle",
-      fill: "#1A6B43",
-      "font-size": "11.5",
-      "font-weight": "700"
-    }, "Projetos priorizados"));
+    svg.appendChild(apoioText1);
+    svg.appendChild(apoioText2);
+    svg.appendChild(projText);
 
     // Legenda inferior
     svg.appendChild(el("line", { x1: 140, y1: 382, x2: 184, y2: 382, stroke: "#424245", "stroke-width": "2" }));
@@ -870,6 +1233,7 @@ window.DECOM_CHARTS = (function () {
 
     container.innerHTML = "";
     container.appendChild(svg);
+    observeSvgEntrance(svg);
   }
 
   /* ------------------------------------------------------------------------
@@ -1001,7 +1365,31 @@ window.DECOM_CHARTS = (function () {
       "stroke-linejoin": "round"
     });
     svg.appendChild(path);
-    animateLine(path);
+
+    const crosshair = el("line", {
+      x1: 0,
+      y1: pad.top,
+      x2: 0,
+      y2: pad.top + plotH,
+      stroke: "rgba(126, 227, 175, 0.4)",
+      "stroke-width": "1.3",
+      "stroke-dasharray": "3 3",
+      opacity: "0",
+      "pointer-events": "none",
+      class: "svg-crosshair"
+    });
+    svg.appendChild(crosshair);
+
+    const activeRing = el("circle", {
+      cx: 0,
+      cy: 0,
+      r: 10,
+      fill: "#7EE3AF",
+      "fill-opacity": "0.16",
+      opacity: "0",
+      "pointer-events": "none"
+    });
+    svg.appendChild(activeRing);
 
     if (showYoY) {
       for (let i = 1; i < coords.length; i += 1) {
@@ -1055,22 +1443,40 @@ window.DECOM_CHARTS = (function () {
         }));
       }
 
-      svg.appendChild(el("circle", {
+      const baseR = c.isPeak ? 5.5 : 4.5;
+      const dot = el("circle", {
         cx: c.x,
         cy: c.y,
-        r: c.isPeak ? 5.5 : 4.5,
+        r: baseR,
         fill: "#0B1611",
         stroke: c.isPeak ? "#7EE3AF" : "#34B374",
         "stroke-width": "2.6"
-      }));
+      });
+      svg.appendChild(dot);
 
-      const hit = el("circle", { cx: c.x, cy: c.y, r: 18, fill: "transparent", tabindex: "0" });
-      bindPointTooltip(hit, `${c.tooltipTitle || c.label} • ${valueFormatter(c.valor)}`, c.nota || "");
+      const hit = el("circle", { cx: c.x, cy: c.y, r: 18, fill: "transparent" });
+      bindPointTooltip(hit, `${c.tooltipTitle || c.label} • ${valueFormatter(c.valor)}`, c.nota || "", {
+        onEnter: () => {
+          crosshair.setAttribute("x1", c.x);
+          crosshair.setAttribute("x2", c.x);
+          crosshair.setAttribute("opacity", "1");
+          activeRing.setAttribute("cx", c.x);
+          activeRing.setAttribute("cy", c.y);
+          activeRing.setAttribute("opacity", "1");
+          dot.setAttribute("r", String(baseR + 1.5));
+        },
+        onLeave: () => {
+          crosshair.setAttribute("opacity", "0");
+          activeRing.setAttribute("opacity", "0");
+          dot.setAttribute("r", String(baseR));
+        }
+      });
       svg.appendChild(hit);
     });
 
     container.innerHTML = "";
     container.appendChild(svg);
+    animateLine(path, svg);
   }
 
   function renderDarkColumnChart(container, config) {
@@ -1197,6 +1603,7 @@ window.DECOM_CHARTS = (function () {
         rx: 6,
         fill: isPeak ? `url(#${peakGradId})` : `url(#${regGradId})`
       });
+      markGrowBar(rect, "y", idx);
       bindPointTooltip(rect, item.tooltipTitle || `${item.label}`, item.nota || valueFormatter(item.valor));
       svg.appendChild(rect);
 
@@ -1235,6 +1642,7 @@ window.DECOM_CHARTS = (function () {
 
     container.innerHTML = "";
     container.appendChild(svg);
+    observeSvgEntrance(svg);
   }
 
   function renderReunioesEmpilhadasChart(container) {
@@ -1329,6 +1737,7 @@ window.DECOM_CHARTS = (function () {
         rx: 4,
         fill: "#34B374"
       });
+      markGrowBar(rDelib, "y", idx);
       bindPointTooltip(
         rDelib,
         `Reuniões deliberativas (${m.anoLabel})`,
@@ -1344,6 +1753,7 @@ window.DECOM_CHARTS = (function () {
         rx: 4,
         fill: "#80D8AD"
       });
+      markGrowBar(rAud, "y", idx);
       bindPointTooltip(
         rAud,
         `Audiências públicas e outros (${m.anoLabel})`,
@@ -1396,6 +1806,7 @@ window.DECOM_CHARTS = (function () {
 
     container.innerHTML = "";
     container.appendChild(svg);
+    observeSvgEntrance(svg);
   }
 
   function renderReunioesDonutChart(container, mixStripContainer) {
@@ -1664,6 +2075,8 @@ window.DECOM_CHARTS = (function () {
 
         const b25 = el("rect", { x: pad.left, y: y + 2, width: w25, height: 13, rx: 4, fill: "#6E8579" });
         const b26 = el("rect", { x: pad.left, y: y + 19, width: w26, height: 15, rx: 4, fill: "#34B374" });
+        markGrowBar(b25, "x", idx);
+        markGrowBar(b26, "x", idx);
         bindPointTooltip(b25, `${item.curto} (2025)`, `${item.indicador}: ${item.v2025Texto}`);
         bindPointTooltip(b26, `${item.curto} (2026)`, `${item.indicador}: ${item.v2026Texto}${pctLabel}`);
         svg.appendChild(b25);
@@ -1675,6 +2088,7 @@ window.DECOM_CHARTS = (function () {
 
       containerGrowth.innerHTML = "";
       containerGrowth.appendChild(svg);
+      observeSvgEntrance(svg);
     }
 
     if (containerTypes) {
@@ -1709,10 +2123,12 @@ window.DECOM_CHARTS = (function () {
 
         if (item.v2025 > 0) {
           const b25 = el("rect", { x: pad.left, y: y + 1, width: Math.max(4, w25), height: 10, rx: 3, fill: "#6E8579" });
+          markGrowBar(b25, "x", idx);
           bindPointTooltip(b25, `${item.tipo} (2025)`, `${item.v2025} atendimentos`);
           svg.appendChild(b25);
         }
         const b26 = el("rect", { x: pad.left, y: y + 13, width: Math.max(4, w26), height: 12, rx: 3, fill: "#34B374" });
+        markGrowBar(b26, "x", idx);
         bindPointTooltip(b26, `${item.tipo} (2026)`, `${item.v2026} atendimentos`);
         svg.appendChild(b26);
 
@@ -1728,13 +2144,14 @@ window.DECOM_CHARTS = (function () {
 
       containerTypes.innerHTML = "";
       containerTypes.appendChild(svg);
+      observeSvgEntrance(svg);
     }
   }
 
   /* ------------------------------------------------------------------------
      Novo Gráfico 5: Mapa dos 5 Eixos, Parceiros e Transição Tecnológica
      ------------------------------------------------------------------------ */
-  function renderAcoesOverview(containerEixos, containerParceiros, chipsWrap, activePartner, onSelectPartner) {
+  function renderAcoesOverview(containerEixos, containerParceiros, chipsWrap, activePartner, onSelectPartner, skipAnimation = false) {
     const eixos = window.DECOM_DATA.eixos;
 
     if (containerEixos) {
@@ -1772,6 +2189,8 @@ window.DECOM_CHARTS = (function () {
 
         const rD = el("rect", { x: pad.left, y: y + 3, width: wD, height: 20, rx: 5, fill: "#1A6B43" });
         const rM = el("rect", { x: pad.left + wD + 2, y: y + 3, width: wM, height: 20, rx: 5, fill: "#9AD2B6" });
+        markGrowBar(rD, "x", idx, skipAnimation);
+        markGrowBar(rM, "x", idx, skipAnimation);
         bindPointTooltip(rD, eixo.titulo, `${dLen} entregas estruturantes em destaque`);
         bindPointTooltip(rM, eixo.titulo, `${mLen} demais iniciativas implementadas`);
         svg.appendChild(rD);
@@ -1788,6 +2207,11 @@ window.DECOM_CHARTS = (function () {
 
       containerEixos.innerHTML = "";
       containerEixos.appendChild(svg);
+      if (skipAnimation) {
+        svg.classList.add("is-svg-entered");
+      } else {
+        observeSvgEntrance(svg);
+      }
     }
 
     // Contagem de menções por unidade parceira
@@ -1834,8 +2258,12 @@ window.DECOM_CHARTS = (function () {
           fill: isActive ? "#C85A32" : "#1A6B43",
           style: "cursor:pointer"
         });
+        markGrowBar(rect, "x", idx, skipAnimation);
         rect.addEventListener("click", () => onSelectPartner(unit));
-        bindPointTooltip(rect, unit, `${count} iniciativas em parceria (clique para filtrar)`);
+        bindPointTooltip(rect, unit, `${count} iniciativas em parceria (clique para filtrar)`, {
+          onActivate: () => onSelectPartner(unit),
+          pressed: isActive
+        });
         svg.appendChild(rect);
 
         svg.appendChild(el("text", {
@@ -1849,6 +2277,11 @@ window.DECOM_CHARTS = (function () {
 
       containerParceiros.innerHTML = "";
       containerParceiros.appendChild(svg);
+      if (skipAnimation) {
+        svg.classList.add("is-svg-entered");
+      } else {
+        observeSvgEntrance(svg);
+      }
     }
 
     if (chipsWrap) {
@@ -1857,6 +2290,7 @@ window.DECOM_CHARTS = (function () {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `partner-chip ${activePartner === unit ? "is-active" : ""}`;
+        btn.setAttribute("aria-pressed", String(activePartner === unit));
         btn.textContent = `${unit} (${count})`;
         btn.addEventListener("click", () => onSelectPartner(unit));
         chipsWrap.appendChild(btn);
@@ -2042,6 +2476,7 @@ window.DECOM_CHARTS = (function () {
           rx: 6,
           fill: b.cor
         });
+        markGrowBar(rect, "x", idx);
         bindPointTooltip(rect, b.title, `${b.detalhe} (${pct}% do total)`);
         svg.appendChild(rect);
 
@@ -2056,6 +2491,7 @@ window.DECOM_CHARTS = (function () {
 
       containerGtHoras.innerHTML = "";
       containerGtHoras.appendChild(svg);
+      observeSvgEntrance(svg);
     }
 
     if (containerGtPart && temp.reformaTributaria) {
@@ -2200,6 +2636,7 @@ window.DECOM_CHARTS = (function () {
           rx: 6,
           fill: f.cor || "#34B374"
         });
+        markGrowBar(rect, "x", idx);
         bindPointTooltip(rect, `${fmtInt(f.quantidade)} eventos`, f.label);
         svg.appendChild(rect);
 
@@ -2214,6 +2651,7 @@ window.DECOM_CHARTS = (function () {
 
       containerPneFrentes.innerHTML = "";
       containerPneFrentes.appendChild(svg);
+      observeSvgEntrance(svg);
     }
   }
 
@@ -2270,6 +2708,7 @@ window.DECOM_CHARTS = (function () {
         rx: 6,
         fill: item.cor || "#34B374"
       });
+      markGrowBar(rect, "x", idx);
       bindPointTooltip(rect, item.tipo, `${fmtInt(item.quantidade)} colegiados (${pctStr}% do total de ${fmtInt(cotem.total)})`);
       svg.appendChild(rect);
 
@@ -2285,6 +2724,7 @@ window.DECOM_CHARTS = (function () {
 
     container.innerHTML = "";
     container.appendChild(svg);
+    observeSvgEntrance(svg);
   }
 
   function renderCoataCharts(containerEventos, containerProcessos) {
@@ -2379,6 +2819,7 @@ window.DECOM_CHARTS = (function () {
           rx: 4,
           fill: comRow.cor || "#34B374"
         });
+        markGrowBar(rCom, "y", idx);
         const pctCom = totVal > 0 ? fmtDec((comVal / totVal) * 100, 1) : "0,0";
         bindPointTooltip(rCom, `Comissões (${y.ano})`, `${fmtInt(comVal)} eventos (${pctCom}% de ${fmtInt(totVal)})`);
         svg.appendChild(rCom);
@@ -2391,6 +2832,7 @@ window.DECOM_CHARTS = (function () {
           rx: 4,
           fill: outRow.cor || "#80D8AD"
         });
+        markGrowBar(rOut, "y", idx);
         const pctOut = totVal > 0 ? fmtDec((outVal / totVal) * 100, 1) : "0,0";
         bindPointTooltip(rOut, `Outros órgãos (${y.ano})`, `${fmtInt(outVal)} eventos (${pctOut}% de ${fmtInt(totVal)})`);
         svg.appendChild(rOut);
@@ -2416,6 +2858,7 @@ window.DECOM_CHARTS = (function () {
 
       containerEventos.innerHTML = "";
       containerEventos.appendChild(svg);
+      observeSvgEntrance(svg);
     }
 
     // 2. Processos administrativos despachados (colunas verticais 2023-2026)
@@ -2508,6 +2951,7 @@ window.DECOM_CHARTS = (function () {
           rx: 6,
           fill: isPeak ? "#34B374" : "#528E70"
         });
+        markGrowBar(rect, "y", idx);
         bindPointTooltip(rect, `Processos despachados (${y.ano})`, `${fmtInt(val)} processos (${pctStr}% de ${fmtInt(totalProc)})`);
         svg.appendChild(rect);
 
@@ -2532,6 +2976,7 @@ window.DECOM_CHARTS = (function () {
 
       containerProcessos.innerHTML = "";
       containerProcessos.appendChild(svg);
+      observeSvgEntrance(svg);
     }
   }
 

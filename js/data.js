@@ -219,6 +219,14 @@ window.DECOM_DATA = {
     { tipo: "Treinamentos pontuais", v2025: 0, v2026: 5 }
   ],
 
+  equipeApoioComplementar: {
+    ano: 2026,
+    orientacoesTecnicas: 75,
+    titulo: "Atuação técnica complementar (2026)",
+    badge: "Tramitação • 2026",
+    descricao: "Orientações e correções de inconsistências na tramitação de proposições realizadas pela Equipe de Apoio (tempo de atendimento não contabilizado na carga horária de eventos)."
+  },
+
   coata: {
     kicker: "COATA",
     titulo: "Apoio técnico, administrativo e de plenários",

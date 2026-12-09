@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
   <!-- Navegação superior translúcida -->
   <header class="top-nav" id="top-nav">
     <div class="container top-nav-inner">
@@ -33,6 +34,7 @@
     <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
   </header>
 
+  <main id="conteudo-principal" tabindex="-1">
   <!-- Capa (Hero) -->
   <section class="hero" id="topo" data-theme="dark">
     <div class="hero-bg-art" aria-hidden="true">
@@ -185,7 +187,7 @@
           <div class="chart-header">
             <div>
               <h3 class="chart-title">Figura 1 – Atuação matricial da Equipe de Apoio às Comissões</h3>
-              <p class="chart-subtitle">Passe o cursor sobre qualquer unidade para destacar suas linhas de atuação</p>
+              <p class="chart-subtitle">Passe o cursor ou navegue pelo teclado sobre qualquer unidade para destacar suas linhas de atuação</p>
             </div>
             <span class="chart-badge">5 servidores • Atuação matricial</span>
           </div>
@@ -345,10 +347,13 @@
       </div>
 
       <div class="apoio-complement-callout" data-reveal>
-        <div class="apoio-complement-num">75</div>
+        <div class="apoio-complement-num" data-bind="apoio-complement-num">75</div>
         <div class="apoio-complement-text">
-          <strong>Atuação técnica complementar (2026)</strong>
-          <span>Orientações e correções de inconsistências na tramitação de proposições realizadas pela Equipe de Apoio (tempo de atendimento não contabilizado na carga horária de eventos).</span>
+          <div class="apoio-complement-head">
+            <strong data-bind="apoio-complement-title">Atuação técnica complementar (2026)</strong>
+            <span class="apoio-complement-tag" data-bind="apoio-complement-badge">Tramitação • 2026</span>
+          </div>
+          <span data-bind="apoio-complement-desc">Orientações e correções de inconsistências na tramitação de proposições realizadas pela Equipe de Apoio (tempo de atendimento não contabilizado na carga horária de eventos).</span>
         </div>
       </div>
 
@@ -530,6 +535,7 @@
       </div>
     </div>
   </section>
+  </main>
 
   <!-- Rodapé institucional -->
   <footer class="site-footer">

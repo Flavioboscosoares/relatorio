@@ -500,7 +500,7 @@
             <p class="initiative-detail"><strong>Ação implementada:</strong> ${formatPendingBrackets(d.acao)}</p>
             <p class="initiative-detail"><strong>Impacto nas comissões:</strong> ${formatPendingBrackets(d.impacto)}</p>
             <div class="unit-tags">
-              ${d.unidades.map((u) => `<button type="button" class="unit-tag" data-filter-unit="${u}">${u}</button>`).join("")}
+              ${d.unidades.map((u) => `<button type="button" class="unit-tag" data-filter-unit="${u}" aria-pressed="false">${u}</button>`).join("")}
             </div>
           </article>
         `
@@ -518,7 +518,7 @@
             </td>
             <td>
               <div class="unit-tags">
-                ${item.unidades.map((u) => `<button type="button" class="unit-tag" data-filter-unit="${u}">${u}</button>`).join("")}
+                ${item.unidades.map((u) => `<button type="button" class="unit-tag" data-filter-unit="${u}" aria-pressed="false">${u}</button>`).join("")}
               </div>
             </td>
           </tr>
@@ -574,7 +574,8 @@
       document.getElementById("chart-parceiros"),
       document.getElementById("partner-chips"),
       activePartnerFilter,
-      setPartnerFilter
+      setPartnerFilter,
+      true
     );
   }
 
@@ -589,6 +590,12 @@
       const match = !activePartnerFilter || units.includes(activePartnerFilter);
       node.classList.toggle("is-filtered-out", !match);
       if (match) visibleCount += 1;
+    });
+
+    document.querySelectorAll("#eixos-container [data-filter-unit]").forEach((btn) => {
+      const isMatch = Boolean(activePartnerFilter && btn.getAttribute("data-filter-unit") === activePartnerFilter);
+      btn.setAttribute("aria-pressed", String(isMatch));
+      btn.classList.toggle("is-active", isMatch);
     });
 
     document.querySelectorAll(".axis-block").forEach((block) => {
@@ -841,6 +848,14 @@
     const sumT26 = tipos.reduce((s, r) => s + r.v2026, 0);
     setBoundText("apoio-tipos-subtitle", `Comparativo detalhado por categoria (${fmtInt(sumT25)} em 2025 → ${fmtInt(sumT26)} em 2026)`);
 
+    const comp = DATA.equipeApoioComplementar;
+    if (comp) {
+      setBoundText("apoio-complement-num", fmtInt(comp.orientacoesTecnicas));
+      setBoundText("apoio-complement-title", comp.titulo);
+      setBoundText("apoio-complement-badge", comp.badge);
+      setBoundText("apoio-complement-desc", comp.descricao);
+    }
+
     // 5. Resumo dos Eixos (Seção 4)
     const eixos = DATA.eixos || [];
     const totalDest = eixos.reduce((s, e) => s + e.destaques.length, 0);
@@ -911,7 +926,8 @@
           document.getElementById("chart-parceiros"),
           document.getElementById("partner-chips"),
           null,
-          setPartnerFilter
+          setPartnerFilter,
+          true
         );
       });
     }
