@@ -2,11 +2,10 @@
 
 Página web interativa em formato editorial (*scrollytelling*) do **Relatório de Atividades da 57ª Legislatura** do Departamento de Comissões (DECOM) da Câmara dos Deputados / Secretaria-Geral da Mesa.
 
-## Como atualizar dados pendentes
+## Como atualizar os dados
 
-Todos os números das tabelas e séries históricas ficam centralizados no arquivo [`js/data.js`](js/data.js).
-- Basta substituir `null` pelos valores de 2023, 2024 ou 2026 nas tabelas `tabelaProposicoes` e `tabelaEventos`.
-- Os **totais das linhas** e os **gráficos comparativos** são recalculados automaticamente pela página.
+Todos os números dos gráficos e indicadores ficam centralizados no arquivo [`js/data.js`](js/data.js).
+- Os valores oficiais de `tabelaProposicoes` e `tabelaEventos` (2023–2026, com 2026 apurado até 9/12) já estão consolidados e alimentam automaticamente os gráficos, o Efeito Tesoura e os indicadores derivados.
 - No rodapé da página existe um alternador discreto entre **Modo Revisão** (sinaliza campos com `[Completar...]`) e **Modo Apresentação** (oculta avisos internos de rascunho durante apresentações).
 
 ## Como adicionar fotos

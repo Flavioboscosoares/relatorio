@@ -1,13 +1,13 @@
 /**
  * Fonte única de dados do Relatório de Atividades da 57ª Legislatura (DECOM / 2023–2026).
  *
- * COMO ATUALIZAR NÚMEROS E DADOS PENDENTES:
+ * COMO ATUALIZAR NÚMEROS E DADOS:
  * - Comissões e Servidores: edite `series.comissoes` e `series.servidores`.
- * - Proposições e Eventos (2023–2026): edite `tabelaProposicoes` e `tabelaEventos` (substitua `null` pelos valores).
+ * - Proposições e Eventos (2023–2026, com 2026 apurado até 9/12): edite `tabelaProposicoes` e `tabelaEventos`.
  *   A linha "Projetos aprovados conclusivamente" alimenta automaticamente o Gráfico 3, o Efeito Tesoura e os indicadores derivados.
  * - Equipe de Apoio, COTEM e COATA: edite `equipeApoioResumo`, `equipeApoioTipos`, `cotem` e `coata`.
  * - Comissões Temporárias em Destaque: edite `comissoesTemporariasDestaque` (GT Reforma Tributária e CE PNE).
- * - Todos os gráficos, escalas, badges, totais das linhas (quando os 4 anos estiverem preenchidos),
+ * - Todos os gráficos, escalas, badges, totais das linhas, resumo consolidado (`volumeResumo`),
  *   séries derivadas (`efeitoTesoura`, `servidoresPorComissao`, `proposicoesPorServidor`) e `kpis`
  *   são recalculados automaticamente.
  *
@@ -22,6 +22,8 @@ window.DECOM_DATA = {
     titulo: "Relatório de Atividades da 57ª Legislatura",
     departamento: "Departamento de Comissões (DECOM)",
     periodo: "2023–2026",
+    notaParcial2026: "Dados de 2026 apurados até 9/12/2026",
+    notaParcial2026Curta: "até 9/12",
     secretariasExtras: 2 // CMO e Parlasul
   },
 
@@ -97,71 +99,34 @@ window.DECOM_DATA = {
     ]
   },
 
-  // Seção 3 — Tabelas de Proposições e Eventos (KPIs derivados automaticamente)
+  // Seção 3 — Volume oficial do trabalho legislativo nas comissões (2023–2026*, 2026 até 9/12)
   tabelaProposicoes: [
     {
-      id: "pareceresPlPec",
-      indicador: "Pareceres a projetos e a PEC",
-      curto: "Pareceres (PL / PEC)",
-      v2023: null,
-      v2024: 2980,
-      v2025: 5536,
-      v2026: null
-    },
-    {
-      id: "pareceresOutros",
-      indicador: "Pareceres a outros tipos de proposições deliberados (MSC, PFC, REC, REP, SAP, SUG e TVR)",
-      curto: "Pareceres (demais proposições)",
-      v2023: null,
-      v2024: null,
-      v2025: 750,
-      v2026: null
+      id: "pareceresDeliberados",
+      indicador: "Pareceres a projetos, PEC e a outros tipos de proposições deliberados",
+      curto: "Pareceres deliberados",
+      v2023: 4923,
+      v2024: 5374,
+      v2025: 6286,
+      v2026: 6923
     },
     {
       id: "aprovadosConclusivamente",
       indicador: "Projetos aprovados conclusivamente",
-      curto: "Aprovados conclusivamente",
-      v2023: null,
+      curto: "Projetos aprovados conclusivamente",
+      v2023: 577,
       v2024: 498,
       v2025: 670,
-      v2026: null
-    },
-    {
-      id: "reqDeliberados",
-      indicador: "Requerimentos deliberados",
-      curto: "Req. deliberados",
-      v2023: 5629,
-      v2024: 2855,
-      v2025: 5188,
-      v2026: null
+      v2026: 682
     },
     {
       id: "reqProcedimentais",
       indicador: "Requerimentos procedimentais",
-      curto: "Req. procedimentais",
+      curto: "Requerimentos procedimentais",
       v2023: 13921,
       v2024: 10980,
       v2025: 23979,
-      v2026: null
-    },
-    {
-      id: "redacoesFinais",
-      indicador: "Redações finais aprovadas",
-      curto: "Redações finais",
-      v2023: null,
-      v2024: 483,
-      v2025: 670,
-      v2025Suffix: "*",
-      v2026: null
-    },
-    {
-      id: "proposicoesRecebidas",
-      indicador: "Proposições recebidas",
-      curto: "Proposições recebidas",
-      v2023: null,
-      v2024: null,
-      v2025: 71951,
-      v2026: null
+      v2026: 12579
     }
   ],
 
@@ -170,46 +135,46 @@ window.DECOM_DATA = {
       id: "reunioesTotais",
       indicador: "Reuniões totais realizadas",
       curto: "Reuniões totais",
-      v2023: null,
+      v2023: 2422,
       v2024: 1692,
       v2025: 2450,
-      v2026: null
+      v2026: 1521
     },
     {
       id: "reunioesDeliberativas",
       indicador: "Reuniões deliberativas",
-      curto: "Deliberativas",
-      v2023: null,
+      curto: "Reuniões deliberativas",
+      v2023: 1125,
       v2024: 752,
       v2025: 1093,
-      v2026: null
+      v2026: 798
     },
     {
       id: "audienciasOutros",
       indicador: "Audiências públicas e outros eventos",
       curto: "Audiências e outros",
-      v2023: null,
+      v2023: 1297,
       v2024: 940,
       v2025: 1357,
-      v2026: null
+      v2026: 723
     },
     {
       id: "horasReunioes",
       indicador: "Horas totais em reuniões",
       curto: "Horas em reuniões",
-      v2023: null,
-      v2024: 2486,
+      v2023: 3290,
+      v2024: 2368,
       v2025: 3430,
-      v2026: null
+      v2026: 2129
     },
     {
       id: "convidadosOuvidos",
       indicador: "Convidados ouvidos em reuniões",
       curto: "Convidados ouvidos",
-      v2023: null,
-      v2024: null,
+      v2023: 3090,
+      v2024: 3321,
       v2025: 4610,
-      v2026: null
+      v2026: 2434
     }
   ],
 
@@ -880,15 +845,33 @@ window.DECOM_DATA = {
     return (rows || []).find((r) => r.id === id) || null;
   }
 
-  function getLatestYearEntry(row) {
-    if (!row) return null;
-    for (let i = YEAR_KEYS.length - 1; i >= 0; i -= 1) {
-      const { ano, key } = YEAR_KEYS[i];
-      if (typeof row[key] === "number" && !Number.isNaN(row[key])) {
-        return { ano, valor: row[key] };
-      }
-    }
-    return null;
+  function enrichVolumeRows(rows) {
+    (rows || []).forEach((row) => {
+      let total = 0;
+      let count = 0;
+      let picoAno = null;
+      let picoValor = -Infinity;
+      YEAR_KEYS.forEach(({ ano, key }) => {
+        const val = row[key];
+        if (typeof val === "number" && !Number.isNaN(val)) {
+          total += val;
+          count += 1;
+          if (val >= picoValor) {
+            picoValor = val;
+            picoAno = ano;
+          }
+        }
+      });
+      row.total = total;
+      row.mediaAnual = count > 0 ? Math.round(total / count) : 0;
+      row.picoAno = picoAno;
+      row.picoValor = Number.isFinite(picoValor) ? picoValor : 0;
+      row.pctPicoTotal = total > 0 ? Number(((row.picoValor / total) * 100).toFixed(1)) : 0;
+    });
+  }
+
+  function formatYearTag(ano) {
+    return ano === 2026 ? "2026*" : String(ano);
   }
 
   function recomputeDerived() {
@@ -1065,49 +1048,142 @@ window.DECOM_DATA = {
       }
     });
 
-    // 6. Gerar os 4 KPIs da Seção 3 dinamicamente
-    const kpiPropAprov = getLatestYearEntry(aprovRow);
-    const kpiPropRec = getLatestYearEntry(findRowById(DATA.tabelaProposicoes, "proposicoesRecebidas"));
-    const horasRow = findRowById(DATA.tabelaEventos, "horasReunioes");
+    // 6. Enriquecer métricas do Volume Legislativo, gerar DATA.volumeResumo e os 4 KPIs consolidados
+    enrichVolumeRows(DATA.tabelaProposicoes);
+    enrichVolumeRows(DATA.tabelaEventos);
+
+    const pareceresRow = findRowById(DATA.tabelaProposicoes, "pareceresDeliberados");
+    const reqProcRow = findRowById(DATA.tabelaProposicoes, "reqProcedimentais");
     const reunioesRow = findRowById(DATA.tabelaEventos, "reunioesTotais");
-    const kpiHoras = getLatestYearEntry(horasRow);
-    const kpiReunioes = kpiHoras && reunioesRow ? reunioesRow[`v${kpiHoras.ano}`] : null;
-    const apoioComRow = findRowById(DATA.equipeApoioResumo, "comissoesSolicitantes");
+    const delibRow = findRowById(DATA.tabelaEventos, "reunioesDeliberativas");
+    const audRow = findRowById(DATA.tabelaEventos, "audienciasOutros");
+    const horasRow = findRowById(DATA.tabelaEventos, "horasReunioes");
+    const convidadosRow = findRowById(DATA.tabelaEventos, "convidadosOuvidos");
 
-    const apoioPct = apoioComRow && apoioComRow.v2025 > 0
-      ? Math.round(((apoioComRow.v2026 - apoioComRow.v2025) / apoioComRow.v2025) * 100)
-      : 0;
-    const apoioDestaque = apoioComRow && apoioComRow.v2025 > 0 && apoioComRow.v2026 === apoioComRow.v2025 * 2
-      ? "Dobro do alcance registrado em 2025"
-      : `${fmtSigned(apoioPct)}% em relação a 2025`;
+    const parTotal = pareceresRow ? pareceresRow.total : 0;
+    const par2023 = pareceresRow ? pareceresRow.v2023 : 0;
+    const par2026 = pareceresRow ? pareceresRow.v2026 : 0;
+    const parCres = par2023 > 0 ? Number((((par2026 - par2023) / par2023) * 100).toFixed(1)) : 0;
 
-    const isPropRecord = kpiPropAprov && kpiPropAprov.valor >= propMaxVal;
+    const concTotal = aprovRow ? aprovRow.total : 0;
+    const concPicoAno = aprovRow ? aprovRow.picoAno : 2026;
+    const concPicoValor = aprovRow ? aprovRow.picoValor : 0;
+    const concRef2022 = propRef2022 ? propRef2022.valor : 488;
+    const concRef2017 = propFirst ? propFirst.valor : 300;
+    const concPct2022 = concRef2022 > 0 ? Math.round(((concPicoValor - concRef2022) / concRef2022) * 100) : 0;
+    const concPct2017 = concRef2017 > 0 ? Math.round(((concPicoValor - concRef2017) / concRef2017) * 100) : 0;
+
+    const reunTotal = reunioesRow ? reunioesRow.total : 0;
+    const delibTotal = delibRow ? delibRow.total : 0;
+    const audTotal = audRow ? audRow.total : 0;
+    const safeReunTotal = Math.max(reunTotal, 1);
+
+    const horasTotal = horasRow ? horasRow.total : 0;
+    const mediaPorReuniaoHoras = horasTotal / safeReunTotal;
+
+    const mixAnual = YEAR_KEYS.map(({ ano, key }) => {
+      const pareceres = pareceresRow ? pareceresRow[key] || 0 : 0;
+      const conclusivos = aprovRow ? aprovRow[key] || 0 : 0;
+      const reqProc = reqProcRow ? reqProcRow[key] || 0 : 0;
+      const reunioes = reunioesRow ? reunioesRow[key] || 0 : 0;
+      const deliberativas = delibRow ? delibRow[key] || 0 : 0;
+      const audiencias = audRow ? audRow[key] || 0 : 0;
+      const horas = horasRow ? horasRow[key] || 0 : 0;
+      const convidados = convidadosRow ? convidadosRow[key] || 0 : 0;
+      const safeReun = Math.max(reunioes, 1);
+      return {
+        ano,
+        anoLabel: formatYearTag(ano),
+        pareceres,
+        conclusivos,
+        reqProc,
+        reunioes,
+        deliberativas,
+        audiencias,
+        pctDeliberativas: Number(((deliberativas / safeReun) * 100).toFixed(1)),
+        pctAudiencias: Number(((audiencias / safeReun) * 100).toFixed(1)),
+        horas,
+        mediaMinReuniaoTexto: formatHoursMin(horas / safeReun),
+        convidados,
+        pareceresPorDeliberativa: deliberativas > 0 ? Number((pareceres / deliberativas).toFixed(1)) : 0
+      };
+    });
+
+    DATA.volumeResumo = {
+      pareceres: {
+        total: parTotal,
+        mediaAnual: pareceresRow ? pareceresRow.mediaAnual : 0,
+        v2023: par2023,
+        v2026: par2026,
+        crescimento23a26Pct: parCres
+      },
+      conclusivos: {
+        total: concTotal,
+        mediaAnual: aprovRow ? aprovRow.mediaAnual : 0,
+        picoAno: concPicoAno,
+        picoValor: concPicoValor,
+        pctVs2022: concPct2022,
+        pctVs2017: concPct2017
+      },
+      reqProcedimentais: {
+        total: reqProcRow ? reqProcRow.total : 0,
+        mediaAnual: reqProcRow ? reqProcRow.mediaAnual : 0,
+        picoAno: reqProcRow ? reqProcRow.picoAno : 2025,
+        picoValor: reqProcRow ? reqProcRow.picoValor : 0,
+        pctPicoTotal: reqProcRow ? reqProcRow.pctPicoTotal : 0
+      },
+      reunioes: {
+        total: reunTotal,
+        deliberativasTotal: delibTotal,
+        audienciasTotal: audTotal,
+        pctDeliberativas: Number(((delibTotal / safeReunTotal) * 100).toFixed(1)),
+        pctAudiencias: Number(((audTotal / safeReunTotal) * 100).toFixed(1)),
+        mediaAnual: reunioesRow ? reunioesRow.mediaAnual : 0,
+        picoAno: reunioesRow ? reunioesRow.picoAno : 2025,
+        picoValor: reunioesRow ? reunioesRow.picoValor : 0
+      },
+      horas: {
+        total: horasTotal,
+        mediaAnual: horasRow ? horasRow.mediaAnual : 0,
+        mediaPorReuniaoHoras,
+        mediaPorReuniaoTexto: formatHoursMin(mediaPorReuniaoHoras),
+        picoAno: horasRow ? horasRow.picoAno : 2025,
+        picoValor: horasRow ? horasRow.picoValor : 0
+      },
+      convidados: {
+        total: convidadosRow ? convidadosRow.total : 0,
+        mediaAnual: convidadosRow ? convidadosRow.mediaAnual : 0,
+        picoAno: convidadosRow ? convidadosRow.picoAno : 2025,
+        picoValor: convidadosRow ? convidadosRow.picoValor : 0,
+        pctPicoTotal: convidadosRow ? convidadosRow.pctPicoTotal : 0
+      },
+      mixAnual
+    };
+
     DATA.kpis = [
       {
-        valor: kpiPropAprov ? kpiPropAprov.valor : 0,
+        valor: parTotal,
         sufixo: "",
-        rotulo: `Projetos aprovados conclusivamente (${kpiPropAprov ? kpiPropAprov.ano : "—"})`,
-        destaque: isPropRecord ? "Maior marca da série histórica" : "Deliberação conclusiva nas comissões"
+        rotulo: "Pareceres deliberados nas comissões (2023–2026*)",
+        destaque: `Alta contínua: ${fmtInt(par2023)} (2023) → ${fmtInt(par2026)} (2026*)`
       },
       {
-        valor: kpiPropRec ? kpiPropRec.valor : 0,
+        valor: concTotal,
         sufixo: "",
-        rotulo: `Proposições recebidas nas comissões (${kpiPropRec ? kpiPropRec.ano : "—"})`,
-        destaque: "Volume anual de tramitação"
+        rotulo: "Projetos aprovados conclusivamente (2023–2026*)",
+        destaque: `Recorde histórico em ${formatYearTag(concPicoAno)}: ${fmtInt(concPicoValor)} projetos`
       },
       {
-        valor: kpiHoras ? kpiHoras.valor : 0,
+        valor: horasTotal,
         sufixo: " h",
-        rotulo: `Horas totais em reuniões de comissão (${kpiHoras ? kpiHoras.ano : "—"})`,
-        destaque: typeof kpiReunioes === "number"
-          ? `${fmtInt(kpiReunioes)} reuniões realizadas no ano`
-          : "Carga horária anual em plenários"
+        rotulo: "Horas totais em reuniões de comissão (2023–2026*)",
+        destaque: `${fmtInt(reunTotal)} reuniões realizadas no quadriênio`
       },
       {
-        valor: apoioComRow ? apoioComRow.v2026 : 0,
+        valor: DATA.volumeResumo.convidados.total,
         sufixo: "",
-        rotulo: "Comissões atendidas pela Equipe de Apoio (2026)",
-        destaque: apoioDestaque
+        rotulo: "Convidados ouvidos em reuniões (2023–2026*)",
+        destaque: `Pico de ${fmtInt(DATA.volumeResumo.convidados.picoValor)} convidados em ${formatYearTag(DATA.volumeResumo.convidados.picoAno)}`
       }
     ];
 

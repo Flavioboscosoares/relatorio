@@ -60,8 +60,8 @@
             <span class="hero-pill-label" data-bind="hero-comissoes-label">Comissões permanentes (+20% / 32 secretarias)</span>
           </div>
           <div class="hero-pill-stat">
-            <span class="hero-pill-num is-green" data-bind="hero-proposicoes-num">670</span>
-            <span class="hero-pill-label" data-bind="hero-proposicoes-label">Proposições aprovadas conclusivamente em 2025</span>
+            <span class="hero-pill-num is-green" data-bind="hero-proposicoes-num">682</span>
+            <span class="hero-pill-label" data-bind="hero-proposicoes-label">Proposições aprovadas conclusivamente em 2026 (até 9/12)</span>
           </div>
           <div class="hero-pill-stat">
             <span class="hero-pill-num is-terracotta" data-bind="hero-servidores-num">245 → 207</span>
@@ -127,7 +127,7 @@
 
           <article class="scrolly-step" data-chart-step="proposicoes" data-reveal>
             <span class="scrolly-step-badge">Gráfico 3 • Produção Legislativa</span>
-            <p>Paralelamente à expansão da estrutura de comissões e à redução do quadro de pessoal, verificou-se um crescimento expressivo da própria atividade legislativa. Segundo o Relatório de Atividades Legislativas da Câmara de 2025, elaborado pela Secretaria-Geral da Mesa (SGM) com base em dados fornecidos pelo DECOM, foram aprovadas conclusivamente pelas comissões — isto é, proposições que, nos termos regimentais, dispensam a deliberação do Plenário — 670 proposições, entre projetos de lei e de decreto legislativo. Trata-se do maior volume da série histórica: um resultado 37% superior ao registrado em 2022, último ano da legislatura anterior, quando foram aprovadas 488 proposições, e mais que o dobro do observado em 2017 (300 proposições), conforme apresentado no Gráfico 3.</p>
+            <p>Paralelamente à expansão da estrutura de comissões e à redução do quadro de pessoal, verificou-se um crescimento expressivo da própria atividade legislativa. Ao longo da 57ª Legislatura (2023–2026, com dados de 2026 apurados até 9/12), foram aprovados conclusivamente pelas comissões — isto é, proposições que, nos termos regimentais, dispensam a deliberação do Plenário — 2.427 projetos, entre projetos de lei e de decreto legislativo. O volume alcançou 670 proposições em 2025 e voltou a bater recorde em 2026, com 682 projetos aprovados conclusivamente: a maior marca da série histórica, 40% superior à registrada em 2022 (488), último ano da legislatura anterior, e mais que o dobro da observada em 2017 (300), conforme apresentado no Gráfico 3.</p>
           </article>
 
           <article class="scrolly-step" data-chart-step="tesoura" data-reveal>
@@ -164,10 +164,10 @@
               <h3 class="chart-title">Proposições aprovadas por servidor efetivo</h3>
               <p class="chart-subtitle">Indicador derivado: proposições conclusivas por servidor lotado</p>
             </div>
-            <span class="derived-metric-value is-green" data-bind="derived-prop-serv-val">1,89 → 3,18</span>
+            <span class="derived-metric-value is-green" data-bind="derived-prop-serv-val">1,89 → 3,29</span>
           </div>
           <div class="chart-svg-wrap" id="chart-prop-serv"></div>
-          <p class="chart-caption" data-bind="derived-prop-serv-caption">Aumento de 68% na produção conclusiva por servidor efetivo entre 2019 (464 ÷ 245) e 2025 (670 ÷ 211).</p>
+          <p class="chart-caption" data-bind="derived-prop-serv-caption">Aumento de 74% na produção conclusiva por servidor efetivo entre 2019 (464 ÷ 245) e 2026 (682 ÷ 207; dados de 2026 até 9/12).</p>
         </div>
       </div>
 
@@ -209,56 +209,103 @@
         <p class="section-lead">Volume do trabalho legislativo nas comissões, atuação da COTEM, atendimentos da Equipe de Apoio e suporte da COATA.</p>
       </div>
 
-      <!-- 4 KPIs de destaque -->
+      <!-- 4 KPIs de destaque do quadriênio -->
       <div class="kpi-grid" id="kpi-grid" data-reveal></div>
 
-      <!-- Novo Gráfico 3: Salto 2024 vs 2025 + Composição de eventos -->
+      <!-- Subbloco A: Produção Legislativa — Proposições (3 gráficos) -->
+      <div class="volume-subsection-head" data-reveal>
+        <span class="section-kicker">Produção Legislativa • Proposições (2023–2026*)</span>
+      </div>
+
+      <div class="volume-prop-grid" data-reveal>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Pareceres deliberados</h3>
+              <p class="chart-subtitle">Projetos, PEC e demais proposições — alta contínua nos 4 anos</p>
+            </div>
+            <span class="chart-badge" data-bind="vol-pareceres-badge">Total: 23.506 • +40,6%</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-vol-pareceres"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Projetos aprovados conclusivamente</h3>
+              <p class="chart-subtitle">Dispensam Plenário — novo recorde histórico em 2026*</p>
+            </div>
+            <span class="chart-badge" data-bind="vol-conclusivos-badge">Total: 2.427</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-vol-conclusivos"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Requerimentos procedimentais</h3>
+              <p class="chart-subtitle" data-bind="vol-req-subtitle">Volume anual com pico em 2025 (39,0% do quadriênio)</p>
+            </div>
+            <span class="chart-badge" data-bind="vol-req-badge">Total: 61.459</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-vol-requerimentos"></div>
+        </div>
+      </div>
+
+      <!-- Subbloco B: Reuniões, Carga Horária e Participação Social — Eventos (4 visuais) -->
+      <div class="volume-subsection-head" data-reveal>
+        <span class="section-kicker">Eventos e Participação Social (2023–2026*)</span>
+      </div>
+
       <div class="numbers-visual-row" data-reveal>
         <div class="chart-card">
           <div class="chart-header">
             <div>
-              <h3 class="chart-title">Evolução do volume legislativo e de eventos nas comissões</h3>
-              <p class="chart-subtitle">Comparativo entre os anos já consolidados (atualizado automaticamente ao completar 2023/2026)</p>
+              <h3 class="chart-title">Reuniões realizadas por ano e tipo</h3>
+              <p class="chart-subtitle">Deliberativas e audiências públicas/outros eventos</p>
             </div>
-            <div class="chart-tabs" style="margin-bottom: 0;">
-              <button class="chart-tab is-active" type="button" data-volume-tab="proposicoes">Proposições</button>
-              <button class="chart-tab" type="button" data-volume-tab="eventos">Eventos</button>
-            </div>
+            <span class="chart-badge" data-bind="vol-reunioes-badge">Total: 8.085</span>
           </div>
-          <div class="chart-svg-wrap" id="chart-volume-comparativo"></div>
+          <div class="chart-svg-wrap" id="chart-vol-reunioes"></div>
         </div>
 
         <div class="chart-card composition-box">
           <div>
-            <h3 class="chart-title" data-bind="eventos-comp-title">Perfil das 2.450 reuniões em 2025</h3>
-            <p class="chart-subtitle">Distribuição entre deliberação e debate público</p>
+            <h3 class="chart-title" data-bind="vol-reunioes-perfil-title">Perfil das 8.085 reuniões (2023–2026*)</h3>
+            <p class="chart-subtitle">Proporção consolidada e virada deliberativa em 2026*</p>
           </div>
-          <div class="chart-svg-wrap" id="chart-eventos-composicao"></div>
-          <div class="composition-stat">
-            <strong data-bind="eventos-convidados-val">4.610</strong>
-            <span data-bind="eventos-convidados-label">Convidados ouvidos em reuniões e audiências públicas em 2025</span>
-          </div>
+          <div class="chart-svg-wrap" id="chart-vol-reunioes-perfil"></div>
+          <div class="donut-mix-strip" id="vol-reunioes-mix"></div>
         </div>
       </div>
 
-      <p class="table-footnote" style="margin-bottom: 22px;" data-reveal>
-        Os quadros abaixo consolidam os principais indicadores de produção legislativa e de realização de eventos nas comissões da Câmara dos Deputados.
-        <span class="pending-note">[Dados pendentes de 2023, 2024, 2026 e totais a completar antes da versão final.]</span>
+      <div class="volume-events-row" data-reveal>
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Horas totais em reuniões</h3>
+              <p class="chart-subtitle" data-bind="vol-horas-subtitle">Carga horária anual • média de 1h23min por reunião</p>
+            </div>
+            <span class="chart-badge" data-bind="vol-horas-badge">Total: 11.217 h</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-vol-horas"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Convidados ouvidos em reuniões</h3>
+              <p class="chart-subtitle">Participação da sociedade e especialistas nos debates</p>
+            </div>
+            <span class="chart-badge" data-bind="vol-convidados-badge">Total: 13.455</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-vol-convidados"></div>
+        </div>
+      </div>
+
+      <p class="table-footnote volume-footnote" data-reveal>
+        * Dados de 2026 apurados até 9 de dezembro de 2026. Consolidação oficial do volume do trabalho legislativo nas comissões da Câmara dos Deputados (57ª Legislatura).
       </p>
-
-      <!-- Tabelas completas de Proposições e Eventos -->
-      <div class="tables-grid" data-reveal>
-        <div class="table-card">
-          <h3 class="table-card-title">Proposições</h3>
-          <div class="table-scroll" id="table-proposicoes-wrap"></div>
-          <p class="table-footnote">* Verificar se o total de redações finais aprovadas em 2025 (670) coincide efetivamente com o número de projetos aprovados conclusivamente no mesmo ano.</p>
-        </div>
-
-        <div class="table-card">
-          <h3 class="table-card-title">Eventos</h3>
-          <div class="table-scroll" id="table-eventos-wrap"></div>
-        </div>
-      </div>
 
       <hr class="coord-divider" aria-hidden="true">
 
@@ -267,7 +314,7 @@
 
       <hr class="coord-divider" aria-hidden="true">
 
-      <!-- Novo Gráfico 4: Raio-X da Equipe de Apoio -->
+      <!-- Raio-X da Equipe de Apoio -->
       <div class="section-header" style="margin-bottom: 28px;" data-reveal>
         <span class="section-kicker">Equipe de Apoio às Comissões</span>
         <h3 class="section-title" style="font-size: clamp(26px, 3.2vw, 38px);">Demanda mais que dobrou entre 2025 e 2026</h3>
@@ -283,6 +330,7 @@
             <span class="chart-badge" data-bind="apoio-crescimento-badge">+100% a +124%</span>
           </div>
           <div class="chart-svg-wrap" id="chart-apoio-crescimento"></div>
+          <p class="chart-caption">* Inclui comissões permanentes e temporárias. ** Inclui reuniões canceladas após a solicitação de apoio. Horas incluem atividades prévias à reunião.</p>
         </div>
 
         <div class="chart-card">
@@ -296,17 +344,11 @@
         </div>
       </div>
 
-      <div class="tables-grid" data-reveal>
-        <div class="table-card">
-          <h3 class="table-card-title">Atendimento em reuniões de comissão e outros eventos</h3>
-          <div class="table-scroll" id="table-apoio-resumo-wrap"></div>
-          <p class="table-footnote">* Inclui comissões permanentes e temporárias. ** Inclui reuniões canceladas após a solicitação de apoio.</p>
-        </div>
-
-        <div class="table-card">
-          <h3 class="table-card-title">Solicitações atendidas por tipo de evento</h3>
-          <div class="table-scroll" id="table-apoio-tipos-wrap"></div>
-          <p class="table-footnote">Atuação técnica complementar (2026): 75 orientações e correções de inconsistências na tramitação de proposições (tempo de atendimento não contabilizado na carga horária de eventos).</p>
+      <div class="apoio-complement-callout" data-reveal>
+        <div class="apoio-complement-num">75</div>
+        <div class="apoio-complement-text">
+          <strong>Atuação técnica complementar (2026)</strong>
+          <span>Orientações e correções de inconsistências na tramitação de proposições realizadas pela Equipe de Apoio (tempo de atendimento não contabilizado na carga horária de eventos).</span>
         </div>
       </div>
 

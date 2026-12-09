@@ -7,7 +7,6 @@
   const CHARTS = window.DECOM_CHARTS;
 
   let activeScrollyStep = "comissoes";
-  let activeVolumeMode = "proposicoes";
   let activePartnerFilter = null;
 
   /* ------------------------------------------------------------------------
@@ -176,23 +175,8 @@
   }
 
   /* ------------------------------------------------------------------------
-     Seção 3 — KPIs e Tabelas com recálculo automático de totais
+     Seção 3 — KPIs e contadores animados
      ------------------------------------------------------------------------ */
-  function formatCell(val, suffix = "") {
-    if (val === null || val === undefined) {
-      return '<span class="cell-pending">—</span>';
-    }
-    return `${Math.round(val).toLocaleString("pt-BR")}${suffix}`;
-  }
-
-  function computeRowTotal(row) {
-    const vals = [row.v2023, row.v2024, row.v2025, row.v2026];
-    const filled = vals.filter((v) => typeof v === "number");
-    if (filled.length === 0) return null;
-    if (filled.length < 4) return null; // Mantém Total em aberto até completar os 4 anos
-    return filled.reduce((acc, v) => acc + v, 0);
-  }
-
   function renderKPIs() {
     const grid = document.getElementById("kpi-grid");
     if (!grid) return;
@@ -234,107 +218,6 @@
     });
   }
 
-  function renderYearMatrixTable(containerId, firstColHeader, rows) {
-    const wrap = document.getElementById(containerId);
-    if (!wrap) return;
-    const body = rows
-      .map((r) => {
-        const total = computeRowTotal(r);
-        return `
-        <tr>
-          <td>${r.indicador}</td>
-          <td>${formatCell(r.v2023)}</td>
-          <td>${formatCell(r.v2024)}</td>
-          <td>${formatCell(r.v2025, r.v2025Suffix || "")}</td>
-          <td>${formatCell(r.v2026)}</td>
-          <td>${formatCell(total)}</td>
-        </tr>
-      `;
-      })
-      .join("");
-
-    wrap.innerHTML = `
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>${firstColHeader}</th>
-            <th>2023</th>
-            <th>2024</th>
-            <th>2025</th>
-            <th>2026</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>${body}</tbody>
-      </table>
-    `;
-  }
-
-  function renderApoioTables() {
-    const resumoWrap = document.getElementById("table-apoio-resumo-wrap");
-    if (resumoWrap) {
-      resumoWrap.innerHTML = `
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Indicador</th>
-              <th>2025</th>
-              <th>2026</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${DATA.equipeApoioResumo
-              .map(
-                (r) => `
-              <tr>
-                <td>${r.indicador}</td>
-                <td>${r.v2025Texto}</td>
-                <td>${r.v2026Texto}</td>
-              </tr>
-            `
-              )
-              .join("")}
-          </tbody>
-        </table>
-      `;
-    }
-
-    const tiposWrap = document.getElementById("table-apoio-tipos-wrap");
-    if (tiposWrap) {
-      const total25 = DATA.equipeApoioTipos.reduce((s, r) => s + r.v2025, 0);
-      const total26 = DATA.equipeApoioTipos.reduce((s, r) => s + r.v2026, 0);
-      tiposWrap.innerHTML = `
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Tipo de atendimento</th>
-              <th>2025</th>
-              <th>2026</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${DATA.equipeApoioTipos
-              .map(
-                (r) => `
-              <tr>
-                <td>${r.tipo}</td>
-                <td>${r.v2025 === 0 ? "—" : r.v2025}</td>
-                <td>${r.v2026}</td>
-              </tr>
-            `
-              )
-              .join("")}
-            <tr class="is-total-row">
-              <td>Total de atendimentos em eventos e treinamentos</td>
-              <td>${total25}</td>
-              <td>${total26}</td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-    }
-  }
-
   function renderTemporariasDestaque() {
     const container = document.getElementById("temporarias-destaque");
     const temp = DATA.comissoesTemporariasDestaque;
@@ -349,53 +232,28 @@
         <p class="section-lead">${cotem.subtitulo}</p>
       </div>
 
-      <div class="cotem-overview-grid">
-        <div class="chart-card">
-          <div class="chart-header">
-            <div>
-              <h3 class="chart-title">Distribuição por tipo de colegiado</h3>
-              <p class="chart-subtitle">Total consolidado na 57ª Legislatura (2023–2026)</p>
-            </div>
-            <span class="chart-badge">Total: ${fmtInt(cotem.total)} colegiados</span>
+      <div class="coata-kpis">
+        ${(cotem.tipos || [])
+          .map(
+            (t) => `
+          <div class="coata-kpi-card">
+            <strong>${fmtInt(t.quantidade)}</strong>
+            <span>${t.tipo} (${fmtDec(t.pct, 1)}% do total)</span>
           </div>
-          <div class="chart-svg-wrap" id="chart-cotem-tipos"></div>
-        </div>
+        `
+          )
+          .join("")}
+      </div>
 
-        <div class="table-card">
-          <h3 class="table-card-title">
-            <span>Totais da COTEM</span>
-            <span class="chart-badge">57ª Legislatura</span>
-          </h3>
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Tipo de colegiado</th>
-                  <th>Total</th>
-                  <th>Participação</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${(cotem.tipos || [])
-                  .map(
-                    (t) => `
-                  <tr>
-                    <td>${t.tipo}</td>
-                    <td>${fmtInt(t.quantidade)}</td>
-                    <td>${fmtDec(t.pct, 1)}%</td>
-                  </tr>
-                `
-                  )
-                  .join("")}
-                <tr class="is-total-row">
-                  <td>Total</td>
-                  <td>${fmtInt(cotem.total)}</td>
-                  <td>100%</td>
-                </tr>
-              </tbody>
-            </table>
+      <div class="chart-card cotem-chart-card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">Distribuição por tipo de colegiado</h3>
+            <p class="chart-subtitle">Total consolidado na 57ª Legislatura (2023–2026)</p>
           </div>
+          <span class="chart-badge">Total: ${fmtInt(cotem.total)} colegiados</span>
         </div>
+        <div class="chart-svg-wrap" id="chart-cotem-tipos"></div>
       </div>
     `
       : "";
@@ -902,8 +760,9 @@
     const props = DATA.series.proposicoesAprovadas || [];
     const propPeak = props.reduce((best, p) => (!best || p.valor >= best.valor ? p : best), null);
     if (propPeak) {
+      const peakSuffix = propPeak.ano === 2026 ? " (até 9/12)" : "";
       setBoundText("hero-proposicoes-num", fmtInt(propPeak.valor));
-      setBoundText("hero-proposicoes-label", `Proposições aprovadas conclusivamente em ${propPeak.ano}`);
+      setBoundText("hero-proposicoes-label", `Proposições aprovadas conclusivamente em ${propPeak.ano}${peakSuffix}`);
     }
 
     const servs = DATA.series.servidores || [];
@@ -939,39 +798,30 @@
       const psEnd = typeof psLast.valorExato === "number" ? psLast.valorExato : psLast.valor;
       const psPct = psBase > 0 ? Math.round(((psEnd - psBase) / psBase) * 100) : 0;
       const verb = psPct >= 0 ? "Aumento" : "Redução";
+      const parcialSuffix = psLast.ano === 2026 ? "; dados de 2026 até 9/12" : "";
       setBoundText("derived-prop-serv-val", `${fmtDec(psFirst.valor, 2)} → ${fmtDec(psLast.valor, 2)}`);
       setBoundText(
         "derived-prop-serv-caption",
-        `${verb} de ${Math.abs(psPct)}% na produção conclusiva por servidor efetivo entre ${psFirst.ano} (${fmtInt(psFirst.proposicoes)} ÷ ${fmtInt(psFirst.servidores)}) e ${psLast.ano} (${fmtInt(psLast.proposicoes)} ÷ ${fmtInt(psLast.servidores)}).`
+        `${verb} de ${Math.abs(psPct)}% na produção conclusiva por servidor efetivo entre ${psFirst.ano} (${fmtInt(psFirst.proposicoes)} ÷ ${fmtInt(psFirst.servidores)}) e ${psLast.ano} (${fmtInt(psLast.proposicoes)} ÷ ${fmtInt(psLast.servidores)}${parcialSuffix}).`
       );
     }
 
-    // 3. Composição de Eventos e Convidados (Seção 3)
-    const eventos = DATA.tabelaEventos || [];
-    const findEv = (id) => eventos.find((r) => r.id === id);
-    const totalEvRow = findEv("reunioesTotais");
-    const delibRow = findEv("reunioesDeliberativas");
-    const audRow = findEv("audienciasOutros");
-    const convRow = findEv("convidadosOuvidos");
-    const yearKeys = [
-      { ano: 2026, key: "v2026" },
-      { ano: 2025, key: "v2025" },
-      { ano: 2024, key: "v2024" },
-      { ano: 2023, key: "v2023" }
-    ];
-    const compYear = yearKeys.find(
-      (y) => delibRow && audRow && typeof delibRow[y.key] === "number" && typeof audRow[y.key] === "number"
-    );
-    if (compYear) {
-      const totalReunioes = totalEvRow && typeof totalEvRow[compYear.key] === "number"
-        ? totalEvRow[compYear.key]
-        : delibRow[compYear.key] + audRow[compYear.key];
-      setBoundText("eventos-comp-title", `Perfil das ${fmtInt(totalReunioes)} reuniões em ${compYear.ano}`);
-    }
-    const convYear = yearKeys.find((y) => convRow && typeof convRow[y.key] === "number");
-    if (convYear) {
-      setBoundText("eventos-convidados-val", fmtInt(convRow[convYear.key]));
-      setBoundText("eventos-convidados-label", `Convidados ouvidos em reuniões e audiências públicas em ${convYear.ano}`);
+    // 3. Volume Legislativo e Eventos (Seção 3)
+    const vol = DATA.volumeResumo;
+    if (vol) {
+      const sinalPar = vol.pareceres.crescimento23a26Pct > 0 ? "+" : "";
+      setBoundText("vol-pareceres-badge", `Total: ${fmtInt(vol.pareceres.total)} • ${sinalPar}${fmtDec(vol.pareceres.crescimento23a26Pct, 1)}%`);
+      setBoundText("vol-conclusivos-badge", `Total: ${fmtInt(vol.conclusivos.total)}`);
+      setBoundText(
+        "vol-req-subtitle",
+        `Volume anual com pico em ${vol.reqProcedimentais.picoAno === 2026 ? "2026*" : vol.reqProcedimentais.picoAno} (${fmtDec(vol.reqProcedimentais.pctPicoTotal, 1)}% do quadriênio)`
+      );
+      setBoundText("vol-req-badge", `Total: ${fmtInt(vol.reqProcedimentais.total)}`);
+      setBoundText("vol-reunioes-badge", `Total: ${fmtInt(vol.reunioes.total)}`);
+      setBoundText("vol-reunioes-perfil-title", `Perfil das ${fmtInt(vol.reunioes.total)} reuniões (2023–2026*)`);
+      setBoundText("vol-horas-subtitle", `Carga horária anual • média de ${vol.horas.mediaPorReuniaoTexto} por reunião`);
+      setBoundText("vol-horas-badge", `Total: ${fmtInt(vol.horas.total)} h`);
+      setBoundText("vol-convidados-badge", `Total: ${fmtInt(vol.convidados.total)}`);
     }
 
     // 4. Equipe de Apoio (Seção 3)
@@ -1003,10 +853,7 @@
   function init() {
     renderBoundMetrics();
     renderKPIs();
-    renderYearMatrixTable("table-proposicoes-wrap", "Proposições", DATA.tabelaProposicoes);
-    renderYearMatrixTable("table-eventos-wrap", "Eventos", DATA.tabelaEventos);
     renderTemporariasDestaque();
-    renderApoioTables();
     renderCoataSection();
     renderEixos();
 
@@ -1019,8 +866,16 @@
       document.getElementById("chart-prop-serv")
     );
     CHARTS.renderOrganograma(document.getElementById("chart-organograma"));
-    CHARTS.renderProducaoComparativa(document.getElementById("chart-volume-comparativo"), activeVolumeMode);
-    CHARTS.renderEventosComposicao(document.getElementById("chart-eventos-composicao"));
+    CHARTS.renderVolumeLegislativoCharts({
+      pareceres: document.getElementById("chart-vol-pareceres"),
+      conclusivos: document.getElementById("chart-vol-conclusivos"),
+      requerimentos: document.getElementById("chart-vol-requerimentos"),
+      reunioes: document.getElementById("chart-vol-reunioes"),
+      reunioesPerfil: document.getElementById("chart-vol-reunioes-perfil"),
+      reunioesMix: document.getElementById("vol-reunioes-mix"),
+      horas: document.getElementById("chart-vol-horas"),
+      convidados: document.getElementById("chart-vol-convidados")
+    });
     CHARTS.renderCotemChart(document.getElementById("chart-cotem-tipos"));
     CHARTS.renderTemporariasCharts(
       document.getElementById("chart-temp-gt-horas"),
@@ -1044,17 +899,6 @@
       setPartnerFilter
     );
     CHARTS.renderTransicaoTech(document.getElementById("chart-transicao-tech"));
-
-    // Abas do gráfico comparativo da Seção 3
-    document.querySelectorAll("[data-volume-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        activeVolumeMode = btn.dataset.volumeTab;
-        document.querySelectorAll("[data-volume-tab]").forEach((b) => {
-          b.classList.toggle("is-active", b.dataset.volumeTab === activeVolumeMode);
-        });
-        CHARTS.renderProducaoComparativa(document.getElementById("chart-volume-comparativo"), activeVolumeMode);
-      });
-    });
 
     // Limpar filtro de unidades parceiras
     const clearBtn = document.getElementById("clear-filter-btn");

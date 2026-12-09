@@ -191,7 +191,7 @@ window.DECOM_CHARTS = (function () {
 
     const W = 640;
     const H = height;
-    const pad = { top: callout ? 56 : 42, right: 34, bottom: 44, left: 58 };
+    const pad = { top: callout ? 64 : 42, right: 34, bottom: 44, left: 58 };
     const plotW = W - pad.left - pad.right;
     const plotH = H - pad.top - pad.bottom;
 
@@ -291,9 +291,9 @@ window.DECOM_CHARTS = (function () {
     if (callout) {
       const target = coords.find((c) => c.ano === callout.ano);
       if (target) {
-        const pillW = 156;
+        const pillW = Math.max(156, Math.round(callout.texto.length * 7.4 + 24));
         const bx = Math.min(W - pad.right - pillW, Math.max(pad.left + 8, target.x - pillW / 2));
-        const by = Math.max(6, Math.min(pad.top - 26, target.y - 54));
+        const by = Math.max(6, Math.min(pad.top - 36, target.y - 54));
         const pill = el("g");
         pill.appendChild(el("rect", {
           x: bx,
@@ -434,6 +434,8 @@ window.DECOM_CHARTS = (function () {
     const pctRef = refPoint.valor > 0 ? Math.round(((peak.valor - refPoint.valor) / refPoint.valor) * 100) : 0;
     const pctFirst = first.valor > 0 ? Math.round(((peak.valor - first.valor) / first.valor) * 100) : 0;
 
+    const notaParcial = last.ano === 2026 ? " (dados de 2026 até 9/12)" : "";
+
     container.innerHTML = `
       <div class="chart-header">
         <div>
@@ -443,7 +445,7 @@ window.DECOM_CHARTS = (function () {
         <span class="chart-badge">${fmtSigned(pctRef)}% vs. ${refPoint.ano} • ${fmtSigned(pctFirst)}% vs. ${first.ano}</span>
       </div>
       <div class="chart-svg-wrap" id="stage-svg-slot"></div>
-      <p class="chart-caption">Gráfico 3 – Proposições aprovadas conclusivamente nas comissões (${first.ano}–${last.ano}).</p>
+      <p class="chart-caption">Gráfico 3 – Proposições aprovadas conclusivamente nas comissões (${first.ano}–${last.ano})${notaParcial}.</p>
     `;
     buildLineAreaChart(container.querySelector("#stage-svg-slot"), {
       points,
@@ -663,7 +665,7 @@ window.DECOM_CHARTS = (function () {
       }));
       buildLineAreaChart(containerPropServ, {
         points: pts,
-        axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.2 },
+        axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.28, padBottomRatio: 0.2 },
         color: "#1A6B43",
         valueFormatter: (v) => fmtDec(v, 2),
         tickFormatter: (v) => fmtDec(v, 1),
@@ -871,169 +873,757 @@ window.DECOM_CHARTS = (function () {
   }
 
   /* ------------------------------------------------------------------------
-     Novo Gráfico 3: Comparativo Anual (Proposições | Eventos) + Composição
+     Seção 3 — Suíte de Gráficos do Volume Legislativo e Eventos (2023–2026*)
      ------------------------------------------------------------------------ */
-  function renderProducaoComparativa(container, mode = "proposicoes") {
-    const raw = mode === "eventos"
-      ? window.DECOM_DATA.tabelaEventos
-      : window.DECOM_DATA.tabelaProposicoes;
+  function renderDarkAreaTrendChart(container, config) {
+    if (!container) return;
+    const {
+      points = [],
+      viewBoxW = 380,
+      viewBoxH = 250,
+      mediaAnual = null,
+      mediaTexto = "",
+      showYoY = false,
+      valueFormatter = fmtInt,
+      ariaLabel = "Evolução anual"
+    } = config;
 
-    const allYearDefs = [
-      { key: "v2023", label: "2023", color: "#528E70" },
-      { key: "v2024", label: "2024", color: "#6E8579" },
-      { key: "v2025", label: "2025", color: "#34B374" },
-      { key: "v2026", label: "2026", color: "#8EE8BA" }
-    ];
+    if (points.length === 0) {
+      container.innerHTML = "";
+      return;
+    }
 
-    // Exibe todas as linhas que possuam ao menos 1 ano preenchido
-    const rows = raw.filter((r) =>
-      allYearDefs.some((y) => typeof r[y.key] === "number" && !Number.isNaN(r[y.key]))
-    );
-    const years = allYearDefs.filter((y) =>
-      rows.some((r) => typeof r[y.key] === "number" && !Number.isNaN(r[y.key]))
-    );
+    const vals = points.map((p) => p.valor);
+    if (typeof mediaAnual === "number") vals.push(mediaAnual);
+    const { yMin, yMax, yTicks } = computeNiceAxis(vals, {
+      includeZero: true,
+      minFloor: 0,
+      tickCount: 4,
+      padTopRatio: 0.26
+    });
 
-    const pad = { top: 26, right: 118, bottom: 20, left: 214 };
-    const W = 700;
+    const W = viewBoxW;
+    const H = viewBoxH;
+    const pad = { top: mediaAnual ? 42 : 34, right: 28, bottom: 36, left: 54 };
     const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
 
-    // Pré-calcula layout vertical de cada linha conforme quantidade de anos preenchidos
-    let cursorY = pad.top + 14;
-    const rowLayouts = rows.map((row) => {
-      const filledYears = years.filter((y) => typeof row[y.key] === "number" && !Number.isNaN(row[y.key]));
-      const barH = filledYears.length >= 4 ? 11 : filledYears.length === 3 ? 13 : 16;
-      const barGap = 4;
-      const barsH = filledYears.length * barH + Math.max(0, filledYears.length - 1) * barGap;
-      const blockH = Math.max(40, barsH + 18);
-      const layout = { row, filledYears, barH, barGap, barsH, y: cursorY, blockH };
-      cursorY += blockH;
-      return layout;
-    });
+    const xScale = (idx) => {
+      if (points.length === 1) return pad.left + plotW / 2;
+      return pad.left + 16 + (idx / (points.length - 1)) * (plotW - 32);
+    };
+    const ySpan = Math.max(yMax - yMin, 1e-6);
+    const yScale = (v) => pad.top + plotH - ((v - yMin) / ySpan) * plotH;
 
-    const H = Math.max(140, cursorY + pad.bottom);
-    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Comparativo anual de produção legislativa e eventos" });
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": ariaLabel });
 
-    // Legenda superior
-    years.forEach((y, idx) => {
-      const lx = pad.left + idx * 88;
-      svg.appendChild(el("rect", { x: lx, y: 4, width: 12, height: 12, rx: 3, fill: y.color }));
-      svg.appendChild(el("text", { x: lx + 18, y: 14, fill: "#C7D4CD", "font-size": "12", "font-weight": "600" }, y.label));
-    });
+    const defs = el("defs");
+    const gradId = uid("dark-area");
+    const grad = el("linearGradient", { id: gradId, x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    grad.appendChild(el("stop", { offset: "0%", "stop-color": "#34B374", "stop-opacity": "0.34" }));
+    grad.appendChild(el("stop", { offset: "100%", "stop-color": "#34B374", "stop-opacity": "0.02" }));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
 
-    rowLayouts.forEach(({ row, filledYears, barH, barGap, barsH, y: rowY }) => {
-      const rowMax = Math.max(...filledYears.map((y) => row[y.key] || 0), 1);
-      const midY = rowY + barsH / 2 + 4;
-
+    yTicks.forEach((tick) => {
+      const py = yScale(tick);
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: py,
+        x2: W - pad.right,
+        y2: py,
+        stroke: "rgba(255,255,255,0.08)",
+        "stroke-dasharray": "3 4",
+        class: "svg-dark-grid"
+      }));
       svg.appendChild(el("text", {
-        x: pad.left - 14,
-        y: midY,
+        x: pad.left - 8,
+        y: py + 4,
         "text-anchor": "end",
-        fill: "#F5F5F7",
-        "font-size": "12.5",
-        "font-weight": "600"
-      }, row.curto));
+        fill: "#90A499",
+        "font-size": "10.5",
+        class: "svg-dark-muted"
+      }, valueFormatter(tick)));
+    });
 
-      filledYears.forEach((y, yIdx) => {
-        const val = row[y.key];
-        const bw = (val / rowMax) * plotW;
-        const by = rowY + yIdx * (barH + barGap);
-
-        svg.appendChild(el("rect", {
-          x: pad.left,
-          y: by,
-          width: plotW,
-          height: barH,
-          rx: 5,
-          fill: "rgba(255,255,255,0.05)"
-        }));
-
-        const rect = el("rect", {
-          x: pad.left,
-          y: by,
-          width: Math.max(4, bw),
-          height: barH,
-          rx: 5,
-          fill: y.color
-        });
-        bindPointTooltip(rect, `${row.curto} (${y.label})`, `${fmtInt(val)} registros`);
-        svg.appendChild(rect);
-
-        svg.appendChild(el("text", {
-          x: pad.left + bw + 8,
-          y: by + barH - 2,
-          fill: y.key === "v2025" || y.key === "v2026" ? "#7EE3AF" : "#C7D4CD",
-          "font-size": "11.5",
-          "font-weight": y.key === "v2025" || y.key === "v2026" ? "700" : "500"
-        }, fmtInt(val)));
+    if (typeof mediaAnual === "number" && mediaAnual > 0) {
+      const ym = yScale(mediaAnual);
+      const medLine = el("line", {
+        x1: pad.left,
+        y1: ym,
+        x2: W - pad.right,
+        y2: ym,
+        stroke: "rgba(126, 227, 175, 0.42)",
+        "stroke-width": "1.4",
+        "stroke-dasharray": "5 4"
       });
+      svg.appendChild(medLine);
 
-      if (filledYears.length >= 2) {
-        const prevY = filledYears[filledYears.length - 2];
-        const currY = filledYears[filledYears.length - 1];
-        const prevVal = row[prevY.key];
-        const currVal = row[currY.key];
-        if (prevVal > 0) {
-          const pct = Math.round(((currVal - prevVal) / prevVal) * 100);
-          const pctText = el("text", {
-            x: W - 10,
-            y: midY,
-            "text-anchor": "end",
-            fill: pct >= 0 ? "#7EE3AF" : "#F3A689",
-            "font-size": "12",
-            "font-weight": "700"
-          }, `${fmtSigned(pct)}%`);
-          bindPointTooltip(pctText, `${row.curto} (${prevY.label} → ${currY.label})`, `${fmtInt(prevVal)} → ${fmtInt(currVal)} (${fmtSigned(pct)}%)`);
-          svg.appendChild(pctText);
+      // Legenda discreta da média no topo esquerdo para evitar colisão com valores dos pontos
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: 14,
+        x2: pad.left + 20,
+        y2: 14,
+        stroke: "#7EE3AF",
+        "stroke-width": "1.6",
+        "stroke-dasharray": "4 3"
+      }));
+      svg.appendChild(el("text", {
+        x: pad.left + 26,
+        y: 18,
+        fill: "#7EE3AF",
+        "font-size": "11",
+        "font-weight": "600",
+        class: "svg-dark-accent"
+      }, mediaTexto || `Média anual: ${valueFormatter(mediaAnual)}`));
+    }
+
+    const maxVal = Math.max(...points.map((p) => p.valor));
+    const coords = points.map((p, idx) => ({
+      ...p,
+      x: xScale(idx),
+      y: yScale(p.valor),
+      isPeak: p.valor === maxVal
+    }));
+
+    const lineD = coords.map((c, i) => `${i === 0 ? "M" : "L"} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(" ");
+    const areaD = `${lineD} L ${coords[coords.length - 1].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z`;
+
+    svg.appendChild(el("path", { d: areaD, fill: `url(#${gradId})` }));
+
+    const path = el("path", {
+      d: lineD,
+      fill: "none",
+      stroke: "#34B374",
+      "stroke-width": "3",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round"
+    });
+    svg.appendChild(path);
+    animateLine(path);
+
+    if (showYoY) {
+      for (let i = 1; i < coords.length; i += 1) {
+        const prev = coords[i - 1];
+        const curr = coords[i];
+        if (prev.valor > 0) {
+          const yoy = ((curr.valor - prev.valor) / prev.valor) * 100;
+          const mx = (prev.x + curr.x) / 2;
+          const my = (prev.y + curr.y) / 2 + 22;
+          const yoyTxt = `${yoy >= 0 ? "+" : ""}${yoy.toFixed(1).replace(".", ",")}%`;
+          svg.appendChild(el("text", {
+            x: mx,
+            y: my,
+            "text-anchor": "middle",
+            fill: "#7EE3AF",
+            "font-size": "10.5",
+            "font-weight": "700",
+            class: "svg-dark-accent"
+          }, yoyTxt));
         }
       }
+    }
+
+    coords.forEach((c) => {
+      svg.appendChild(el("text", {
+        x: c.x,
+        y: pad.top + plotH + 22,
+        "text-anchor": "middle",
+        fill: c.isPeak ? "#7EE3AF" : "#C7D4CD",
+        "font-size": "12",
+        "font-weight": c.isPeak ? "700" : "600",
+        class: c.isPeak ? "svg-dark-accent" : "svg-dark-muted"
+      }, c.label));
+
+      svg.appendChild(el("text", {
+        x: c.x,
+        y: c.y - 12,
+        "text-anchor": "middle",
+        fill: c.isPeak ? "#7EE3AF" : "#F5F5F7",
+        "font-size": c.isPeak ? "13" : "12",
+        "font-weight": "700",
+        class: `${c.isPeak ? "svg-dark-accent" : "svg-dark-ink"} svg-label-halo`
+      }, valueFormatter(c.valor)));
+
+      if (c.isPeak) {
+        svg.appendChild(el("circle", {
+          cx: c.x,
+          cy: c.y,
+          r: 10,
+          fill: "rgba(52, 179, 116, 0.22)"
+        }));
+      }
+
+      svg.appendChild(el("circle", {
+        cx: c.x,
+        cy: c.y,
+        r: c.isPeak ? 5.5 : 4.5,
+        fill: "#0B1611",
+        stroke: c.isPeak ? "#7EE3AF" : "#34B374",
+        "stroke-width": "2.6"
+      }));
+
+      const hit = el("circle", { cx: c.x, cy: c.y, r: 18, fill: "transparent", tabindex: "0" });
+      bindPointTooltip(hit, `${c.tooltipTitle || c.label} • ${valueFormatter(c.valor)}`, c.nota || "");
+      svg.appendChild(hit);
     });
 
     container.innerHTML = "";
     container.appendChild(svg);
   }
 
-  function renderEventosComposicao(container) {
-    const eventos = window.DECOM_DATA.tabelaEventos || [];
-    const totalRow = eventos.find((r) => r.id === "reunioesTotais");
-    const delibRow = eventos.find((r) => r.id === "reunioesDeliberativas");
-    const audRow = eventos.find((r) => r.id === "audienciasOutros");
+  function renderDarkColumnChart(container, config) {
+    if (!container) return;
+    const {
+      items = [],
+      viewBoxW = 380,
+      viewBoxH = 250,
+      mediaAnual = null,
+      mediaTexto = "",
+      peakTag = "Pico",
+      valueFormatter = fmtInt,
+      tickFormatter = fmtInt,
+      ariaLabel = "Comparativo anual em colunas"
+    } = config;
 
-    const yearCandidates = [
-      { ano: 2026, key: "v2026" },
-      { ano: 2025, key: "v2025" },
-      { ano: 2024, key: "v2024" },
-      { ano: 2023, key: "v2023" }
-    ];
-    const chosen = yearCandidates.find(
-      (y) => delibRow && audRow && typeof delibRow[y.key] === "number" && typeof audRow[y.key] === "number"
-    ) || { ano: 2025, key: "v2025" };
+    if (items.length === 0) {
+      container.innerHTML = "";
+      return;
+    }
 
-    const delib = delibRow ? delibRow[chosen.key] || 0 : 0;
-    const aud = audRow ? audRow[chosen.key] || 0 : 0;
-    const total = totalRow && typeof totalRow[chosen.key] === "number" ? totalRow[chosen.key] : delib + aud;
-    const safeTotal = Math.max(total, 1);
-    const pDelib = (delib / safeTotal) * 100;
-    const pAud = (aud / safeTotal) * 100;
+    const vals = items.map((i) => i.valor);
+    if (typeof mediaAnual === "number") vals.push(mediaAnual);
+    const maxVal = Math.max(...items.map((i) => i.valor), 1);
 
-    const svg = el("svg", { viewBox: "0 0 340 130", role: "img", "aria-label": `Composição das ${fmtInt(total)} reuniões em ${chosen.ano}` });
-    svg.appendChild(el("rect", { x: 0, y: 12, width: 340, height: 28, rx: 14, fill: "rgba(255,255,255,0.08)" }));
-    const w1 = (pDelib / 100) * 340;
-    const w2 = 340 - w1;
-    const r1 = el("rect", { x: 0, y: 12, width: w1, height: 28, rx: 14, fill: "#34B374" });
-    const r2 = el("rect", { x: Math.max(0, w1 - 6), y: 12, width: Math.min(340, w2 + 6), height: 28, rx: 14, fill: "#80D8AD" });
-    bindPointTooltip(r1, `Reuniões deliberativas (${chosen.ano})`, `${fmtInt(delib)} reuniões (${pDelib.toFixed(1).replace(".", ",")}%)`);
-    bindPointTooltip(r2, `Audiências públicas e outros eventos (${chosen.ano})`, `${fmtInt(aud)} eventos (${pAud.toFixed(1).replace(".", ",")}%)`);
-    svg.appendChild(r2);
-    svg.appendChild(r1);
+    const { yMax, yTicks } = computeNiceAxis([0, ...vals], {
+      includeZero: true,
+      minFloor: 0,
+      tickCount: 4,
+      padTopRatio: 0.28
+    });
 
-    svg.appendChild(el("circle", { cx: 8, cy: 66, r: 5, fill: "#34B374" }));
-    svg.appendChild(el("text", { x: 20, y: 70, fill: "#F5F5F7", "font-size": "13", "font-weight": "600" }, `Deliberativas: ${fmtInt(delib)} (${pDelib.toFixed(1).replace(".", ",")}%)`));
+    const W = viewBoxW;
+    const H = viewBoxH;
+    const pad = { top: 48, right: 16, bottom: 36, left: 54 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+    const yScale = (v) => pad.top + plotH - (v / Math.max(yMax, 1)) * plotH;
 
-    svg.appendChild(el("circle", { cx: 8, cy: 96, r: 5, fill: "#80D8AD" }));
-    svg.appendChild(el("text", { x: 20, y: 100, fill: "#C7D4CD", "font-size": "13", "font-weight": "600" }, `Audiências e outros: ${fmtInt(aud)} (${pAud.toFixed(1).replace(".", ",")}%)`));
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": ariaLabel });
+
+    const defs = el("defs");
+    const peakGradId = uid("col-peak");
+    const peakGrad = el("linearGradient", { id: peakGradId, x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    peakGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#45CA88" }));
+    peakGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#1E784B" }));
+    defs.appendChild(peakGrad);
+
+    const regGradId = uid("col-reg");
+    const regGrad = el("linearGradient", { id: regGradId, x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    regGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#5C9B7C" }));
+    regGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#2E5A44" }));
+    defs.appendChild(regGrad);
+    svg.appendChild(defs);
+
+    yTicks.forEach((tick) => {
+      const py = yScale(tick);
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: py,
+        x2: W - pad.right,
+        y2: py,
+        stroke: "rgba(255,255,255,0.08)",
+        "stroke-dasharray": "3 4",
+        class: "svg-dark-grid"
+      }));
+      svg.appendChild(el("text", {
+        x: pad.left - 8,
+        y: py + 4,
+        "text-anchor": "end",
+        fill: "#90A499",
+        "font-size": "10.5",
+        class: "svg-dark-muted"
+      }, tickFormatter(tick)));
+    });
+
+    if (typeof mediaAnual === "number" && mediaAnual > 0) {
+      const ym = yScale(mediaAnual);
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: ym,
+        x2: W - pad.right,
+        y2: ym,
+        stroke: "rgba(126, 227, 175, 0.45)",
+        "stroke-width": "1.5",
+        "stroke-dasharray": "5 4"
+      }));
+
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: 14,
+        x2: pad.left + 20,
+        y2: 14,
+        stroke: "#7EE3AF",
+        "stroke-width": "1.6",
+        "stroke-dasharray": "4 3"
+      }));
+      svg.appendChild(el("text", {
+        x: pad.left + 26,
+        y: 18,
+        fill: "#7EE3AF",
+        "font-size": "11",
+        "font-weight": "600",
+        class: "svg-dark-accent"
+      }, mediaTexto || `Média anual: ${valueFormatter(mediaAnual)}`));
+    }
+
+    const slotW = plotW / items.length;
+    const barW = Math.min(54, slotW * 0.56);
+
+    items.forEach((item, idx) => {
+      const cx = pad.left + slotW * idx + slotW / 2;
+      const bx = cx - barW / 2;
+      const yBase = yScale(0);
+      const yTop = yScale(item.valor);
+      const bh = Math.max(0, yBase - yTop);
+      const isPeak = item.valor === maxVal;
+
+      const rect = el("rect", {
+        x: bx,
+        y: yTop,
+        width: barW,
+        height: bh,
+        rx: 6,
+        fill: isPeak ? `url(#${peakGradId})` : `url(#${regGradId})`
+      });
+      bindPointTooltip(rect, item.tooltipTitle || `${item.label}`, item.nota || valueFormatter(item.valor));
+      svg.appendChild(rect);
+
+      if (isPeak && peakTag) {
+        svg.appendChild(el("text", {
+          x: cx,
+          y: yTop - 23,
+          "text-anchor": "middle",
+          fill: "#7EE3AF",
+          "font-size": "10",
+          "font-weight": "700",
+          class: "svg-dark-accent svg-label-halo"
+        }, peakTag));
+      }
+
+      svg.appendChild(el("text", {
+        x: cx,
+        y: yTop - 7,
+        "text-anchor": "middle",
+        fill: isPeak ? "#7EE3AF" : "#F5F5F7",
+        "font-size": isPeak ? "12.5" : "11.5",
+        "font-weight": "700",
+        class: `${isPeak ? "svg-dark-accent" : "svg-dark-ink"} svg-label-halo`
+      }, valueFormatter(item.valor)));
+
+      svg.appendChild(el("text", {
+        x: cx,
+        y: H - 14,
+        "text-anchor": "middle",
+        fill: isPeak ? "#7EE3AF" : "#C7D4CD",
+        "font-size": "12",
+        "font-weight": isPeak ? "700" : "600",
+        class: isPeak ? "svg-dark-accent" : "svg-dark-muted"
+      }, item.label));
+    });
 
     container.innerHTML = "";
     container.appendChild(svg);
+  }
+
+  function renderReunioesEmpilhadasChart(container) {
+    if (!container) return;
+    const resumo = window.DECOM_DATA.volumeResumo;
+    if (!resumo || !Array.isArray(resumo.mixAnual)) return;
+
+    const mix = resumo.mixAnual;
+    const reunInfo = resumo.reunioes;
+    const maxTotal = Math.max(...mix.map((m) => m.reunioes), 1);
+
+    const { yMax, yTicks } = computeNiceAxis([0, ...mix.map((m) => m.reunioes)], {
+      includeZero: true,
+      minFloor: 0,
+      tickCount: 4,
+      padTopRatio: 0.22
+    });
+
+    const W = 620;
+    const H = 300;
+    const pad = { top: 48, right: 20, bottom: 38, left: 52 };
+    const plotW = W - pad.left - pad.right;
+    const plotH = H - pad.top - pad.bottom;
+    const yScale = (v) => pad.top + plotH - (v / Math.max(yMax, 1)) * plotH;
+
+    const svg = el("svg", {
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": "Reuniões realizadas por ano e tipo (deliberativas e audiências públicas) entre 2023 e 2026"
+    });
+
+    // Legenda superior consolidada
+    svg.appendChild(el("rect", { x: pad.left, y: 8, width: 11, height: 11, rx: 3, fill: "#34B374" }));
+    svg.appendChild(el("text", {
+      x: pad.left + 16,
+      y: 18,
+      fill: "#F5F5F7",
+      "font-size": "11.5",
+      "font-weight": "600",
+      class: "svg-dark-ink"
+    }, `Deliberativas: ${fmtInt(reunInfo.deliberativasTotal)} (${fmtDec(reunInfo.pctDeliberativas, 1)}%)`));
+
+    svg.appendChild(el("rect", { x: pad.left + 224, y: 8, width: 11, height: 11, rx: 3, fill: "#80D8AD" }));
+    svg.appendChild(el("text", {
+      x: pad.left + 240,
+      y: 18,
+      fill: "#C7D4CD",
+      "font-size": "11.5",
+      "font-weight": "600",
+      class: "svg-dark-muted"
+    }, `Audiências e outros: ${fmtInt(reunInfo.audienciasTotal)} (${fmtDec(reunInfo.pctAudiencias, 1)}%)`));
+
+    yTicks.forEach((tick) => {
+      const py = yScale(tick);
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: py,
+        x2: W - pad.right,
+        y2: py,
+        stroke: "rgba(255,255,255,0.08)",
+        "stroke-width": "1",
+        class: "svg-dark-grid"
+      }));
+      svg.appendChild(el("text", {
+        x: pad.left - 10,
+        y: py + 4,
+        "text-anchor": "end",
+        fill: "#90A499",
+        "font-size": "11",
+        class: "svg-dark-muted"
+      }, fmtInt(tick)));
+    });
+
+    const slotW = plotW / mix.length;
+    const barW = Math.min(72, slotW * 0.54);
+
+    mix.forEach((m, idx) => {
+      const cx = pad.left + slotW * idx + slotW / 2;
+      const bx = cx - barW / 2;
+      const yBase = yScale(0);
+      const yDelibTop = yScale(m.deliberativas);
+      const yTotTop = yScale(m.reunioes);
+      const hDelib = Math.max(0, yBase - yDelibTop);
+      const hAud = Math.max(0, yDelibTop - yTotTop);
+      const isPeak = m.reunioes === maxTotal;
+
+      const rDelib = el("rect", {
+        x: bx,
+        y: yDelibTop,
+        width: barW,
+        height: hDelib,
+        rx: 4,
+        fill: "#34B374"
+      });
+      bindPointTooltip(
+        rDelib,
+        `Reuniões deliberativas (${m.anoLabel})`,
+        `${fmtInt(m.deliberativas)} reuniões (${fmtDec(m.pctDeliberativas, 1)}% de ${fmtInt(m.reunioes)})`
+      );
+      svg.appendChild(rDelib);
+
+      const rAud = el("rect", {
+        x: bx,
+        y: yTotTop,
+        width: barW,
+        height: hAud,
+        rx: 4,
+        fill: "#80D8AD"
+      });
+      bindPointTooltip(
+        rAud,
+        `Audiências públicas e outros (${m.anoLabel})`,
+        `${fmtInt(m.audiencias)} eventos (${fmtDec(m.pctAudiencias, 1)}% de ${fmtInt(m.reunioes)})`
+      );
+      svg.appendChild(rAud);
+
+      if (hDelib >= 22) {
+        svg.appendChild(el("text", {
+          x: cx,
+          y: yDelibTop + hDelib / 2 + 4,
+          "text-anchor": "middle",
+          fill: "#062114",
+          "font-size": "12",
+          "font-weight": "700"
+        }, fmtInt(m.deliberativas)));
+      }
+
+      if (hAud >= 22) {
+        svg.appendChild(el("text", {
+          x: cx,
+          y: yTotTop + hAud / 2 + 4,
+          "text-anchor": "middle",
+          fill: "#062114",
+          "font-size": "12",
+          "font-weight": "700"
+        }, fmtInt(m.audiencias)));
+      }
+
+      svg.appendChild(el("text", {
+        x: cx,
+        y: yTotTop - 9,
+        "text-anchor": "middle",
+        fill: isPeak ? "#7EE3AF" : "#F5F5F7",
+        "font-size": "13",
+        "font-weight": "700",
+        class: isPeak ? "svg-dark-accent" : "svg-dark-ink"
+      }, fmtInt(m.reunioes)));
+
+      svg.appendChild(el("text", {
+        x: cx,
+        y: H - 14,
+        "text-anchor": "middle",
+        fill: isPeak ? "#7EE3AF" : "#C7D4CD",
+        "font-size": "12",
+        "font-weight": isPeak ? "700" : "600",
+        class: isPeak ? "svg-dark-accent" : "svg-dark-muted"
+      }, m.anoLabel));
+    });
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  function renderReunioesDonutChart(container, mixStripContainer) {
+    const resumo = window.DECOM_DATA.volumeResumo;
+    if (!container || !resumo) return;
+
+    const rInfo = resumo.reunioes;
+    const W = 320;
+    const H = 228;
+    const cx = 160;
+    const cy = 88;
+    const r = 60;
+    const circ = 2 * Math.PI * r;
+    const dashDelib = (rInfo.pctDeliberativas / 100) * circ;
+    const dashAud = (rInfo.pctAudiencias / 100) * circ;
+
+    const svg = el("svg", {
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": `Perfil consolidado das ${fmtInt(rInfo.total)} reuniões: ${fmtDec(rInfo.pctDeliberativas, 1)}% deliberativas e ${fmtDec(rInfo.pctAudiencias, 1)}% audiências públicas e outros eventos`
+    });
+
+    svg.appendChild(el("circle", {
+      cx,
+      cy,
+      r,
+      fill: "none",
+      stroke: "rgba(255,255,255,0.08)",
+      "stroke-width": "22",
+      class: "svg-dark-grid"
+    }));
+
+    const arcDelib = el("circle", {
+      cx,
+      cy,
+      r,
+      fill: "none",
+      stroke: "#34B374",
+      "stroke-width": "22",
+      "stroke-dasharray": `${dashDelib.toFixed(2)} ${circ.toFixed(2)}`,
+      transform: `rotate(-90 ${cx} ${cy})`
+    });
+    bindPointTooltip(
+      arcDelib,
+      "Reuniões deliberativas (2023–2026*)",
+      `${fmtInt(rInfo.deliberativasTotal)} reuniões (${fmtDec(rInfo.pctDeliberativas, 1)}% do total)`
+    );
+
+    const arcAud = el("circle", {
+      cx,
+      cy,
+      r,
+      fill: "none",
+      stroke: "#80D8AD",
+      "stroke-width": "22",
+      "stroke-dasharray": `${dashAud.toFixed(2)} ${circ.toFixed(2)}`,
+      "stroke-dashoffset": `${(-dashDelib).toFixed(2)}`,
+      transform: `rotate(-90 ${cx} ${cy})`
+    });
+    bindPointTooltip(
+      arcAud,
+      "Audiências públicas e outros eventos (2023–2026*)",
+      `${fmtInt(rInfo.audienciasTotal)} eventos (${fmtDec(rInfo.pctAudiencias, 1)}% do total)`
+    );
+
+    svg.appendChild(arcAud);
+    svg.appendChild(arcDelib);
+
+    svg.appendChild(el("text", {
+      x: cx,
+      y: cy + 4,
+      "text-anchor": "middle",
+      fill: "#F5F5F7",
+      "font-size": "24",
+      "font-weight": "700",
+      class: "svg-dark-ink"
+    }, fmtInt(rInfo.total)));
+    svg.appendChild(el("text", {
+      x: cx,
+      y: cy + 21,
+      "text-anchor": "middle",
+      fill: "#90A499",
+      "font-size": "11",
+      "font-weight": "600",
+      class: "svg-dark-muted"
+    }, "reuniões"));
+
+    // Legenda inferior do donut
+    svg.appendChild(el("circle", { cx: 22, cy: 184, r: 5, fill: "#34B374" }));
+    svg.appendChild(el("text", {
+      x: 34,
+      y: 188,
+      fill: "#F5F5F7",
+      "font-size": "12.5",
+      "font-weight": "600",
+      class: "svg-dark-ink"
+    }, `Deliberativas: ${fmtInt(rInfo.deliberativasTotal)} (${fmtDec(rInfo.pctDeliberativas, 1)}%)`));
+
+    svg.appendChild(el("circle", { cx: 22, cy: 210, r: 5, fill: "#80D8AD" }));
+    svg.appendChild(el("text", {
+      x: 34,
+      y: 214,
+      fill: "#C7D4CD",
+      "font-size": "12.5",
+      "font-weight": "600",
+      class: "svg-dark-muted"
+    }, `Audiências e outros: ${fmtInt(rInfo.audienciasTotal)} (${fmtDec(rInfo.pctAudiencias, 1)}%)`));
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+
+    if (mixStripContainer && Array.isArray(resumo.mixAnual)) {
+      mixStripContainer.innerHTML = `
+        <div class="donut-mix-title">Participação deliberativa por ano</div>
+        ${resumo.mixAnual
+          .map((m) => {
+            const isMajority = m.pctDeliberativas >= 50;
+            return `
+            <div class="donut-mix-row ${isMajority ? "is-highlight" : ""}">
+              <span class="donut-mix-year">${m.anoLabel}</span>
+              <div class="donut-mix-bar" role="img" aria-label="${m.anoLabel}: ${fmtDec(m.pctDeliberativas, 1)}% deliberativas">
+                <span class="donut-mix-fill-delib" style="width:${m.pctDeliberativas}%"></span>
+                <span class="donut-mix-fill-aud" style="width:${m.pctAudiencias}%"></span>
+              </div>
+              <span class="donut-mix-pct">${fmtDec(m.pctDeliberativas, 1)}% delib.</span>
+            </div>
+          `;
+          })
+          .join("")}
+      `;
+    }
+  }
+
+  function renderVolumeLegislativoCharts(containers) {
+    const DATA = window.DECOM_DATA;
+    const resumo = DATA.volumeResumo;
+    if (!containers || !resumo || !Array.isArray(resumo.mixAnual)) return;
+
+    const mix = resumo.mixAnual;
+
+    // 1. Pareceres deliberados (Linha + Área com variação YoY)
+    renderDarkAreaTrendChart(containers.pareceres, {
+      points: mix.map((m) => ({
+        ano: m.ano,
+        label: m.anoLabel,
+        valor: m.pareceres,
+        tooltipTitle: `Pareceres deliberados (${m.anoLabel})`,
+        nota: `${fmtInt(m.pareceres)} pareceres • média de ${fmtDec(m.pareceresPorDeliberativa, 1)} por reunião deliberativa`
+      })),
+      viewBoxW: 380,
+      viewBoxH: 250,
+      showYoY: true,
+      ariaLabel: "Evolução anual de pareceres deliberados nas comissões entre 2023 e 2026"
+    });
+
+    // 2. Projetos aprovados conclusivamente (Colunas + média anual)
+    renderDarkColumnChart(containers.conclusivos, {
+      items: mix.map((m) => ({
+        ano: m.ano,
+        label: m.anoLabel,
+        valor: m.conclusivos,
+        tooltipTitle: `Projetos conclusivos (${m.anoLabel})`,
+        nota: `${fmtInt(m.conclusivos)} projetos aprovados conclusivamente (${fmtDec((m.conclusivos / Math.max(resumo.conclusivos.total, 1)) * 100, 1)}% do quadriênio)`
+      })),
+      viewBoxW: 380,
+      viewBoxH: 250,
+      mediaAnual: resumo.conclusivos.mediaAnual,
+      mediaTexto: `Média anual: ${fmtInt(resumo.conclusivos.mediaAnual)}`,
+      peakTag: "Recorde",
+      ariaLabel: "Projetos aprovados conclusivamente por ano entre 2023 e 2026"
+    });
+
+    // 3. Requerimentos procedimentais (Colunas + média anual)
+    renderDarkColumnChart(containers.requerimentos, {
+      items: mix.map((m) => ({
+        ano: m.ano,
+        label: m.anoLabel,
+        valor: m.reqProc,
+        tooltipTitle: `Requerimentos procedimentais (${m.anoLabel})`,
+        nota: `${fmtInt(m.reqProc)} requerimentos (${fmtDec((m.reqProc / Math.max(resumo.reqProcedimentais.total, 1)) * 100, 1)}% do quadriênio)`
+      })),
+      viewBoxW: 380,
+      viewBoxH: 250,
+      mediaAnual: resumo.reqProcedimentais.mediaAnual,
+      mediaTexto: `Média anual: ${fmtInt(resumo.reqProcedimentais.mediaAnual)}`,
+      peakTag: "Pico",
+      ariaLabel: "Requerimentos procedimentais por ano entre 2023 e 2026"
+    });
+
+    // 4. Reuniões por ano e tipo (Empilhadas)
+    renderReunioesEmpilhadasChart(containers.reunioes);
+
+    // 5. Perfil das reuniões (Donut + faixa anual)
+    renderReunioesDonutChart(containers.reunioesPerfil, containers.reunioesMix);
+
+    // 6. Horas totais em reuniões (Colunas + média anual)
+    renderDarkColumnChart(containers.horas, {
+      items: mix.map((m) => ({
+        ano: m.ano,
+        label: m.anoLabel,
+        valor: m.horas,
+        tooltipTitle: `Horas em reuniões (${m.anoLabel})`,
+        nota: `${fmtInt(m.horas)} horas em ${fmtInt(m.reunioes)} reuniões (média de ${m.mediaMinReuniaoTexto}/reunião)`
+      })),
+      viewBoxW: 540,
+      viewBoxH: 276,
+      mediaAnual: resumo.horas.mediaAnual,
+      mediaTexto: `Média anual: ${fmtInt(resumo.horas.mediaAnual)} h`,
+      peakTag: "Pico",
+      ariaLabel: "Horas totais em reuniões por ano entre 2023 e 2026"
+    });
+
+    // 7. Convidados ouvidos em reuniões (Linha + Área + média anual)
+    renderDarkAreaTrendChart(containers.convidados, {
+      points: mix.map((m) => ({
+        ano: m.ano,
+        label: m.anoLabel,
+        valor: m.convidados,
+        tooltipTitle: `Convidados ouvidos (${m.anoLabel})`,
+        nota: `${fmtInt(m.convidados)} convidados ouvidos (${fmtDec((m.convidados / Math.max(resumo.convidados.total, 1)) * 100, 1)}% do quadriênio)`
+      })),
+      viewBoxW: 540,
+      viewBoxH: 276,
+      mediaAnual: resumo.convidados.mediaAnual,
+      mediaTexto: `Média anual: ${fmtInt(resumo.convidados.mediaAnual)}`,
+      showYoY: false,
+      ariaLabel: "Convidados ouvidos em reuniões por ano entre 2023 e 2026"
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -1043,11 +1633,16 @@ window.DECOM_CHARTS = (function () {
     if (containerGrowth) {
       const items = window.DECOM_DATA.equipeApoioResumo;
       const W = 560;
-      const H = 260;
-      const pad = { top: 24, right: 126, bottom: 20, left: 162 };
+      const H = 278;
+      const pad = { top: 34, right: 126, bottom: 16, left: 174 };
       const plotW = W - pad.left - pad.right;
 
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Crescimento da Equipe de Apoio entre 2025 e 2026" });
+      svg.appendChild(el("rect", { x: pad.left, y: 4, width: 10, height: 10, rx: 2, fill: "#6E8579" }));
+      svg.appendChild(el("text", { x: pad.left + 15, y: 13, fill: "#C7D4CD", "font-size": "11.5", class: "svg-dark-muted" }, "2025"));
+      svg.appendChild(el("rect", { x: pad.left + 68, y: 4, width: 10, height: 10, rx: 2, fill: "#34B374" }));
+      svg.appendChild(el("text", { x: pad.left + 83, y: 13, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700", class: "svg-dark-accent" }, "2026"));
+
       items.forEach((item, idx) => {
         const y = pad.top + idx * 58;
         const maxV = Math.max(item.v2025, item.v2026, 1);
@@ -1055,6 +1650,7 @@ window.DECOM_CHARTS = (function () {
         const w26 = (item.v2026 / maxV) * plotW;
         const pct = item.v2025 > 0 ? Math.round(((item.v2026 - item.v2025) / item.v2025) * 100) : 0;
         const pctLabel = item.v2025 > 0 ? ` (${fmtSigned(pct)}%)` : "";
+        const labelSuffix = item.id === "comissoesSolicitantes" ? "*" : (item.id === "solicitacoesRecebidas" ? "**" : "");
 
         svg.appendChild(el("text", {
           x: pad.left - 12,
@@ -1062,18 +1658,19 @@ window.DECOM_CHARTS = (function () {
           "text-anchor": "end",
           fill: "#F5F5F7",
           "font-size": "12.5",
-          "font-weight": "600"
-        }, item.curto));
+          "font-weight": "600",
+          class: "svg-dark-ink"
+        }, `${item.curto}${labelSuffix}`));
 
         const b25 = el("rect", { x: pad.left, y: y + 2, width: w25, height: 13, rx: 4, fill: "#6E8579" });
         const b26 = el("rect", { x: pad.left, y: y + 19, width: w26, height: 15, rx: 4, fill: "#34B374" });
-        bindPointTooltip(b25, `${item.curto} (2025)`, item.v2025Texto);
-        bindPointTooltip(b26, `${item.curto} (2026)`, `${item.v2026Texto}${pctLabel}`);
+        bindPointTooltip(b25, `${item.curto} (2025)`, `${item.indicador}: ${item.v2025Texto}`);
+        bindPointTooltip(b26, `${item.curto} (2026)`, `${item.indicador}: ${item.v2026Texto}${pctLabel}`);
         svg.appendChild(b25);
         svg.appendChild(b26);
 
-        svg.appendChild(el("text", { x: pad.left + w25 + 6, y: y + 12, fill: "#C7D4CD", "font-size": "11" }, item.v2025Texto));
-        svg.appendChild(el("text", { x: pad.left + w26 + 6, y: y + 31, fill: "#7EE3AF", "font-size": "12", "font-weight": "700" }, `${item.v2026Texto}${pctLabel}`));
+        svg.appendChild(el("text", { x: pad.left + w25 + 6, y: y + 12, fill: "#C7D4CD", "font-size": "11", class: "svg-dark-muted" }, item.v2025Texto));
+        svg.appendChild(el("text", { x: pad.left + w26 + 6, y: y + 31, fill: "#7EE3AF", "font-size": "12", "font-weight": "700", class: "svg-dark-accent" }, `${item.v2026Texto}${pctLabel}`));
       });
 
       containerGrowth.innerHTML = "";
@@ -1092,9 +1689,9 @@ window.DECOM_CHARTS = (function () {
 
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Solicitações atendidas por tipo de evento em 2025 e 2026" });
       svg.appendChild(el("rect", { x: pad.left, y: 2, width: 10, height: 10, rx: 2, fill: "#6E8579" }));
-      svg.appendChild(el("text", { x: pad.left + 15, y: 11, fill: "#C7D4CD", "font-size": "11.5" }, `2025 (${fmtInt(total25)})`));
+      svg.appendChild(el("text", { x: pad.left + 15, y: 11, fill: "#C7D4CD", "font-size": "11.5", class: "svg-dark-muted" }, `2025 (${fmtInt(total25)})`));
       svg.appendChild(el("rect", { x: pad.left + 95, y: 2, width: 10, height: 10, rx: 2, fill: "#34B374" }));
-      svg.appendChild(el("text", { x: pad.left + 110, y: 11, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700" }, `2026 (${fmtInt(total26)})`));
+      svg.appendChild(el("text", { x: pad.left + 110, y: 11, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700", class: "svg-dark-accent" }, `2026 (${fmtInt(total26)})`));
 
       items.forEach((item, idx) => {
         const y = pad.top + 10 + idx * 38;
@@ -1106,7 +1703,8 @@ window.DECOM_CHARTS = (function () {
           y: y + 17,
           "text-anchor": "end",
           fill: "#F5F5F7",
-          "font-size": "12"
+          "font-size": "12",
+          class: "svg-dark-ink"
         }, item.tipo));
 
         if (item.v2025 > 0) {
@@ -1123,7 +1721,8 @@ window.DECOM_CHARTS = (function () {
           y: y + 20,
           fill: "#7EE3AF",
           "font-size": "11.5",
-          "font-weight": "700"
+          "font-weight": "700",
+          class: "svg-dark-accent"
         }, `${item.v2025} → ${item.v2026}`));
       });
 
@@ -1626,9 +2225,9 @@ window.DECOM_CHARTS = (function () {
     if (!container || !cotem || !Array.isArray(cotem.tipos)) return;
 
     const tipos = cotem.tipos;
-    const W = 560;
+    const W = 900;
     const rowH = 44;
-    const pad = { top: 14, right: 98, bottom: 12, left: 224 };
+    const pad = { top: 12, right: 118, bottom: 10, left: 260 };
     const H = pad.top + tipos.length * rowH + pad.bottom;
     const plotW = W - pad.left - pad.right;
     const maxVal = Math.max(...tipos.map((t) => t.quantidade || 0), 1);
@@ -1645,12 +2244,13 @@ window.DECOM_CHARTS = (function () {
       const pctStr = fmtDec(item.pct || 0, 1);
 
       svg.appendChild(el("text", {
-        x: pad.left - 12,
+        x: pad.left - 14,
         y: y + 22,
         "text-anchor": "end",
         fill: "#F5F5F7",
-        "font-size": "12",
-        "font-weight": "600"
+        "font-size": "13",
+        "font-weight": "600",
+        class: "svg-dark-ink"
       }, item.tipo));
 
       svg.appendChild(el("rect", {
@@ -1674,11 +2274,12 @@ window.DECOM_CHARTS = (function () {
       svg.appendChild(rect);
 
       svg.appendChild(el("text", {
-        x: pad.left + bw + 8,
+        x: pad.left + bw + 10,
         y: y + 21,
         fill: idx === 0 ? "#7EE3AF" : "#C7D4CD",
-        "font-size": "12",
-        "font-weight": idx === 0 ? "700" : "600"
+        "font-size": "12.5",
+        "font-weight": idx === 0 ? "700" : "600",
+        class: idx === 0 ? "svg-dark-accent" : "svg-dark-muted"
       }, `${fmtInt(item.quantidade)} (${pctStr}%)`));
     });
 
@@ -1941,8 +2542,7 @@ window.DECOM_CHARTS = (function () {
     renderTesouraChart,
     renderProdutividadeCharts,
     renderOrganograma,
-    renderProducaoComparativa,
-    renderEventosComposicao,
+    renderVolumeLegislativoCharts,
     renderEquipeApoioCharts,
     renderTemporariasCharts,
     renderCotemChart,
