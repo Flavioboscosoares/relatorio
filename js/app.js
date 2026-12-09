@@ -758,9 +758,6 @@
     document.querySelectorAll(".scrolly-step").forEach((step) => {
       step.classList.toggle("is-active", step.dataset.chartStep === stepKey);
     });
-    document.querySelectorAll("[data-stage-tab]").forEach((tab) => {
-      tab.classList.toggle("is-active", tab.dataset.stageTab === stepKey);
-    });
 
     const stage = document.getElementById("scrolly-chart-stage");
     if (!stage) return;
@@ -771,14 +768,6 @@
   }
 
   function initScrollytelling() {
-    document.querySelectorAll("[data-stage-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => setActiveScrollyStage(btn.dataset.stageTab));
-    });
-
-    document.querySelectorAll(".scrolly-step").forEach((card) => {
-      card.addEventListener("click", () => setActiveScrollyStage(card.dataset.chartStep));
-    });
-
     setActiveScrollyStage("comissoes");
 
     if ("IntersectionObserver" in window) {

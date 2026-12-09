@@ -255,7 +255,7 @@ window.DECOM_DATA = {
   ],
 
   coata: {
-    kicker: "Números da COATA",
+    kicker: "COATA",
     titulo: "Apoio técnico, administrativo e de plenários",
     subtitulo: "Atuação consolidada na 57ª Legislatura (2023–2026) no suporte aos plenários e na tramitação de processos administrativos.",
     processos: [
@@ -294,7 +294,7 @@ window.DECOM_DATA = {
   },
 
   cotem: {
-    kicker: "Números da COTEM • Comissões Temporárias",
+    kicker: "Comissões Temporárias",
     titulo: "Comissões Temporárias na 57ª Legislatura",
     subtitulo: "Total de colegiados temporários coordenados pela COTEM (2023–2026)",
     tipos: [
@@ -306,7 +306,7 @@ window.DECOM_DATA = {
   },
 
   comissoesTemporariasDestaque: {
-    kicker: "Comissões Temporárias — Destaques",
+    kicker: "Destaques",
     titulo: "Colegiados de alta complexidade e dedicação intensiva",
     introducao: "Algumas Comissões apresentam características que extrapolam o padrão habitual de funcionamento, seja pelo volume de atividades, seja pela complexidade técnica e pela sensibilidade dos temas tratados. Esses Colegiados costumam demandar um número maior de audiências e reuniões, além do processamento de grande quantidade de proposições, documentos e informações. Nesses casos, torna-se necessária a dedicação exclusiva ou prioritária de parte significativa da equipe, bem como acompanhamento sistemático e estrutura técnica compatível com o nível de responsabilidade institucional.",
     reformaTributaria: {
@@ -667,13 +667,13 @@ window.DECOM_DATA = {
       destaques: [
         {
           titulo: "Equipe de Apoio às Comissões (Pool Matricial)",
-          acao: "Estruturação de equipe de apoio composta por 5 servidores especializados, alocados sob demanda para apoiar reuniões críticas, ações institucionais e projetos prioritários do Departamento (detalhada nas Seções 2 e 3).",
+          acao: "Estruturação de equipe de apoio composta por 5 servidores especializados, alocados sob demanda para apoiar reuniões críticas, ações institucionais e projetos prioritários do Departamento (detalhada nas seções de Contexto e DECOM em Números).",
           impacto: "Atendimento ágil a insuficiências momentâneas de pessoal nas secretarias, compartilhamento de boas práticas e suporte técnico-regimental em reuniões de maior complexidade.",
           unidades: ["Atuação interna (DECOM)"]
         },
         {
           titulo: "Reformulação do DecomNet e Integração com IA",
-          acao: "Revisão integral de conteúdo e criação de nova comunidade exclusiva do DECOM (DecomNet), mais completa e acessível, com disponibilização do acervo em cadernos do NotebookLM e integração ao Ulysses (ver Seção 6).",
+          acao: "Revisão integral de conteúdo e criação de nova comunidade exclusiva do DECOM (DecomNet), mais completa e acessível, com disponibilização do acervo em cadernos do NotebookLM e integração ao Ulysses (ver Desafios para a próxima legislatura).",
           impacto: "Aprimoramento da gestão do conhecimento corporativo e acesso rápido e interativo a normativos, rotinas e orientações do Departamento.",
           unidades: ["DITEC"]
         }
