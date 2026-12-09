@@ -753,32 +753,19 @@
 
   function renderBoundMetrics() {
     // 1. Pílulas da Capa (hero-highlights)
-    const comissoes = DATA.series.comissoes || [];
-    const comLast = comissoes[comissoes.length - 1];
-    const comJumpIdx = comissoes.findIndex((p, i) => i > 0 && p.valor > comissoes[i - 1].valor && p.ano >= 2023);
-    const comBase = comJumpIdx > 0 ? comissoes[comJumpIdx - 1] : comissoes[0];
-    if (comBase && comLast) {
-      const comPct = comBase.valor > 0 ? Math.round(((comLast.valor - comBase.valor) / comBase.valor) * 100) : 0;
-      const totalSec = comLast.valor + (DATA.meta.secretariasExtras || 0);
-      setBoundText("hero-comissoes-num", `${fmtInt(comBase.valor)} → ${fmtInt(comLast.valor)}`);
-      setBoundText("hero-comissoes-label", `Comissões permanentes (${fmtSigned(comPct)}% / ${fmtInt(totalSec)} secretarias)`);
-    }
+    const eixosCapa = DATA.eixos || [];
+    const totalAcoes = eixosCapa.reduce((sum, e) => sum + e.destaques.length + e.demais.length, 0);
+    setBoundText("hero-acoes-num", fmtInt(totalAcoes));
+    setBoundText("hero-acoes-label", `Ações do departamento (${fmtInt(eixosCapa.length)} eixos estratégicos)`);
 
-    const props = DATA.series.proposicoesAprovadas || [];
-    const propPeak = props.reduce((best, p) => (!best || p.valor >= best.valor ? p : best), null);
-    if (propPeak) {
-      const peakSuffix = propPeak.ano === 2026 ? " (até 9/12)" : "";
-      setBoundText("hero-proposicoes-num", fmtInt(propPeak.valor));
-      setBoundText("hero-proposicoes-label", `Proposições aprovadas conclusivamente em ${propPeak.ano}${peakSuffix}`);
+    const volCapa = DATA.volumeResumo;
+    if (volCapa && volCapa.conclusivos) {
+      setBoundText("hero-conclusivos-num", fmtInt(volCapa.conclusivos.total));
+      setBoundText("hero-conclusivos-label", "Projetos aprovados conclusivamente na legislatura");
     }
-
-    const servs = DATA.series.servidores || [];
-    const servFirst = servs[0];
-    const servLast = servs[servs.length - 1];
-    if (servFirst && servLast) {
-      const servPct = servFirst.valor > 0 ? Math.round(((servLast.valor - servFirst.valor) / servFirst.valor) * 100) : 0;
-      setBoundText("hero-servidores-num", `${fmtInt(servFirst.valor)} → ${fmtInt(servLast.valor)}`);
-      setBoundText("hero-servidores-label", `Servidores efetivos desde ${servFirst.ano} (${fmtSigned(servPct)}%)`);
+    if (volCapa && volCapa.horas) {
+      setBoundText("hero-horas-num", `${fmtInt(volCapa.horas.total)} h`);
+      setBoundText("hero-horas-label", "Horas totais em reuniões na legislatura");
     }
 
     // 2. Cards derivados (Seção 2)
