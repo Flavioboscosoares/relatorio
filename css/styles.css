@@ -964,35 +964,60 @@ a {
   margin-bottom: 28px;
 }
 
-.coata-strip {
-  margin-top: 32px;
-  padding: 26px 28px;
-  border-radius: var(--radius-lg);
-  background: linear-gradient(120deg, rgba(52, 179, 116, 0.14), rgba(255, 255, 255, 0.04));
-  border: 1px solid rgba(52, 179, 116, 0.28);
+.coata-section {
+  margin-top: 56px;
+}
+
+.coata-header {
+  margin-bottom: 28px;
+}
+
+.coata-kpis {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) repeat(2, minmax(180px, 0.45fr));
-  gap: 24px;
-  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
-.coata-metric {
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  background: rgba(11, 22, 17, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+.coata-kpi-card {
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(160deg, rgba(52, 179, 116, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(52, 179, 116, 0.24);
 }
 
-.coata-metric strong {
+.coata-kpi-card strong {
   display: block;
-  font-size: 32px;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.08;
   letter-spacing: -0.03em;
   color: #7ee3af;
+  font-variant-numeric: tabular-nums;
 }
 
-.coata-metric span {
+.coata-kpi-card span {
+  display: block;
+  margin-top: 8px;
   font-size: 13.5px;
+  line-height: 1.45;
   color: var(--ink-on-dark-secondary);
+}
+
+.coata-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.coata-tables-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.coata-tables-stack .data-table td:first-child {
+  width: 46%;
 }
 
 /* ==========================================================================
@@ -1726,6 +1751,18 @@ body.presentation-mode .photo-slot:not(.has-image) {
   margin-bottom: 48px;
 }
 
+.cotem-overview-header {
+  margin-bottom: 24px;
+}
+
+.cotem-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  margin-bottom: 48px;
+  align-items: stretch;
+}
+
 .temp-section-header {
   max-width: 920px;
   margin-bottom: 28px;
@@ -1917,12 +1954,14 @@ body.presentation-mode .photo-slot:not(.has-image) {
   .support-xray-grid,
   .actions-overview-grid,
   .axis-head,
-  .coata-strip,
+  .cotem-overview-grid,
+  .coata-charts-grid,
   .temp-case-head,
   .temp-case-body {
     grid-template-columns: 1fr;
   }
 
+  .coata-kpis,
   .temp-mini-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2025,9 +2064,14 @@ body.presentation-mode .photo-slot:not(.has-image) {
   }
 
   .kpi-grid,
+  .coata-kpis,
   .temp-mini-kpis,
   .temp-compact-strip {
     grid-template-columns: 1fr;
+  }
+
+  .coata-tables-stack .data-table td:first-child {
+    width: auto;
   }
 
   .demais-table thead {
@@ -2110,6 +2154,7 @@ body.presentation-mode .photo-slot:not(.has-image) {
   .chart-card,
   .table-card,
   .kpi-card,
+  .coata-kpi-card,
   .challenge-card,
   .axis-block,
   .temp-case-card {
@@ -2121,6 +2166,7 @@ body.presentation-mode .photo-slot:not(.has-image) {
 
   .temp-subpanel,
   .temp-mini-kpi,
+  .coata-kpi-card,
   .temp-compact-item,
   .temp-callout {
     background: #f5f5f7 !important;
@@ -2130,6 +2176,7 @@ body.presentation-mode .photo-slot:not(.has-image) {
 
   .temp-case-desc,
   .temp-mini-kpi span,
+  .coata-kpi-card span,
   .temp-subpanel-head span,
   .temp-compact-item span,
   .temp-panel-footnote {
@@ -2137,6 +2184,7 @@ body.presentation-mode .photo-slot:not(.has-image) {
   }
 
   .temp-mini-kpi strong,
+  .coata-kpi-card strong,
   .temp-compact-item strong {
     color: #1a6b43 !important;
   }

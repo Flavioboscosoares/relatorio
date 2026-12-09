@@ -64,8 +64,8 @@
             <span class="hero-pill-label" data-bind="hero-proposicoes-label">Proposições aprovadas conclusivamente em 2025</span>
           </div>
           <div class="hero-pill-stat">
-            <span class="hero-pill-num is-terracotta" data-bind="hero-servidores-num">247 → 206</span>
-            <span class="hero-pill-label" data-bind="hero-servidores-label">Servidores efetivos desde 2019 (-17%)</span>
+            <span class="hero-pill-num is-terracotta" data-bind="hero-servidores-num">245 → 207</span>
+            <span class="hero-pill-label" data-bind="hero-servidores-label">Servidores efetivos desde 2019 (-16%)</span>
           </div>
         </div>
 
@@ -124,7 +124,7 @@
 
           <article class="scrolly-step" data-chart-step="servidores" data-reveal>
             <span class="scrolly-step-badge is-terracotta">Gráfico 2 • Quadro de Pessoal</span>
-            <p>Esse crescimento, contudo, não foi acompanhado pelo correspondente reforço do quadro de pessoal. Ao contrário, o número de servidores efetivos lotados no DECOM manteve a trajetória de redução observada desde 2019. Entre 2023 e 2026, esse quantitativo passou de 223 para 206 servidores — uma redução de 17 servidores, ou cerca de 8%, ao longo da legislatura, mesmo levando em conta as nomeações de servidores dos concursos recentes. Considerado o período desde 2019, quando o Departamento contava com 247 servidores efetivos, a perda chega a 41 servidores, aproximadamente 17% do quadro (Gráfico 2).</p>
+            <p>Esse crescimento, contudo, não foi acompanhado pelo correspondente reforço do quadro de pessoal. Ao contrário, o número de servidores efetivos lotados no DECOM manteve a trajetória de redução observada desde 2019. Entre 2023 e 2026, esse quantitativo passou de 223 para 207 servidores — uma redução de 16 servidores, ou cerca de 7%, ao longo da legislatura, mesmo levando em conta as nomeações de servidores dos concursos recentes. Considerado o período desde 2019, quando o Departamento contava com 245 servidores efetivos, a perda chega a 38 servidores, aproximadamente 16% do quadro (Gráfico 2).</p>
           </article>
 
           <article class="scrolly-step" data-chart-step="proposicoes" data-reveal>
@@ -160,10 +160,10 @@
               <h3 class="chart-title">Servidores efetivos por comissão permanente</h3>
               <p class="chart-subtitle">Indicador derivado: efetivo dividido pelo número de colegiados permanentes</p>
             </div>
-            <span class="derived-metric-value is-terracotta" data-bind="derived-serv-com-val">9,9 → 6,9</span>
+            <span class="derived-metric-value is-terracotta" data-bind="derived-serv-com-val">6,64 → 4,73</span>
           </div>
           <div class="chart-svg-wrap" id="chart-serv-com"></div>
-          <p class="chart-caption" data-bind="derived-serv-com-caption">Redução de 30,5% na razão de servidores efetivos por comissão permanente entre 2019 (247 ÷ 25) e 2026 (206 ÷ 30).</p>
+          <p class="chart-caption" data-bind="derived-serv-com-caption">Redução de 28,7% na média de servidores efetivos lotados diretamente nas secretarias das comissões permanentes entre 2019 (166 ÷ 25) e 2026 (142 ÷ 30), excluindo COPER direta, CMO, Parlasul e demais coordenações.</p>
         </div>
 
         <div class="chart-card">
@@ -172,10 +172,10 @@
               <h3 class="chart-title">Proposições aprovadas por servidor efetivo</h3>
               <p class="chart-subtitle">Indicador derivado: proposições conclusivas por servidor lotado</p>
             </div>
-            <span class="derived-metric-value is-green" data-bind="derived-prop-serv-val">1,88 → 3,12</span>
+            <span class="derived-metric-value is-green" data-bind="derived-prop-serv-val">1,89 → 3,18</span>
           </div>
           <div class="chart-svg-wrap" id="chart-prop-serv"></div>
-          <p class="chart-caption" data-bind="derived-prop-serv-caption">Aumento de 66% na produção conclusiva por servidor efetivo entre 2019 (464 ÷ 247) e 2025 (670 ÷ 215).</p>
+          <p class="chart-caption" data-bind="derived-prop-serv-caption">Aumento de 68% na produção conclusiva por servidor efetivo entre 2019 (464 ÷ 245) e 2025 (670 ÷ 211).</p>
         </div>
       </div>
 
@@ -215,7 +215,7 @@
       <div class="section-header" data-reveal>
         <span class="section-kicker">Seção 3</span>
         <h2 class="section-title">DECOM em Números</h2>
-        <p class="section-lead">Volume do trabalho legislativo nas comissões, atendimentos da Equipe de Apoio e suporte da COATA.</p>
+        <p class="section-lead">Volume do trabalho legislativo nas comissões, atuação da COTEM, atendimentos da Equipe de Apoio e suporte da COATA.</p>
       </div>
 
       <!-- 4 KPIs de destaque -->
@@ -315,24 +315,8 @@
         </div>
       </div>
 
-      <!-- Números da COATA -->
-      <div class="coata-strip" data-reveal>
-        <div>
-          <span class="section-kicker" style="margin-bottom: 6px;">Números da COATA</span>
-          <h3 style="margin: 0 0 6px; font-size: 22px;">Apoio técnico e administrativo</h3>
-          <p style="margin: 0; font-size: 14.5px; color: var(--ink-on-dark-muted);">
-            <span class="pending-note">[confirmar período de referência e números finais]</span>
-          </p>
-        </div>
-        <div class="coata-metric">
-          <strong data-bind="coata-val-0">500</strong>
-          <span data-bind="coata-label-0">Eventos apoiados</span>
-        </div>
-        <div class="coata-metric">
-          <strong data-bind="coata-val-1">800</strong>
-          <span data-bind="coata-label-1">Processos administrativos despachados</span>
-        </div>
-      </div>
+      <!-- Números da COATA (renderizado de window.DECOM_DATA.coata) -->
+      <div class="coata-section" id="coata-section" data-reveal></div>
     </div>
   </section>
 

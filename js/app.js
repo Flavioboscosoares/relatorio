@@ -338,7 +338,72 @@
   function renderTemporariasDestaque() {
     const container = document.getElementById("temporarias-destaque");
     const temp = DATA.comissoesTemporariasDestaque;
-    if (!container || !temp) return;
+    const cotem = DATA.cotem;
+    if (!container || (!temp && !cotem)) return;
+
+    const cotemHtml = cotem
+      ? `
+      <div class="section-header cotem-overview-header">
+        <span class="section-kicker">${cotem.kicker}</span>
+        <h3 class="section-title" style="font-size: clamp(26px, 3.2vw, 38px);">${cotem.titulo}</h3>
+        <p class="section-lead">${cotem.subtitulo}</p>
+      </div>
+
+      <div class="cotem-overview-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Distribuição por tipo de colegiado</h3>
+              <p class="chart-subtitle">Total consolidado na 57ª Legislatura (2023–2026)</p>
+            </div>
+            <span class="chart-badge">Total: ${fmtInt(cotem.total)} colegiados</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-cotem-tipos"></div>
+        </div>
+
+        <div class="table-card">
+          <h3 class="table-card-title">
+            <span>Totais da COTEM</span>
+            <span class="chart-badge">57ª Legislatura</span>
+          </h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tipo de colegiado</th>
+                  <th>Total</th>
+                  <th>Participação</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(cotem.tipos || [])
+                  .map(
+                    (t) => `
+                  <tr>
+                    <td>${t.tipo}</td>
+                    <td>${fmtInt(t.quantidade)}</td>
+                    <td>${fmtDec(t.pct, 1)}%</td>
+                  </tr>
+                `
+                  )
+                  .join("")}
+                <tr class="is-total-row">
+                  <td>Total</td>
+                  <td>${fmtInt(cotem.total)}</td>
+                  <td>100%</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `
+      : "";
+
+    if (!temp) {
+      container.innerHTML = cotemHtml;
+      return;
+    }
 
     const gt = temp.reformaTributaria;
     const pne = temp.pne;
@@ -357,6 +422,7 @@
       .join("");
 
     container.innerHTML = `
+      ${cotemHtml}
       <div class="section-header temp-section-header">
         <span class="section-kicker">${temp.kicker}</span>
         <h3 class="section-title" style="font-size: clamp(26px, 3.2vw, 38px);">${temp.titulo}</h3>
@@ -485,6 +551,152 @@
             </div>
           </div>
         </article>
+      </div>
+    `;
+  }
+
+  function renderCoataSection() {
+    const container = document.getElementById("coata-section");
+    const coata = DATA.coata;
+    if (!container || !coata || Array.isArray(coata)) return;
+
+    const resumo = coata.resumo || {};
+    const eventos = coata.eventosPlenarios || [];
+    const evTotais = coata.eventosTotais || {};
+    const processos = coata.processos || [];
+
+    container.innerHTML = `
+      <div class="section-header coata-header">
+        <span class="section-kicker">${coata.kicker}</span>
+        <h3 class="section-title" style="font-size: clamp(26px, 3.2vw, 38px);">${coata.titulo}</h3>
+        <p class="section-lead">${coata.subtitulo}</p>
+      </div>
+
+      <div class="coata-kpis">
+        <div class="coata-kpi-card">
+          <strong>${fmtInt(resumo.totalEventos)}</strong>
+          <span>Eventos apoiados em plenários (2023–2026)</span>
+        </div>
+        <div class="coata-kpi-card">
+          <strong>${fmtInt(resumo.totalEventosComissoes)}</strong>
+          <span>Eventos de Comissões (${fmtDec(resumo.pctComissoes, 1)}% do total)</span>
+        </div>
+        <div class="coata-kpi-card">
+          <strong>${fmtInt(resumo.totalEventosOutros)}</strong>
+          <span>Eventos de Outros órgãos (${fmtDec(resumo.pctOutros, 1)}% do total)</span>
+        </div>
+        <div class="coata-kpi-card">
+          <strong>${fmtInt(resumo.totalProcessos)}</strong>
+          <span>Processos administrativos despachados (2023–2026)</span>
+        </div>
+      </div>
+
+      <div class="coata-charts-grid">
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Eventos apoiados em plenários por ano</h3>
+              <p class="chart-subtitle">Comissões vs. outros órgãos (2023–2026)</p>
+            </div>
+            <span class="chart-badge">Total: ${fmtInt(resumo.totalEventos)}</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-coata-eventos"></div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-header">
+            <div>
+              <h3 class="chart-title">Processos administrativos despachados por ano</h3>
+              <p class="chart-subtitle">Volume anual tramitado pela COATA (2023–2026)</p>
+            </div>
+            <span class="chart-badge">Total: ${fmtInt(resumo.totalProcessos)}</span>
+          </div>
+          <div class="chart-svg-wrap" id="chart-coata-processos"></div>
+        </div>
+      </div>
+
+      <div class="coata-tables-stack">
+        <div class="table-card">
+          <h3 class="table-card-title">
+            <span>Eventos apoiados (plenários)</span>
+            <span class="chart-badge">57ª Legislatura</span>
+          </h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tipo de demandante</th>
+                  <th>2023</th>
+                  <th>2024</th>
+                  <th>2025</th>
+                  <th>2026</th>
+                  <th>Total (Legislatura)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${eventos
+                  .map(
+                    (r) => `
+                  <tr>
+                    <td>${r.demandante}</td>
+                    <td>${formatCell(r.v2023)}</td>
+                    <td>${formatCell(r.v2024)}</td>
+                    <td>${formatCell(r.v2025)}</td>
+                    <td>${formatCell(r.v2026)}</td>
+                    <td>${formatCell(r.total)}</td>
+                  </tr>
+                `
+                  )
+                  .join("")}
+                <tr class="is-total-row">
+                  <td>${evTotais.demandante || "Total geral"}</td>
+                  <td>${formatCell(evTotais.v2023)}</td>
+                  <td>${formatCell(evTotais.v2024)}</td>
+                  <td>${formatCell(evTotais.v2025)}</td>
+                  <td>${formatCell(evTotais.v2026)}</td>
+                  <td>${formatCell(evTotais.total)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h3 class="table-card-title">
+            <span>Processos administrativos despachados</span>
+            <span class="chart-badge">57ª Legislatura</span>
+          </h3>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Unidade</th>
+                  <th>2023</th>
+                  <th>2024</th>
+                  <th>2025</th>
+                  <th>2026</th>
+                  <th>Total (Legislatura)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${processos
+                  .map(
+                    (r) => `
+                  <tr class="is-total-row">
+                    <td>${r.unidade}</td>
+                    <td>${formatCell(r.v2023)}</td>
+                    <td>${formatCell(r.v2024)}</td>
+                    <td>${formatCell(r.v2025)}</td>
+                    <td>${formatCell(r.v2026)}</td>
+                    <td>${formatCell(r.total)}</td>
+                  </tr>
+                `
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -806,12 +1018,14 @@
     if (servCom.length >= 2) {
       const scFirst = servCom[0];
       const scLast = servCom[servCom.length - 1];
-      const scPct = scFirst.valor > 0 ? ((scLast.valor - scFirst.valor) / scFirst.valor) * 100 : 0;
+      const scBase = typeof scFirst.valorExato === "number" ? scFirst.valorExato : scFirst.valor;
+      const scEnd = typeof scLast.valorExato === "number" ? scLast.valorExato : scLast.valor;
+      const scPct = scBase > 0 ? ((scEnd - scBase) / scBase) * 100 : 0;
       const verb = scPct <= 0 ? "Redução" : "Variação";
-      setBoundText("derived-serv-com-val", `${fmtDec(scFirst.valor, 1)} → ${fmtDec(scLast.valor, 1)}`);
+      setBoundText("derived-serv-com-val", `${fmtDec(scFirst.valor, 2)} → ${fmtDec(scLast.valor, 2)}`);
       setBoundText(
         "derived-serv-com-caption",
-        `${verb} de ${fmtDec(Math.abs(scPct), 1)}% na razão de servidores efetivos por comissão permanente entre ${scFirst.ano} (${fmtInt(scFirst.servidores)} ÷ ${fmtInt(scFirst.comissoes)}) e ${scLast.ano} (${fmtInt(scLast.servidores)} ÷ ${fmtInt(scLast.comissoes)}).`
+        `${verb} de ${fmtDec(Math.abs(scPct), 1)}% na média de servidores efetivos lotados diretamente nas secretarias das comissões permanentes entre ${scFirst.ano} (${fmtInt(scFirst.servidores)} ÷ ${fmtInt(scFirst.comissoes)}) e ${scLast.ano} (${fmtInt(scLast.servidores)} ÷ ${fmtInt(scLast.comissoes)}), excluindo COPER direta, CMO, Parlasul e demais coordenações.`
       );
     }
 
@@ -819,7 +1033,9 @@
     if (propServ.length >= 2) {
       const psFirst = propServ[0];
       const psLast = propServ[propServ.length - 1];
-      const psPct = psFirst.valor > 0 ? Math.round(((psLast.valor - psFirst.valor) / psFirst.valor) * 100) : 0;
+      const psBase = typeof psFirst.valorExato === "number" ? psFirst.valorExato : psFirst.valor;
+      const psEnd = typeof psLast.valorExato === "number" ? psLast.valorExato : psLast.valor;
+      const psPct = psBase > 0 ? Math.round(((psEnd - psBase) / psBase) * 100) : 0;
       const verb = psPct >= 0 ? "Aumento" : "Redução";
       setBoundText("derived-prop-serv-val", `${fmtDec(psFirst.valor, 2)} → ${fmtDec(psLast.valor, 2)}`);
       setBoundText(
@@ -873,13 +1089,7 @@
     const sumT26 = tipos.reduce((s, r) => s + r.v2026, 0);
     setBoundText("apoio-tipos-subtitle", `Comparativo detalhado por categoria (${fmtInt(sumT25)} em 2025 → ${fmtInt(sumT26)} em 2026)`);
 
-    // 5. COATA (Seção 3)
-    (DATA.coata || []).forEach((item, idx) => {
-      setBoundText(`coata-val-${idx}`, fmtInt(item.quantidade));
-      setBoundText(`coata-label-${idx}`, item.indicador);
-    });
-
-    // 6. Resumo dos Eixos (Seção 4)
+    // 5. Resumo dos Eixos (Seção 4)
     const eixos = DATA.eixos || [];
     const totalDest = eixos.reduce((s, e) => s + e.destaques.length, 0);
     const totalDem = eixos.reduce((s, e) => s + e.demais.length, 0);
@@ -895,6 +1105,7 @@
     renderYearMatrixTable("table-eventos-wrap", "Eventos", DATA.tabelaEventos);
     renderTemporariasDestaque();
     renderApoioTables();
+    renderCoataSection();
     renderEixos();
 
     initPhotoSlots();
@@ -908,6 +1119,7 @@
     CHARTS.renderOrganograma(document.getElementById("chart-organograma"));
     CHARTS.renderProducaoComparativa(document.getElementById("chart-volume-comparativo"), activeVolumeMode);
     CHARTS.renderEventosComposicao(document.getElementById("chart-eventos-composicao"));
+    CHARTS.renderCotemChart(document.getElementById("chart-cotem-tipos"));
     CHARTS.renderTemporariasCharts(
       document.getElementById("chart-temp-gt-horas"),
       document.getElementById("chart-temp-gt-part"),
@@ -917,6 +1129,10 @@
     CHARTS.renderEquipeApoioCharts(
       document.getElementById("chart-apoio-crescimento"),
       document.getElementById("chart-apoio-tipos")
+    );
+    CHARTS.renderCoataCharts(
+      document.getElementById("chart-coata-eventos"),
+      document.getElementById("chart-coata-processos")
     );
     CHARTS.renderAcoesOverview(
       document.getElementById("chart-eixos-resumo"),

@@ -169,7 +169,9 @@ window.DECOM_CHARTS = (function () {
       color = "#1A6B43",
       dark = false,
       valueFormatter = fmtInt,
+      tickFormatter = valueFormatter,
       callout,
+      referenceLine = null,
       height = 310,
       axisOptions = {}
     } = config;
@@ -238,8 +240,34 @@ window.DECOM_CHARTS = (function () {
         fill: axisInk,
         "font-size": "11.5",
         "font-weight": "500"
-      }, valueFormatter(tick)));
+      }, tickFormatter(tick)));
     });
+
+    // Linha vertical discreta de referência estrutural (opcional)
+    if (referenceLine && typeof referenceLine.ano === "number") {
+      const rx = xScale(referenceLine.ano);
+      const refColor = referenceLine.color || color;
+      svg.appendChild(el("line", {
+        x1: rx,
+        y1: pad.top,
+        x2: rx,
+        y2: pad.top + plotH,
+        stroke: refColor,
+        "stroke-opacity": "0.35",
+        "stroke-width": "1.4",
+        "stroke-dasharray": "4 4"
+      }));
+      if (referenceLine.texto) {
+        svg.appendChild(el("text", {
+          x: rx + 6,
+          y: pad.top + 14,
+          "text-anchor": "start",
+          fill: refColor,
+          "font-size": "10.5",
+          "font-weight": "600"
+        }, referenceLine.texto));
+      }
+    }
 
     // Área e linha principal
     const coords = points.map((p) => ({ ...p, x: xScale(p.ano), y: yScale(p.valor) }));
@@ -588,18 +616,30 @@ window.DECOM_CHARTS = (function () {
       const raw = window.DECOM_DATA.series.servidoresPorComissao;
       const firstAno = raw[0]?.ano;
       const lastAno = raw[raw.length - 1]?.ano;
+      const firstExact = typeof raw[0]?.valorExato === "number" ? raw[0].valorExato : raw[0]?.valor || 1;
+      const lastExact = typeof raw[raw.length - 1]?.valorExato === "number"
+        ? raw[raw.length - 1].valorExato
+        : raw[raw.length - 1]?.valor || 1;
+      const pctDrop = firstExact > 0 ? ((lastExact - firstExact) / firstExact) * 100 : 0;
+
       const pts = raw.map((d) => ({
         ano: d.ano,
         valor: d.valor,
-        destaque: d.ano === firstAno || d.ano === 2023 || d.ano === lastAno,
-        nota: `${fmtInt(d.servidores)} servidores ÷ ${d.comissoes} comissões`
+        destaque: d.ano === firstAno || d.ano === 2022 || d.ano === 2023 || d.ano === lastAno,
+        nota: `${fmtInt(d.servidores)} efetivos lotados ÷ ${d.comissoes} comissões permanentes`
       }));
       buildLineAreaChart(containerServCom, {
         points: pts,
-        axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.2 },
+        axisOptions: { minFloor: 0, tickCount: 6, padTopRatio: 0.16, padBottomRatio: 0.12 },
         color: "#C85A32",
-        valueFormatter: (v) => fmtDec(v, 1),
-        height: 250,
+        valueFormatter: (v) => fmtDec(v, 2),
+        tickFormatter: (v) => fmtDec(v, 1),
+        callout: {
+          ano: lastAno,
+          texto: `${pctDrop <= 0 ? "-" : "+"}${fmtDec(Math.abs(pctDrop), 1)}% desde ${firstAno}`
+        },
+        referenceLine: { ano: 2023, texto: "Res. 1/2023: 25 → 30" },
+        height: 270,
         ariaLabel: `Servidores efetivos por comissão permanente de ${firstAno} a ${lastAno}`
       });
     }
@@ -608,19 +648,27 @@ window.DECOM_CHARTS = (function () {
       const raw = window.DECOM_DATA.series.proposicoesPorServidor;
       const firstAno = raw[0]?.ano;
       const lastAno = raw[raw.length - 1]?.ano;
+      const firstExact = typeof raw[0]?.valorExato === "number" ? raw[0].valorExato : raw[0]?.valor || 1;
+      const lastExact = typeof raw[raw.length - 1]?.valorExato === "number"
+        ? raw[raw.length - 1].valorExato
+        : raw[raw.length - 1]?.valor || 1;
+      const pctGain = firstExact > 0 ? Math.round(((lastExact - firstExact) / firstExact) * 100) : 0;
       const maxVal = Math.max(...raw.map((d) => d.valor));
+
       const pts = raw.map((d) => ({
         ano: d.ano,
         valor: d.valor,
         destaque: d.ano === firstAno || d.valor === maxVal || d.ano === lastAno,
-        nota: `${fmtInt(d.proposicoes)} proposições ÷ ${fmtInt(d.servidores)} servidores`
+        nota: `${fmtInt(d.proposicoes)} proposições ÷ ${fmtInt(d.servidores)} efetivos no DECOM`
       }));
       buildLineAreaChart(containerPropServ, {
         points: pts,
         axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.2 },
         color: "#1A6B43",
         valueFormatter: (v) => fmtDec(v, 2),
-        height: 250,
+        tickFormatter: (v) => fmtDec(v, 1),
+        callout: { ano: lastAno, texto: `${fmtSigned(pctGain)}% desde ${firstAno}` },
+        height: 270,
         ariaLabel: `Proposições aprovadas por servidor efetivo de ${firstAno} a ${lastAno}`
       });
     }
@@ -706,8 +754,21 @@ window.DECOM_CHARTS = (function () {
 
     // Nós do organograma com números lidos de window.DECOM_DATA
     const DATA = window.DECOM_DATA;
-    const coataEv = DATA.coata.find((c) => c.id === "eventosApoiados")?.quantidade || 0;
-    const coataProc = DATA.coata.find((c) => c.id === "processosDespachados")?.quantidade || 0;
+    const coataEv = DATA.coata?.resumo?.totalEventos || 0;
+    const coataProc = DATA.coata?.resumo?.totalProcessos || 0;
+    const cotemTotal = DATA.cotem?.total || 0;
+    const cotemPluralMap = {
+      especial: "comissões especiais",
+      externa: "externas",
+      gt: "grupos de trabalho",
+      cpi: "CPIs"
+    };
+    const cotemParts = (DATA.cotem?.tipos || []).map(
+      (t) => `${fmtInt(t.quantidade)} ${cotemPluralMap[t.id] || t.curto.toLowerCase()}`
+    );
+    const cotemResumo = cotemParts.length > 1
+      ? `${cotemParts.slice(0, -1).join(", ")} e ${cotemParts[cotemParts.length - 1]}`
+      : (cotemParts[0] || "");
     const lastCom = DATA.series.comissoes[DATA.series.comissoes.length - 1]?.valor || 30;
     const apoioAtend = DATA.equipeApoioResumo.find((r) => r.id === "solicitacoesAtendidas");
     const apoioHoras = DATA.equipeApoioResumo.find((r) => r.id === "horasAtendimento");
@@ -715,11 +776,11 @@ window.DECOM_CHARTS = (function () {
     const nodes = [
       { id: "diretor", x: 225, y: 20, w: 270, h: 52, title: "Diretor do Departamento", fill: "#1A6B43", stroke: "#1A6B43", ink: "#ffffff", desc: "Direção estratégica e integração com a SGM." },
       { id: "coper", x: 34, y: 122, w: 136, h: 46, title: "COPER", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Coordenação de Comissões Permanentes." },
-      { id: "cotem", x: 216, y: 122, w: 136, h: 46, title: "COTEM", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Coordenação de Comissões Temporárias." },
-      { id: "coata", x: 380, y: 122, w: 136, h: 46, title: "COATA", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: `Apoio técnico e administrativo (${fmtInt(coataEv)} eventos, ${fmtInt(coataProc)} processos).` },
+      { id: "cotem", x: 216, y: 122, w: 136, h: 46, title: "COTEM", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: `Coordenação de Comissões Temporárias (${fmtInt(cotemTotal)} colegiados na 57ª Legislatura).` },
+      { id: "coata", x: 380, y: 122, w: 136, h: 46, title: "COATA", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: `Apoio técnico e administrativo (${fmtInt(coataEv)} eventos apoiados, ${fmtInt(coataProc)} processos despachados).` },
       { id: "assessoria", x: 538, y: 122, w: 134, h: 46, title: "Assessoria", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Articulação técnica e projetos prioritários." },
       { id: "sec-perm", x: 16, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões permanentes", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: `${fmtInt(lastCom)} secretarias permanentes + apoio CMO e Parlasul.` },
-      { id: "sec-temp", x: 198, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões temporárias", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Comissões especiais, externas e CPIs." },
+      { id: "sec-temp", x: 198, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões temporárias", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: cotemResumo ? `${cotemResumo}.` : "Comissões especiais, externas, grupos de trabalho e CPIs." },
       { id: "equipe", x: 530, y: 202, w: 146, h: 68, title: "Equipe de apoio\n5 servidores", fill: "#E8F4EE", stroke: "#1A6B43", ink: "#114B2F", desc: `Atuação matricial sob demanda: ${apoioAtend ? apoioAtend.v2026Texto : "—"} atendimentos e ${apoioHoras ? apoioHoras.v2026Texto : "—"} em 2026.` }
     ];
 
@@ -1557,6 +1618,322 @@ window.DECOM_CHARTS = (function () {
     }
   }
 
+  /* ------------------------------------------------------------------------
+     Panorama da COTEM e Gráficos da COATA (Seção 3)
+     ------------------------------------------------------------------------ */
+  function renderCotemChart(container) {
+    const cotem = window.DECOM_DATA.cotem;
+    if (!container || !cotem || !Array.isArray(cotem.tipos)) return;
+
+    const tipos = cotem.tipos;
+    const W = 560;
+    const rowH = 44;
+    const pad = { top: 14, right: 98, bottom: 12, left: 224 };
+    const H = pad.top + tipos.length * rowH + pad.bottom;
+    const plotW = W - pad.left - pad.right;
+    const maxVal = Math.max(...tipos.map((t) => t.quantidade || 0), 1);
+
+    const svg = el("svg", {
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": `Distribuição das ${fmtInt(cotem.total)} comissões temporárias coordenadas pela COTEM na 57ª Legislatura`
+    });
+
+    tipos.forEach((item, idx) => {
+      const y = pad.top + idx * rowH;
+      const bw = ((item.quantidade || 0) / maxVal) * plotW;
+      const pctStr = fmtDec(item.pct || 0, 1);
+
+      svg.appendChild(el("text", {
+        x: pad.left - 12,
+        y: y + 22,
+        "text-anchor": "end",
+        fill: "#F5F5F7",
+        "font-size": "12",
+        "font-weight": "600"
+      }, item.tipo));
+
+      svg.appendChild(el("rect", {
+        x: pad.left,
+        y: y + 7,
+        width: plotW,
+        height: 20,
+        rx: 6,
+        fill: "rgba(255,255,255,0.06)"
+      }));
+
+      const rect = el("rect", {
+        x: pad.left,
+        y: y + 7,
+        width: Math.max(6, bw),
+        height: 20,
+        rx: 6,
+        fill: item.cor || "#34B374"
+      });
+      bindPointTooltip(rect, item.tipo, `${fmtInt(item.quantidade)} colegiados (${pctStr}% do total de ${fmtInt(cotem.total)})`);
+      svg.appendChild(rect);
+
+      svg.appendChild(el("text", {
+        x: pad.left + bw + 8,
+        y: y + 21,
+        fill: idx === 0 ? "#7EE3AF" : "#C7D4CD",
+        "font-size": "12",
+        "font-weight": idx === 0 ? "700" : "600"
+      }, `${fmtInt(item.quantidade)} (${pctStr}%)`));
+    });
+
+    container.innerHTML = "";
+    container.appendChild(svg);
+  }
+
+  function renderCoataCharts(containerEventos, containerProcessos) {
+    const coata = window.DECOM_DATA.coata;
+    if (!coata || Array.isArray(coata)) return;
+
+    const years = [
+      { ano: 2023, key: "v2023" },
+      { ano: 2024, key: "v2024" },
+      { ano: 2025, key: "v2025" },
+      { ano: 2026, key: "v2026" }
+    ];
+
+    // 1. Eventos apoiados em plenários (barras verticais empilhadas 2023-2026)
+    if (containerEventos && Array.isArray(coata.eventosPlenarios)) {
+      const comRow = coata.eventosPlenarios.find((r) => r.id === "comissoes") || { curto: "Comissões", cor: "#34B374" };
+      const outRow = coata.eventosPlenarios.find((r) => r.id === "outrosOrgaos") || { curto: "Outros órgãos", cor: "#80D8AD" };
+      const evTotais = coata.eventosTotais || {};
+      const resumo = coata.resumo || {};
+
+      const annualTotals = years.map((y) => evTotais[y.key] || 0);
+      const maxAnnual = Math.max(...annualTotals, 1);
+      const { yMax, yTicks } = computeNiceAxis([0, ...annualTotals], {
+        includeZero: true,
+        minFloor: 0,
+        tickCount: 4,
+        padTopRatio: 0.22
+      });
+
+      const W = 540;
+      const H = 290;
+      const pad = { top: 44, right: 24, bottom: 42, left: 56 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const yScale = (v) => pad.top + plotH - (v / Math.max(yMax, 1)) * plotH;
+
+      const svg = el("svg", {
+        viewBox: `0 0 ${W} ${H}`,
+        role: "img",
+        "aria-label": "Eventos apoiados em plenários pela COATA entre 2023 e 2026"
+      });
+
+      // Legenda superior
+      svg.appendChild(el("rect", { x: pad.left, y: 8, width: 11, height: 11, rx: 3, fill: comRow.cor || "#34B374" }));
+      svg.appendChild(el("text", { x: pad.left + 16, y: 18, fill: "#F5F5F7", "font-size": "11.5", "font-weight": "600" },
+        `${comRow.curto}: ${fmtInt(resumo.totalEventosComissoes)} (${fmtDec(resumo.pctComissoes || 0, 1)}%)`));
+      svg.appendChild(el("rect", { x: pad.left + 215, y: 8, width: 11, height: 11, rx: 3, fill: outRow.cor || "#80D8AD" }));
+      svg.appendChild(el("text", { x: pad.left + 231, y: 18, fill: "#C7D4CD", "font-size": "11.5", "font-weight": "600" },
+        `${outRow.curto}: ${fmtInt(resumo.totalEventosOutros)} (${fmtDec(resumo.pctOutros || 0, 1)}%)`));
+
+      // Grade horizontal
+      yTicks.forEach((tick) => {
+        const py = yScale(tick);
+        svg.appendChild(el("line", {
+          x1: pad.left,
+          y1: py,
+          x2: W - pad.right,
+          y2: py,
+          stroke: "rgba(255,255,255,0.08)",
+          "stroke-width": "1"
+        }));
+        svg.appendChild(el("text", {
+          x: pad.left - 10,
+          y: py + 4,
+          "text-anchor": "end",
+          fill: "#90A499",
+          "font-size": "11"
+        }, fmtInt(tick)));
+      });
+
+      const slotW = plotW / years.length;
+      const barW = Math.min(54, slotW * 0.52);
+
+      years.forEach((y, idx) => {
+        const comVal = comRow[y.key] || 0;
+        const outVal = outRow[y.key] || 0;
+        const totVal = evTotais[y.key] || (comVal + outVal);
+        const cx = pad.left + slotW * idx + slotW / 2;
+        const bx = cx - barW / 2;
+
+        const yBase = yScale(0);
+        const yComTop = yScale(comVal);
+        const yTotTop = yScale(totVal);
+        const hCom = Math.max(0, yBase - yComTop);
+        const hOut = Math.max(0, yComTop - yTotTop);
+
+        const rCom = el("rect", {
+          x: bx,
+          y: yComTop,
+          width: barW,
+          height: hCom,
+          rx: 4,
+          fill: comRow.cor || "#34B374"
+        });
+        const pctCom = totVal > 0 ? fmtDec((comVal / totVal) * 100, 1) : "0,0";
+        bindPointTooltip(rCom, `Comissões (${y.ano})`, `${fmtInt(comVal)} eventos (${pctCom}% de ${fmtInt(totVal)})`);
+        svg.appendChild(rCom);
+
+        const rOut = el("rect", {
+          x: bx,
+          y: yTotTop,
+          width: barW,
+          height: hOut,
+          rx: 4,
+          fill: outRow.cor || "#80D8AD"
+        });
+        const pctOut = totVal > 0 ? fmtDec((outVal / totVal) * 100, 1) : "0,0";
+        bindPointTooltip(rOut, `Outros órgãos (${y.ano})`, `${fmtInt(outVal)} eventos (${pctOut}% de ${fmtInt(totVal)})`);
+        svg.appendChild(rOut);
+
+        svg.appendChild(el("text", {
+          x: cx,
+          y: yTotTop - 8,
+          "text-anchor": "middle",
+          fill: totVal === maxAnnual ? "#7EE3AF" : "#F5F5F7",
+          "font-size": "12",
+          "font-weight": "700"
+        }, fmtInt(totVal)));
+
+        svg.appendChild(el("text", {
+          x: cx,
+          y: H - 14,
+          "text-anchor": "middle",
+          fill: "#C7D4CD",
+          "font-size": "12",
+          "font-weight": "600"
+        }, String(y.ano)));
+      });
+
+      containerEventos.innerHTML = "";
+      containerEventos.appendChild(svg);
+    }
+
+    // 2. Processos administrativos despachados (colunas verticais 2023-2026)
+    if (containerProcessos && coata.processosTotais) {
+      const procTot = coata.processosTotais;
+      const resumo = coata.resumo || {};
+      const annualVals = years.map((y) => procTot[y.key] || 0);
+      const maxProc = Math.max(...annualVals, 1);
+      const totalProc = Math.max(procTot.total || 0, 1);
+      const media = resumo.mediaAnualProcessos || Math.round(totalProc / 4);
+
+      const { yMax, yTicks } = computeNiceAxis([0, ...annualVals], {
+        includeZero: true,
+        minFloor: 0,
+        tickCount: 4,
+        padTopRatio: 0.22
+      });
+
+      const W = 540;
+      const H = 290;
+      const pad = { top: 44, right: 24, bottom: 42, left: 56 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const yScale = (v) => pad.top + plotH - (v / Math.max(yMax, 1)) * plotH;
+
+      const svg = el("svg", {
+        viewBox: `0 0 ${W} ${H}`,
+        role: "img",
+        "aria-label": "Processos administrativos despachados pela COATA entre 2023 e 2026"
+      });
+
+      // Grade horizontal
+      yTicks.forEach((tick) => {
+        const py = yScale(tick);
+        svg.appendChild(el("line", {
+          x1: pad.left,
+          y1: py,
+          x2: W - pad.right,
+          y2: py,
+          stroke: "rgba(255,255,255,0.08)",
+          "stroke-width": "1"
+        }));
+        svg.appendChild(el("text", {
+          x: pad.left - 10,
+          y: py + 4,
+          "text-anchor": "end",
+          fill: "#90A499",
+          "font-size": "11"
+        }, fmtInt(tick)));
+      });
+
+      // Linha de média anual
+      const yMedia = yScale(media);
+      svg.appendChild(el("line", {
+        x1: pad.left,
+        y1: yMedia,
+        x2: W - pad.right,
+        y2: yMedia,
+        stroke: "rgba(126, 227, 175, 0.35)",
+        "stroke-width": "1.4",
+        "stroke-dasharray": "5 4"
+      }));
+      svg.appendChild(el("text", {
+        x: W - pad.right,
+        y: yMedia - 6,
+        "text-anchor": "end",
+        fill: "#7EE3AF",
+        "font-size": "11",
+        "font-weight": "600"
+      }, `Média anual: ${fmtInt(media)}`));
+
+      const slotW = plotW / years.length;
+      const barW = Math.min(54, slotW * 0.52);
+
+      years.forEach((y, idx) => {
+        const val = procTot[y.key] || 0;
+        const cx = pad.left + slotW * idx + slotW / 2;
+        const bx = cx - barW / 2;
+        const yBase = yScale(0);
+        const yTop = yScale(val);
+        const bh = Math.max(0, yBase - yTop);
+        const isPeak = val === maxProc;
+        const pctStr = fmtDec((val / totalProc) * 100, 1);
+
+        const rect = el("rect", {
+          x: bx,
+          y: yTop,
+          width: barW,
+          height: bh,
+          rx: 6,
+          fill: isPeak ? "#34B374" : "#528E70"
+        });
+        bindPointTooltip(rect, `Processos despachados (${y.ano})`, `${fmtInt(val)} processos (${pctStr}% de ${fmtInt(totalProc)})`);
+        svg.appendChild(rect);
+
+        svg.appendChild(el("text", {
+          x: cx,
+          y: yTop - 8,
+          "text-anchor": "middle",
+          fill: isPeak ? "#7EE3AF" : "#F5F5F7",
+          "font-size": "12",
+          "font-weight": "700"
+        }, fmtInt(val)));
+
+        svg.appendChild(el("text", {
+          x: cx,
+          y: H - 14,
+          "text-anchor": "middle",
+          fill: "#C7D4CD",
+          "font-size": "12",
+          "font-weight": "600"
+        }, String(y.ano)));
+      });
+
+      containerProcessos.innerHTML = "";
+      containerProcessos.appendChild(svg);
+    }
+  }
+
   return {
     renderComissoesChart,
     renderServidoresChart,
@@ -1568,6 +1945,8 @@ window.DECOM_CHARTS = (function () {
     renderEventosComposicao,
     renderEquipeApoioCharts,
     renderTemporariasCharts,
+    renderCotemChart,
+    renderCoataCharts,
     renderAcoesOverview,
     renderTransicaoTech
   };

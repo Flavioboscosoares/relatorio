@@ -5,7 +5,7 @@
  * - Comissões e Servidores: edite `series.comissoes` e `series.servidores`.
  * - Proposições e Eventos (2023–2026): edite `tabelaProposicoes` e `tabelaEventos` (substitua `null` pelos valores).
  *   A linha "Projetos aprovados conclusivamente" alimenta automaticamente o Gráfico 3, o Efeito Tesoura e os indicadores derivados.
- * - Equipe de Apoio e COATA: edite `equipeApoioResumo`, `equipeApoioTipos` e `coata`.
+ * - Equipe de Apoio, COTEM e COATA: edite `equipeApoioResumo`, `equipeApoioTipos`, `cotem` e `coata`.
  * - Comissões Temporárias em Destaque: edite `comissoesTemporariasDestaque` (GT Reforma Tributária e CE PNE).
  * - Todos os gráficos, escalas, badges, totais das linhas (quando os 4 anos estiverem preenchidos),
  *   séries derivadas (`efeitoTesoura`, `servidoresPorComissao`, `proposicoesPorServidor`) e `kpis`
@@ -36,13 +36,57 @@ window.DECOM_DATA = {
       { ano: 2023, valor: 30, destaque: true },
       { ano: 2026, valor: 30 }
     ],
+    // Servidores efetivos (somente efetivos, sem CNEs; referência anual consolidada).
+    // `valor`: Total DECOM (COPER + COATA + COTEM + Direção/Assessoria).
+    // `comissoesPermanentes`: efetivos lotados diretamente nas secretarias das comissões permanentes
+    //   (25 permanentes em 2019–2022; 30 permanentes em 2023–2026), excluindo COPER direta, CMO e Parlasul.
     servidores: [
-      { ano: 2019, valor: 247, nota: "Marco inicial da série histórica" },
-      { ano: 2021, valor: 233 },
-      { ano: 2023, valor: 223, destaque: true },
-      { ano: 2024, valor: 216, nota: "Redução contínua mesmo com nomeações" },
-      { ano: 2025, valor: 215 },
-      { ano: 2026, valor: 206, destaque: true }
+      {
+        ano: 2019,
+        valor: 245,
+        comissoesPermanentes: 166,
+        detalhe: { coperDireta: 8, cmo: 10, parlasul: 6, coata: 12, cotem: 36, direcaoAssessoria: 7 },
+        nota: "Marco inicial da série histórica"
+      },
+      {
+        ano: 2021,
+        valor: 233,
+        comissoesPermanentes: 158,
+        detalhe: { coperDireta: 6, cmo: 10, parlasul: 6, coata: 12, cotem: 36, direcaoAssessoria: 5 }
+      },
+      {
+        ano: 2022,
+        valor: 231,
+        comissoesPermanentes: 150,
+        detalhe: { coperDireta: 7, cmo: 10, parlasul: 6, coata: 14, cotem: 38, direcaoAssessoria: 6 }
+      },
+      {
+        ano: 2023,
+        valor: 223,
+        comissoesPermanentes: 153,
+        detalhe: { coperDireta: 5, cmo: 10, parlasul: 5, coata: 10, cotem: 32, direcaoAssessoria: 8 },
+        destaque: true
+      },
+      {
+        ano: 2024,
+        valor: 215,
+        comissoesPermanentes: 147,
+        detalhe: { coperDireta: 12, cmo: 9, parlasul: 5, coata: 10, cotem: 24, direcaoAssessoria: 8 },
+        nota: "Redução contínua mesmo com nomeações"
+      },
+      {
+        ano: 2025,
+        valor: 211,
+        comissoesPermanentes: 146,
+        detalhe: { coperDireta: 8, cmo: 9, parlasul: 4, coata: 9, cotem: 26, direcaoAssessoria: 9 }
+      },
+      {
+        ano: 2026,
+        valor: 207,
+        comissoesPermanentes: 142,
+        detalhe: { coperDireta: 6, cmo: 9, parlasul: 4, coata: 10, cotem: 25, direcaoAssessoria: 11 },
+        destaque: true
+      }
     ],
     // Histórico anterior à 57ª Legislatura (os anos 2023–2026 são sincronizados automaticamente de `tabelaProposicoes`)
     proposicoesAprovadas: [
@@ -210,10 +254,56 @@ window.DECOM_DATA = {
     { tipo: "Treinamentos pontuais", v2025: 0, v2026: 5 }
   ],
 
-  coata: [
-    { id: "eventosApoiados", indicador: "Eventos apoiados", quantidade: 500 },
-    { id: "processosDespachados", indicador: "Processos administrativos despachados", quantidade: 800 }
-  ],
+  coata: {
+    kicker: "Números da COATA",
+    titulo: "Apoio técnico, administrativo e de plenários",
+    subtitulo: "Atuação consolidada na 57ª Legislatura (2023–2026) no suporte aos plenários e na tramitação de processos administrativos.",
+    processos: [
+      {
+        id: "processosDespachados",
+        unidade: "Total geral",
+        indicador: "Processos administrativos despachados",
+        v2023: 1446,
+        v2024: 903,
+        v2025: 1126,
+        v2026: 630
+      }
+    ],
+    eventosPlenarios: [
+      {
+        id: "comissoes",
+        demandante: "Comissões (reuniões deliberativas, audiências públicas e outros eventos)",
+        curto: "Comissões",
+        v2023: 2422,
+        v2024: 1695,
+        v2025: 2457,
+        v2026: 1577,
+        cor: "#34B374"
+      },
+      {
+        id: "outrosOrgaos",
+        demandante: "Outros órgãos (lideranças, bancadas, gabinetes e unidades administrativas)",
+        curto: "Outros órgãos",
+        v2023: 1116,
+        v2024: 866,
+        v2025: 967,
+        v2026: 758,
+        cor: "#80D8AD"
+      }
+    ]
+  },
+
+  cotem: {
+    kicker: "Números da COTEM • Comissões Temporárias",
+    titulo: "Comissões Temporárias na 57ª Legislatura",
+    subtitulo: "Total de colegiados temporários coordenados pela COTEM (2023–2026)",
+    tipos: [
+      { id: "especial", tipo: "Comissão Especial", curto: "Comissão Especial", quantidade: 28, cor: "#34B374" },
+      { id: "externa", tipo: "Comissão Externa", curto: "Comissão Externa", quantidade: 19, cor: "#6FD49E" },
+      { id: "gt", tipo: "Grupo de Trabalho", curto: "Grupo de Trabalho", quantidade: 14, cor: "#258757" },
+      { id: "cpi", tipo: "Comissão Parlamentar de Inquérito", curto: "CPI", quantidade: 4, cor: "#9AD2B6" }
+    ]
+  },
 
   comissoesTemporariasDestaque: {
     kicker: "Comissões Temporárias — Destaques",
@@ -900,7 +990,7 @@ window.DECOM_DATA = {
           corClara: "#1A6B43",
           pontos: propSeries.map((p) => ({
             ano: p.ano,
-            pct: Number((((p.valor - basePropVal) / basePropVal) * 100).toFixed(1)),
+            pct: Number((((p.valor - basePropVal) / basePropVal) * 100).toFixed(2)),
             abs: p.valor,
             unidade: "proposições"
           }))
@@ -915,7 +1005,7 @@ window.DECOM_DATA = {
             const abs = getStepValue(comissoes, ano);
             return {
               ano,
-              pct: Number((((abs - baseComVal) / baseComVal) * 100).toFixed(1)),
+              pct: Number((((abs - baseComVal) / baseComVal) * 100).toFixed(2)),
               abs,
               unidade: "comissões"
             };
@@ -929,7 +1019,7 @@ window.DECOM_DATA = {
           corClara: "#C85A32",
           pontos: servidores.map((s) => ({
             ano: s.ano,
-            pct: Number((((s.valor - baseServVal) / baseServVal) * 100).toFixed(1)),
+            pct: Number((((s.valor - baseServVal) / baseServVal) * 100).toFixed(2)),
             abs: s.valor,
             unidade: "servidores"
           }))
@@ -940,10 +1030,12 @@ window.DECOM_DATA = {
     // 4. Calcular indicadores derivados de pressão operacional e produtividade
     DATA.series.servidoresPorComissao = servidores.map((s) => {
       const com = getStepValue(comissoes, s.ano) || 1;
+      const efetivosPerm = typeof s.comissoesPermanentes === "number" ? s.comissoesPermanentes : s.valor;
       return {
         ano: s.ano,
-        valor: Number((s.valor / com).toFixed(2)),
-        servidores: s.valor,
+        valor: Number((efetivosPerm / com).toFixed(2)),
+        valorExato: efetivosPerm / com,
+        servidores: efetivosPerm,
         comissoes: com
       };
     });
@@ -956,6 +1048,7 @@ window.DECOM_DATA = {
         return {
           ano: p.ano,
           valor: Number((p.valor / serv).toFixed(2)),
+          valorExato: p.valor / serv,
           proposicoes: p.valor,
           servidores: serv
         };
@@ -1047,6 +1140,77 @@ window.DECOM_DATA = {
         pne.pctEmendasPL = Number((((pne.emendasPL || 0) / safeEmendas) * 100).toFixed(1));
         pne.pctEmendasSubstitutivo = Number((((pne.emendasSubstitutivo || 0) / safeEmendas) * 100).toFixed(1));
       }
+    }
+
+    // 8. Recalcular derivados da COTEM
+    if (DATA.cotem && Array.isArray(DATA.cotem.tipos)) {
+      const totalCotem = DATA.cotem.tipos.reduce((s, item) => s + (item.quantidade || 0), 0);
+      DATA.cotem.total = totalCotem;
+      const safeCotem = Math.max(totalCotem, 1);
+      DATA.cotem.tipos.forEach((item) => {
+        item.pct = Number((((item.quantidade || 0) / safeCotem) * 100).toFixed(1));
+      });
+    }
+
+    // 9. Recalcular derivados da COATA
+    if (DATA.coata && !Array.isArray(DATA.coata)) {
+      const sumRowYears = (row) => YEAR_KEYS.reduce(
+        (acc, { key }) => acc + (typeof row[key] === "number" && !Number.isNaN(row[key]) ? row[key] : 0),
+        0
+      );
+
+      const processos = DATA.coata.processos || [];
+      processos.forEach((row) => {
+        row.total = sumRowYears(row);
+      });
+
+      const eventosPlenarios = DATA.coata.eventosPlenarios || [];
+      eventosPlenarios.forEach((row) => {
+        row.total = sumRowYears(row);
+      });
+
+      const sumCol = (rows, key) => rows.reduce(
+        (acc, r) => acc + (typeof r[key] === "number" && !Number.isNaN(r[key]) ? r[key] : 0),
+        0
+      );
+
+      const eventosTotais = {
+        demandante: "Total geral",
+        v2023: sumCol(eventosPlenarios, "v2023"),
+        v2024: sumCol(eventosPlenarios, "v2024"),
+        v2025: sumCol(eventosPlenarios, "v2025"),
+        v2026: sumCol(eventosPlenarios, "v2026")
+      };
+      eventosTotais.total = sumRowYears(eventosTotais);
+      DATA.coata.eventosTotais = eventosTotais;
+
+      const safeEventosTotal = Math.max(eventosTotais.total, 1);
+      eventosPlenarios.forEach((row) => {
+        row.pct = Number(((row.total / safeEventosTotal) * 100).toFixed(1));
+      });
+
+      const processosTotais = {
+        unidade: "Total geral",
+        v2023: sumCol(processos, "v2023"),
+        v2024: sumCol(processos, "v2024"),
+        v2025: sumCol(processos, "v2025"),
+        v2026: sumCol(processos, "v2026")
+      };
+      processosTotais.total = sumRowYears(processosTotais);
+      DATA.coata.processosTotais = processosTotais;
+
+      const comRow = eventosPlenarios.find((r) => r.id === "comissoes");
+      const outRow = eventosPlenarios.find((r) => r.id === "outrosOrgaos");
+      DATA.coata.resumo = {
+        totalEventos: eventosTotais.total,
+        totalEventosComissoes: comRow ? comRow.total : 0,
+        pctComissoes: comRow ? comRow.pct : 0,
+        totalEventosOutros: outRow ? outRow.total : 0,
+        pctOutros: outRow ? outRow.pct : 0,
+        totalProcessos: processosTotais.total,
+        mediaAnualEventos: Math.round(eventosTotais.total / 4),
+        mediaAnualProcessos: Math.round(processosTotais.total / 4)
+      };
     }
   }
 
