@@ -561,9 +561,6 @@
     if (!container || !coata || Array.isArray(coata)) return;
 
     const resumo = coata.resumo || {};
-    const eventos = coata.eventosPlenarios || [];
-    const evTotais = coata.eventosTotais || {};
-    const processos = coata.processos || [];
 
     container.innerHTML = `
       <div class="section-header coata-header">
@@ -612,90 +609,6 @@
             <span class="chart-badge">Total: ${fmtInt(resumo.totalProcessos)}</span>
           </div>
           <div class="chart-svg-wrap" id="chart-coata-processos"></div>
-        </div>
-      </div>
-
-      <div class="coata-tables-stack">
-        <div class="table-card">
-          <h3 class="table-card-title">
-            <span>Eventos apoiados (plenários)</span>
-            <span class="chart-badge">57ª Legislatura</span>
-          </h3>
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Tipo de demandante</th>
-                  <th>2023</th>
-                  <th>2024</th>
-                  <th>2025</th>
-                  <th>2026</th>
-                  <th>Total (Legislatura)</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${eventos
-                  .map(
-                    (r) => `
-                  <tr>
-                    <td>${r.demandante}</td>
-                    <td>${formatCell(r.v2023)}</td>
-                    <td>${formatCell(r.v2024)}</td>
-                    <td>${formatCell(r.v2025)}</td>
-                    <td>${formatCell(r.v2026)}</td>
-                    <td>${formatCell(r.total)}</td>
-                  </tr>
-                `
-                  )
-                  .join("")}
-                <tr class="is-total-row">
-                  <td>${evTotais.demandante || "Total geral"}</td>
-                  <td>${formatCell(evTotais.v2023)}</td>
-                  <td>${formatCell(evTotais.v2024)}</td>
-                  <td>${formatCell(evTotais.v2025)}</td>
-                  <td>${formatCell(evTotais.v2026)}</td>
-                  <td>${formatCell(evTotais.total)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="table-card">
-          <h3 class="table-card-title">
-            <span>Processos administrativos despachados</span>
-            <span class="chart-badge">57ª Legislatura</span>
-          </h3>
-          <div class="table-scroll">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Unidade</th>
-                  <th>2023</th>
-                  <th>2024</th>
-                  <th>2025</th>
-                  <th>2026</th>
-                  <th>Total (Legislatura)</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${processos
-                  .map(
-                    (r) => `
-                  <tr class="is-total-row">
-                    <td>${r.unidade}</td>
-                    <td>${formatCell(r.v2023)}</td>
-                    <td>${formatCell(r.v2024)}</td>
-                    <td>${formatCell(r.v2025)}</td>
-                    <td>${formatCell(r.v2026)}</td>
-                    <td>${formatCell(r.total)}</td>
-                  </tr>
-                `
-                  )
-                  .join("")}
-              </tbody>
-            </table>
-          </div>
         </div>
       </div>
     `;

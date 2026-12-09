@@ -1007,17 +1007,7 @@ a {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  margin-bottom: 24px;
-}
-
-.coata-tables-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.coata-tables-stack .data-table td:first-child {
-  width: 46%;
+  margin-bottom: 0;
 }
 
 /* ==========================================================================
@@ -2068,10 +2058,6 @@ body.presentation-mode .photo-slot:not(.has-image) {
   .temp-mini-kpis,
   .temp-compact-strip {
     grid-template-columns: 1fr;
-  }
-
-  .coata-tables-stack .data-table td:first-child {
-    width: auto;
   }
 
   .demais-table thead {
