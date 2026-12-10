@@ -448,8 +448,8 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Roteiro Eletrônico",
-          acao: "Desenvolvimento e implementação do sistema Roteiro Eletrônico para apoio à condução das reuniões.",
-          impacto: "Maior clareza e agilidade na disponibilização de falas e informações ao presidente do colegiado.",
+          acao: "Desenvolvimento de uma plataforma on-line que prepara as falas do presidente durante as reuniões das comissões. Integrada aos sistemas Sileg, SIPRO e SIOP, a ferramenta importa automaticamente as pautas, insere os requerimentos procedimentais nos momentos adequados e incorpora os nomes dos Deputados inscritos para discussão e encaminhamento de votação.",
+          impacto: "Possibilitou significativa redução do prazo de elaboração dos roteiros, maior confiabilidade na inclusão dos requerimentos apresentados, possibilidade de realizar alterações de última hora nos textos do Presidente com mais segurança e redução expressiva da quantidade e da circulação de documentos em papel. O resultado é mais eficiência, segurança e credibilidade na condução dos trabalhos legislativos.",
           unidades: ["DITEC"]
         },
         {
@@ -478,21 +478,21 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Desenvolvimento e institucionalização do SIGEC",
-          acao: "Sistema desenvolvido por servidores do Departamento para consolidar e gerenciar a base de convidados das comissões. [Completar descrição.]",
-          impacto: "[Completar impacto operacional no trabalho das comissões.]",
+          acao: "Desenvolvido por servidores do Departamento, o sistema consolida e gerencia uma base única de convidados para os eventos das Comissões, além de gerar relatórios gerenciais de apoio aos colegiados.",
+          impacto: "Aumento na produtividade das equipes na organização dos eventos e na geração de relatórios gerenciais.",
           unidades: ["DITEC"]
         },
         {
-          titulo: "Aplicações com uso de Inteligência Artificial",
-          acao: "Desenvolvimento inicial de soluções voltadas a pesquisa, gerenciamento de prompts e apoio a questões de ordem. [Completar detalhamento.]",
-          impacto: "[Completar impacto operacional no trabalho das comissões.]",
+          titulo: "Desenvolvimento de aplicações com uso de Inteligência Artificial",
+          acao: "Criação de agente de inteligência artificial (Ulysses DECOM).",
+          impacto: "Realização de pesquisas contextualizadas aos conteúdos disponíveis no DecomNet; gerenciamento institucional de prompts de uso do DECOM; e gestão de Banco de Questões de Ordem e incidentes em comissões (em fase de finalização da entrega).",
           unidades: ["DITEC"]
         },
         {
-          titulo: "Novo Console do Presidente",
+          titulo: "Modernização do Ambiente Seguro de CPI",
           acao: "[Completar descrição da ação implementada.]",
           impacto: "[Completar impacto operacional no trabalho das comissões.]",
-          unidades: ["DITEC"]
+          unidades: []
         }
       ]
     },
@@ -500,13 +500,13 @@ window.DECOM_DATA = {
       id: "eixo-b",
       codigo: "EIXO B",
       titulo: "Otimização de Processos e Normativos",
-      resumo: "As ações deste eixo buscaram padronizar entendimentos técnico-legislativos, eliminar fluxos em papel ou por e-mail e elevar a segurança jurídica e a rastreabilidade documental nas secretarias de comissão.",
+      resumo: "As ações deste eixo buscaram padronizar entendimentos técnico-legislativos, eliminar fluxos em papel e elevar a segurança jurídica e a rastreabilidade documental nas secretarias de comissão.",
       fotoSlotId: "eixo-b-processos",
       destaques: [
         {
           titulo: "Padronização na Análise de Pareceres",
           acao: "Edição de Orientação Técnico-Legislativa, criação de tutoriais de análise e elaboração de pareceres e colaboração na 5ª edição do Manual de Redação de Documentos Legislativos.",
-          impacto: "Maior uniformidade, qualidade redacional e segurança técnica na elaboração de pareceres de comissão.",
+          impacto: "Uniformidade de procedimentos, padronizações e melhores práticas relacionadas à análise de pareceres.",
           unidades: ["CONLE", "SGM"]
         },
         {
@@ -534,12 +534,6 @@ window.DECOM_DATA = {
           acao: "Edição de Orientação Técnico-Legislativa específica para o tratamento de requerimentos com pedidos de moção.",
           impacto: "Padronização do entendimento, das condições regimentais e da classificação desse tipo de requerimento.",
           unidades: ["Atuação interna (DECOM)"]
-        },
-        {
-          titulo: "Comunicação digital com o TCU (Sistema Conecta)",
-          acao: "Inclusão das comissões permanentes e da COTEM no sistema Conecta do Tribunal de Contas da União (TCU).",
-          impacto: "Tramitação segura, rastreável e totalmente digital de documentos junto ao TCU, eliminando o uso de e-mails.",
-          unidades: ["Atuação interna (DECOM)"]
         }
       ]
     },
@@ -547,7 +541,7 @@ window.DECOM_DATA = {
       id: "eixo-c",
       codigo: "EIXO C",
       titulo: "Comunicação, Transparência e Acessibilidade",
-      resumo: "Voltado à relação com a sociedade e à clareza das informações públicas, este eixo consolidou avanços em acessibilidade em LIBRAS, prestação de contas anual dos colegiados, participação cidadã e padronização da comunicação institucional.",
+      resumo: "Voltado à relação com a sociedade, à clareza das informações públicas e à comunicação digital com órgãos externos, este eixo consolidou avanços em acessibilidade em LIBRAS, prestação de contas anual dos colegiados, participação cidadã, padronização da comunicação institucional e tramitação eletrônica com o TCU e o Poder Executivo.",
       fotoSlotId: "eixo-c-libras",
       destaques: [
         {
@@ -593,6 +587,12 @@ window.DECOM_DATA = {
           acao: "Edição de Orientação Técnico-Legislativa sobre a forma e o tratamento de faltas e escusas em reuniões de comissão.",
           impacto: "Maior clareza para o público e para os parlamentares sobre os critérios de registro de presença.",
           unidades: ["DIREX"]
+        },
+        {
+          titulo: "Comunicação digital com TCU e com o Poder Executivo",
+          acao: "Inclusão das comissões permanentes e da COTEM no sistema Conecta do TCU, bem como integração do eDoc com o SEI para remessa e recebimento de documentos com o Poder Executivo, via protocolo de comunicação federal — PEN (Processo Eletrônico Nacional).",
+          impacto: "Tramitação segura, rastreável e totalmente digital de documentos com órgãos externos, eliminando o uso de e-mails.",
+          unidades: ["DITEC", "DIREX"]
         }
       ]
     },
@@ -619,8 +619,8 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Renovação nos plenários",
-          acao: "Reforma de cadeiras e carpetes dos plenários e substituição das fechaduras por sistema mais moderno e seguro.",
-          impacto: "Melhoria no conforto, na conservação e na segurança dos ambientes de reuniões e debates.",
+          acao: "Reforma das cadeiras e carpetes dos plenários, troca das fechaduras por sistema mais moderno e seguro e substituição do video wall dos plenários por monitor de 85 polegadas.",
+          impacto: "Melhoria no conforto, na visualização e na segurança do ambiente de reuniões e debates.",
           unidades: ["DETEC"]
         },
         {
@@ -647,7 +647,7 @@ window.DECOM_DATA = {
         {
           titulo: "Reformulação do DecomNet e Integração com IA",
           acao: "Revisão integral de conteúdo e criação de nova comunidade exclusiva do DECOM (DecomNet), mais completa e acessível, com disponibilização do acervo em cadernos do NotebookLM e integração ao Ulysses (ver Desafios para a próxima legislatura).",
-          impacto: "Aprimoramento da gestão do conhecimento corporativo e acesso rápido e interativo a normativos, rotinas e orientações do Departamento.",
+          impacto: "Melhor gestão do conhecimento e acesso facilitado a normativos, rotinas e orientações do DECOM com ferramentas interativas.",
           unidades: ["DITEC"]
         }
       ],
@@ -719,7 +719,7 @@ window.DECOM_DATA = {
       arquivoEsperado: "imagens/eixo-d-plenarios.jpg",
       proporcao: "16/9",
       titulo: "Eixo D — Plenários Renovados",
-      sugestao: "Plenário após reforma de cadeiras, carpetes e novo sistema de fechaduras.",
+      sugestao: "Plenário após reforma de cadeiras, carpetes, novo sistema de fechaduras e monitores de 85 polegadas.",
       legenda: "Plenários do Anexo II modernizados para conforto e segurança dos debates."
     },
     "eixo-d-corredores": {
