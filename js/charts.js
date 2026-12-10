@@ -275,7 +275,7 @@ window.DECOM_CHARTS = (function () {
   function buildLineAreaChart(container, config) {
     const {
       points = [],
-      color = "#1A6B43",
+      color = "#218553",
       dark = false,
       valueFormatter = fmtInt,
       tickFormatter = valueFormatter,
@@ -367,7 +367,7 @@ window.DECOM_CHARTS = (function () {
             x: bx2 - 8,
             y: labelY,
             "text-anchor": "end",
-            fill: "#1A6B43",
+            fill: "#218553",
             "fill-opacity": "0.75",
             "font-size": "10.5",
             "font-weight": "600"
@@ -526,7 +526,7 @@ window.DECOM_CHARTS = (function () {
         cx: c.x,
         cy: c.y,
         r: baseR,
-        fill: dark ? "#0B1611" : "#ffffff",
+        fill: dark ? "#183B2B" : "#ffffff",
         stroke: color,
         "stroke-width": c.destaque ? "3.2" : "2.5"
       });
@@ -593,7 +593,7 @@ window.DECOM_CHARTS = (function () {
       curve: "step",
       highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "bottom-right" },
       axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.25, padBottomRatio: 0.25 },
-      color: "#1A6B43",
+      color: "#218553",
       callout: { ano: jumpPoint.ano, texto: calloutTexto },
       ariaLabel: `Evolução das comissões permanentes na Câmara dos Deputados de ${first.ano} a ${last.ano}`
     });
@@ -656,7 +656,7 @@ window.DECOM_CHARTS = (function () {
       points,
       highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "bottom-right" },
       axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.24, padBottomRatio: 0.18 },
-      color: "#1A6B43",
+      color: "#218553",
       callout: { ano: peak.ano, texto: `Recorde: ${fmtInt(peak.valor)} (${fmtSigned(pctRef)}%)` },
       ariaLabel: `Proposições aprovadas conclusivamente nas comissões de ${first.ano} a ${last.ano}`
     });
@@ -731,7 +731,7 @@ window.DECOM_CHARTS = (function () {
           x: (bx1 + bx2) / 2,
           y: pad.top - 10,
           "text-anchor": "middle",
-          fill: "#1A6B43",
+          fill: "#218553",
           "fill-opacity": "0.8",
           "font-size": "10.5",
           "font-weight": "600"
@@ -938,7 +938,7 @@ window.DECOM_CHARTS = (function () {
         points: pts,
         highlightBand: { startAno: 2023, endAno: 2026, label: "57ª Legislatura", labelPos: "bottom-right" },
         axisOptions: { minFloor: 0, tickCount: 4, padTopRatio: 0.28, padBottomRatio: 0.2 },
-        color: "#1A6B43",
+        color: "#218553",
         valueFormatter: (v) => fmtDec(v, 2),
         tickFormatter: (v) => fmtDec(v, 1),
         callout: { ano: lastAno, texto: `${fmtSigned(pctGain)}% desde ${firstAno}` },
@@ -971,7 +971,7 @@ window.DECOM_CHARTS = (function () {
       markerHeight: "6",
       orient: "auto-start-reverse"
     });
-    marker.appendChild(el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#1A6B43" }));
+    marker.appendChild(el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#218553" }));
     defs.appendChild(marker);
     svg.appendChild(defs);
 
@@ -1006,7 +1006,7 @@ window.DECOM_CHARTS = (function () {
       const attrs = {
         d: spec.d,
         fill: "none",
-        stroke: isMatrix ? "#1A6B43" : "#424245",
+        stroke: isMatrix ? "#218553" : "#424245",
         "stroke-width": String(baseWidth),
         class: "org-edge"
       };
@@ -1051,14 +1051,14 @@ window.DECOM_CHARTS = (function () {
     const apoioHoras = DATA.equipeApoioResumo.find((r) => r.id === "horasAtendimento");
 
     const nodes = [
-      { id: "diretor", x: 225, y: 20, w: 270, h: 52, title: "Diretor do Departamento", fill: "#1A6B43", stroke: "#1A6B43", ink: "#ffffff", desc: "Direção estratégica e integração com a SGM." },
-      { id: "coper", x: 34, y: 122, w: 136, h: 46, title: "COPER", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Coordenação de Comissões Permanentes." },
-      { id: "cotem", x: 216, y: 122, w: 136, h: 46, title: "COTEM", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: `Coordenação de Comissões Temporárias (${fmtInt(cotemTotal)} colegiados na 57ª Legislatura).` },
-      { id: "coata", x: 380, y: 122, w: 136, h: 46, title: "COATA", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: `Apoio técnico e administrativo (${fmtInt(coataEv)} eventos apoiados, ${fmtInt(coataProc)} processos despachados).` },
-      { id: "assessoria", x: 538, y: 122, w: 134, h: 46, title: "Assessoria", fill: "#ffffff", stroke: "#1A6B43", ink: "#1D1D1F", desc: "Articulação técnica e projetos prioritários." },
-      { id: "sec-perm", x: 16, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões permanentes", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: `${fmtInt(lastCom)} secretarias permanentes + apoio CMO e Parlasul.` },
-      { id: "sec-temp", x: 198, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões temporárias", fill: "#F5F5F7", stroke: "#1A6B43", ink: "#1D1D1F", desc: cotemResumo ? `${cotemResumo}.` : "Comissões especiais, externas, grupos de trabalho e CPIs." },
-      { id: "equipe", x: 530, y: 202, w: 146, h: 68, title: "Equipe de apoio\n5 servidores", fill: "#E8F4EE", stroke: "#1A6B43", ink: "#114B2F", desc: `Atuação matricial sob demanda: ${apoioAtend ? apoioAtend.v2026Texto : "—"} atendimentos e ${apoioHoras ? apoioHoras.v2026Texto : "—"} em 2026.` }
+      { id: "diretor", x: 225, y: 20, w: 270, h: 52, title: "Diretor do Departamento", fill: "#218553", stroke: "#218553", ink: "#ffffff", desc: "Direção estratégica e integração com a SGM." },
+      { id: "coper", x: 34, y: 122, w: 136, h: 46, title: "COPER", fill: "#ffffff", stroke: "#218553", ink: "#1D1D1F", desc: "Coordenação de Comissões Permanentes." },
+      { id: "cotem", x: 216, y: 122, w: 136, h: 46, title: "COTEM", fill: "#ffffff", stroke: "#218553", ink: "#1D1D1F", desc: `Coordenação de Comissões Temporárias (${fmtInt(cotemTotal)} colegiados na 57ª Legislatura).` },
+      { id: "coata", x: 380, y: 122, w: 136, h: 46, title: "COATA", fill: "#ffffff", stroke: "#218553", ink: "#1D1D1F", desc: `Apoio técnico e administrativo (${fmtInt(coataEv)} eventos apoiados, ${fmtInt(coataProc)} processos despachados).` },
+      { id: "assessoria", x: 538, y: 122, w: 134, h: 46, title: "Assessoria", fill: "#ffffff", stroke: "#218553", ink: "#1D1D1F", desc: "Articulação técnica e projetos prioritários." },
+      { id: "sec-perm", x: 16, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões permanentes", fill: "#F5F5F7", stroke: "#218553", ink: "#1D1D1F", desc: `${fmtInt(lastCom)} secretarias permanentes + apoio CMO e Parlasul.` },
+      { id: "sec-temp", x: 198, y: 202, w: 172, h: 64, title: "Secretarias das\ncomissões temporárias", fill: "#F5F5F7", stroke: "#218553", ink: "#1D1D1F", desc: cotemResumo ? `${cotemResumo}.` : "Comissões especiais, externas, grupos de trabalho e CPIs." },
+      { id: "equipe", x: 530, y: 202, w: 146, h: 68, title: "Equipe de apoio\n5 servidores", fill: "#E8F4EE", stroke: "#218553", ink: "#114B2F", desc: `Atuação matricial sob demanda: ${apoioAtend ? apoioAtend.v2026Texto : "—"} atendimentos e ${apoioHoras ? apoioHoras.v2026Texto : "—"} em 2026.` }
     ];
 
     const adjacency = {
@@ -1077,7 +1077,7 @@ window.DECOM_CHARTS = (function () {
       x: 336,
       y: 306,
       "text-anchor": "middle",
-      fill: "#1A6B43",
+      fill: "#218553",
       "font-size": "13",
       "font-weight": "700",
       style: "transition: opacity 0.2s ease;"
@@ -1095,7 +1095,7 @@ window.DECOM_CHARTS = (function () {
       y: 192,
       transform: "rotate(-90 734 192)",
       "text-anchor": "middle",
-      fill: "#1A6B43",
+      fill: "#218553",
       "font-size": "11.5",
       "font-weight": "700",
       style: "transition: opacity 0.2s ease;"
@@ -1228,8 +1228,8 @@ window.DECOM_CHARTS = (function () {
     // Legenda inferior
     svg.appendChild(el("line", { x1: 140, y1: 382, x2: 184, y2: 382, stroke: "#424245", "stroke-width": "2" }));
     svg.appendChild(el("text", { x: 194, y: 386, fill: "#424245", "font-size": "12.5" }, "Subordinação hierárquica"));
-    svg.appendChild(el("line", { x1: 392, y1: 382, x2: 436, y2: 382, stroke: "#1A6B43", "stroke-width": "2.4", "stroke-dasharray": "6 4" }));
-    svg.appendChild(el("text", { x: 446, y: 386, fill: "#1A6B43", "font-size": "12.5", "font-weight": "600" }, "Atuação matricial da equipe de apoio"));
+    svg.appendChild(el("line", { x1: 392, y1: 382, x2: 436, y2: 382, stroke: "#218553", "stroke-width": "2.4", "stroke-dasharray": "6 4" }));
+    svg.appendChild(el("text", { x: 446, y: 386, fill: "#218553", "font-size": "12.5", "font-weight": "600" }, "Atuação matricial da equipe de apoio"));
 
     container.innerHTML = "";
     container.appendChild(svg);
@@ -1284,8 +1284,8 @@ window.DECOM_CHARTS = (function () {
     const defs = el("defs");
     const gradId = uid("dark-area");
     const grad = el("linearGradient", { id: gradId, x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
-    grad.appendChild(el("stop", { offset: "0%", "stop-color": "#34B374", "stop-opacity": "0.34" }));
-    grad.appendChild(el("stop", { offset: "100%", "stop-color": "#34B374", "stop-opacity": "0.02" }));
+    grad.appendChild(el("stop", { offset: "0%", "stop-color": "#45CC88", "stop-opacity": "0.34" }));
+    grad.appendChild(el("stop", { offset: "100%", "stop-color": "#45CC88", "stop-opacity": "0.02" }));
     defs.appendChild(grad);
     svg.appendChild(defs);
 
@@ -1329,14 +1329,14 @@ window.DECOM_CHARTS = (function () {
         y1: 14,
         x2: pad.left + 20,
         y2: 14,
-        stroke: "#7EE3AF",
+        stroke: "#96F0C2",
         "stroke-width": "1.6",
         "stroke-dasharray": "4 3"
       }));
       svg.appendChild(el("text", {
         x: pad.left + 26,
         y: 18,
-        fill: "#7EE3AF",
+        fill: "#96F0C2",
         "font-size": "11",
         "font-weight": "600",
         class: "svg-dark-accent"
@@ -1359,7 +1359,7 @@ window.DECOM_CHARTS = (function () {
     const path = el("path", {
       d: lineD,
       fill: "none",
-      stroke: "#34B374",
+      stroke: "#45CC88",
       "stroke-width": "3",
       "stroke-linecap": "round",
       "stroke-linejoin": "round"
@@ -1384,7 +1384,7 @@ window.DECOM_CHARTS = (function () {
       cx: 0,
       cy: 0,
       r: 10,
-      fill: "#7EE3AF",
+      fill: "#96F0C2",
       "fill-opacity": "0.16",
       opacity: "0",
       "pointer-events": "none"
@@ -1404,7 +1404,7 @@ window.DECOM_CHARTS = (function () {
             x: mx,
             y: my,
             "text-anchor": "middle",
-            fill: "#7EE3AF",
+            fill: "#96F0C2",
             "font-size": "10.5",
             "font-weight": "700",
             class: "svg-dark-accent"
@@ -1418,7 +1418,7 @@ window.DECOM_CHARTS = (function () {
         x: c.x,
         y: pad.top + plotH + 22,
         "text-anchor": "middle",
-        fill: c.isPeak ? "#7EE3AF" : "#C7D4CD",
+        fill: c.isPeak ? "#96F0C2" : "#C7D4CD",
         "font-size": "12",
         "font-weight": c.isPeak ? "700" : "600",
         class: c.isPeak ? "svg-dark-accent" : "svg-dark-muted"
@@ -1428,7 +1428,7 @@ window.DECOM_CHARTS = (function () {
         x: c.x,
         y: c.y - 12,
         "text-anchor": "middle",
-        fill: c.isPeak ? "#7EE3AF" : "#F5F5F7",
+        fill: c.isPeak ? "#96F0C2" : "#F5F5F7",
         "font-size": c.isPeak ? "13" : "12",
         "font-weight": "700",
         class: `${c.isPeak ? "svg-dark-accent" : "svg-dark-ink"} svg-label-halo`
@@ -1448,8 +1448,8 @@ window.DECOM_CHARTS = (function () {
         cx: c.x,
         cy: c.y,
         r: baseR,
-        fill: "#0B1611",
-        stroke: c.isPeak ? "#7EE3AF" : "#34B374",
+        fill: "#183B2B",
+        stroke: c.isPeak ? "#96F0C2" : "#45CC88",
         "stroke-width": "2.6"
       });
       svg.appendChild(dot);
@@ -1521,8 +1521,8 @@ window.DECOM_CHARTS = (function () {
     const defs = el("defs");
     const peakGradId = uid("col-peak");
     const peakGrad = el("linearGradient", { id: peakGradId, x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
-    peakGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#45CA88" }));
-    peakGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#1E784B" }));
+    peakGrad.appendChild(el("stop", { offset: "0%", "stop-color": "#55D996" }));
+    peakGrad.appendChild(el("stop", { offset: "100%", "stop-color": "#218553" }));
     defs.appendChild(peakGrad);
 
     const regGradId = uid("col-reg");
@@ -1570,14 +1570,14 @@ window.DECOM_CHARTS = (function () {
         y1: 14,
         x2: pad.left + 20,
         y2: 14,
-        stroke: "#7EE3AF",
+        stroke: "#96F0C2",
         "stroke-width": "1.6",
         "stroke-dasharray": "4 3"
       }));
       svg.appendChild(el("text", {
         x: pad.left + 26,
         y: 18,
-        fill: "#7EE3AF",
+        fill: "#96F0C2",
         "font-size": "11",
         "font-weight": "600",
         class: "svg-dark-accent"
@@ -1612,7 +1612,7 @@ window.DECOM_CHARTS = (function () {
           x: cx,
           y: yTop - 23,
           "text-anchor": "middle",
-          fill: "#7EE3AF",
+          fill: "#96F0C2",
           "font-size": "10",
           "font-weight": "700",
           class: "svg-dark-accent svg-label-halo"
@@ -1623,7 +1623,7 @@ window.DECOM_CHARTS = (function () {
         x: cx,
         y: yTop - 7,
         "text-anchor": "middle",
-        fill: isPeak ? "#7EE3AF" : "#F5F5F7",
+        fill: isPeak ? "#96F0C2" : "#F5F5F7",
         "font-size": isPeak ? "12.5" : "11.5",
         "font-weight": "700",
         class: `${isPeak ? "svg-dark-accent" : "svg-dark-ink"} svg-label-halo`
@@ -1633,7 +1633,7 @@ window.DECOM_CHARTS = (function () {
         x: cx,
         y: H - 14,
         "text-anchor": "middle",
-        fill: isPeak ? "#7EE3AF" : "#C7D4CD",
+        fill: isPeak ? "#96F0C2" : "#C7D4CD",
         "font-size": "12",
         "font-weight": isPeak ? "700" : "600",
         class: isPeak ? "svg-dark-accent" : "svg-dark-muted"
@@ -1675,7 +1675,7 @@ window.DECOM_CHARTS = (function () {
     });
 
     // Legenda superior consolidada
-    svg.appendChild(el("rect", { x: pad.left, y: 8, width: 11, height: 11, rx: 3, fill: "#34B374" }));
+    svg.appendChild(el("rect", { x: pad.left, y: 8, width: 11, height: 11, rx: 3, fill: "#45CC88" }));
     svg.appendChild(el("text", {
       x: pad.left + 16,
       y: 18,
@@ -1735,7 +1735,7 @@ window.DECOM_CHARTS = (function () {
         width: barW,
         height: hDelib,
         rx: 4,
-        fill: "#34B374"
+        fill: "#45CC88"
       });
       markGrowBar(rDelib, "y", idx);
       bindPointTooltip(
@@ -1787,7 +1787,7 @@ window.DECOM_CHARTS = (function () {
         x: cx,
         y: yTotTop - 9,
         "text-anchor": "middle",
-        fill: isPeak ? "#7EE3AF" : "#F5F5F7",
+        fill: isPeak ? "#96F0C2" : "#F5F5F7",
         "font-size": "13",
         "font-weight": "700",
         class: isPeak ? "svg-dark-accent" : "svg-dark-ink"
@@ -1797,7 +1797,7 @@ window.DECOM_CHARTS = (function () {
         x: cx,
         y: H - 14,
         "text-anchor": "middle",
-        fill: isPeak ? "#7EE3AF" : "#C7D4CD",
+        fill: isPeak ? "#96F0C2" : "#C7D4CD",
         "font-size": "12",
         "font-weight": isPeak ? "700" : "600",
         class: isPeak ? "svg-dark-accent" : "svg-dark-muted"
@@ -1844,7 +1844,7 @@ window.DECOM_CHARTS = (function () {
       cy,
       r,
       fill: "none",
-      stroke: "#34B374",
+      stroke: "#45CC88",
       "stroke-width": "22",
       "stroke-dasharray": `${dashDelib.toFixed(2)} ${circ.toFixed(2)}`,
       transform: `rotate(-90 ${cx} ${cy})`
@@ -1895,7 +1895,7 @@ window.DECOM_CHARTS = (function () {
     }, "reuniões"));
 
     // Legenda inferior do donut
-    svg.appendChild(el("circle", { cx: 22, cy: 184, r: 5, fill: "#34B374" }));
+    svg.appendChild(el("circle", { cx: 22, cy: 184, r: 5, fill: "#45CC88" }));
     svg.appendChild(el("text", {
       x: 34,
       y: 188,
@@ -2051,8 +2051,8 @@ window.DECOM_CHARTS = (function () {
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Crescimento da Equipe de Apoio entre 2025 e 2026" });
       svg.appendChild(el("rect", { x: pad.left, y: 4, width: 10, height: 10, rx: 2, fill: "#6E8579" }));
       svg.appendChild(el("text", { x: pad.left + 15, y: 13, fill: "#C7D4CD", "font-size": "11.5", class: "svg-dark-muted" }, "2025"));
-      svg.appendChild(el("rect", { x: pad.left + 68, y: 4, width: 10, height: 10, rx: 2, fill: "#34B374" }));
-      svg.appendChild(el("text", { x: pad.left + 83, y: 13, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700", class: "svg-dark-accent" }, "2026"));
+      svg.appendChild(el("rect", { x: pad.left + 68, y: 4, width: 10, height: 10, rx: 2, fill: "#45CC88" }));
+      svg.appendChild(el("text", { x: pad.left + 83, y: 13, fill: "#96F0C2", "font-size": "11.5", "font-weight": "700", class: "svg-dark-accent" }, "2026"));
 
       items.forEach((item, idx) => {
         const y = pad.top + idx * 58;
@@ -2074,7 +2074,7 @@ window.DECOM_CHARTS = (function () {
         }, `${item.curto}${labelSuffix}`));
 
         const b25 = el("rect", { x: pad.left, y: y + 2, width: w25, height: 13, rx: 4, fill: "#6E8579" });
-        const b26 = el("rect", { x: pad.left, y: y + 19, width: w26, height: 15, rx: 4, fill: "#34B374" });
+        const b26 = el("rect", { x: pad.left, y: y + 19, width: w26, height: 15, rx: 4, fill: "#45CC88" });
         markGrowBar(b25, "x", idx);
         markGrowBar(b26, "x", idx);
         bindPointTooltip(b25, `${item.curto} (2025)`, `${item.indicador}: ${item.v2025Texto}`);
@@ -2083,7 +2083,7 @@ window.DECOM_CHARTS = (function () {
         svg.appendChild(b26);
 
         svg.appendChild(el("text", { x: pad.left + w25 + 6, y: y + 12, fill: "#C7D4CD", "font-size": "11", class: "svg-dark-muted" }, item.v2025Texto));
-        svg.appendChild(el("text", { x: pad.left + w26 + 6, y: y + 31, fill: "#7EE3AF", "font-size": "12", "font-weight": "700", class: "svg-dark-accent" }, `${item.v2026Texto}${pctLabel}`));
+        svg.appendChild(el("text", { x: pad.left + w26 + 6, y: y + 31, fill: "#96F0C2", "font-size": "12", "font-weight": "700", class: "svg-dark-accent" }, `${item.v2026Texto}${pctLabel}`));
       });
 
       containerGrowth.innerHTML = "";
@@ -2104,8 +2104,8 @@ window.DECOM_CHARTS = (function () {
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Solicitações atendidas por tipo de evento em 2025 e 2026" });
       svg.appendChild(el("rect", { x: pad.left, y: 2, width: 10, height: 10, rx: 2, fill: "#6E8579" }));
       svg.appendChild(el("text", { x: pad.left + 15, y: 11, fill: "#C7D4CD", "font-size": "11.5", class: "svg-dark-muted" }, `2025 (${fmtInt(total25)})`));
-      svg.appendChild(el("rect", { x: pad.left + 95, y: 2, width: 10, height: 10, rx: 2, fill: "#34B374" }));
-      svg.appendChild(el("text", { x: pad.left + 110, y: 11, fill: "#7EE3AF", "font-size": "11.5", "font-weight": "700", class: "svg-dark-accent" }, `2026 (${fmtInt(total26)})`));
+      svg.appendChild(el("rect", { x: pad.left + 95, y: 2, width: 10, height: 10, rx: 2, fill: "#45CC88" }));
+      svg.appendChild(el("text", { x: pad.left + 110, y: 11, fill: "#96F0C2", "font-size": "11.5", "font-weight": "700", class: "svg-dark-accent" }, `2026 (${fmtInt(total26)})`));
 
       items.forEach((item, idx) => {
         const y = pad.top + 10 + idx * 38;
@@ -2127,7 +2127,7 @@ window.DECOM_CHARTS = (function () {
           bindPointTooltip(b25, `${item.tipo} (2025)`, `${item.v2025} atendimentos`);
           svg.appendChild(b25);
         }
-        const b26 = el("rect", { x: pad.left, y: y + 13, width: Math.max(4, w26), height: 12, rx: 3, fill: "#34B374" });
+        const b26 = el("rect", { x: pad.left, y: y + 13, width: Math.max(4, w26), height: 12, rx: 3, fill: "#45CC88" });
         markGrowBar(b26, "x", idx);
         bindPointTooltip(b26, `${item.tipo} (2026)`, `${item.v2026} atendimentos`);
         svg.appendChild(b26);
@@ -2135,7 +2135,7 @@ window.DECOM_CHARTS = (function () {
         svg.appendChild(el("text", {
           x: pad.left + Math.max(w25, w26) + 8,
           y: y + 20,
-          fill: "#7EE3AF",
+          fill: "#96F0C2",
           "font-size": "11.5",
           "font-weight": "700",
           class: "svg-dark-accent"
@@ -2165,7 +2165,7 @@ window.DECOM_CHARTS = (function () {
       const maxTotal = Math.max(...eixos.map((e) => e.destaques.length + e.demais.length), 1);
 
       const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Distribuição das ${totalInic} iniciativas pelos ${eixos.length} eixos estratégicos` });
-      svg.appendChild(el("rect", { x: pad.left, y: 4, width: 10, height: 10, rx: 3, fill: "#1A6B43" }));
+      svg.appendChild(el("rect", { x: pad.left, y: 4, width: 10, height: 10, rx: 3, fill: "#218553" }));
       svg.appendChild(el("text", { x: pad.left + 15, y: 13, fill: "#1D1D1F", "font-size": "11.5", "font-weight": "600" }, `Estruturantes (${totalDestaques})`));
       svg.appendChild(el("rect", { x: pad.left + 135, y: 4, width: 10, height: 10, rx: 3, fill: "#9AD2B6" }));
       svg.appendChild(el("text", { x: pad.left + 150, y: 13, fill: "#515154", "font-size": "11.5", "font-weight": "600" }, `Demais iniciativas (${totalDemais})`));
@@ -2187,7 +2187,7 @@ window.DECOM_CHARTS = (function () {
           "font-weight": "600"
         }, `${eixo.codigo} (${eixo.titulo.split(" ")[0].replace(/,$/, "")})`));
 
-        const rD = el("rect", { x: pad.left, y: y + 3, width: wD, height: 20, rx: 5, fill: "#1A6B43" });
+        const rD = el("rect", { x: pad.left, y: y + 3, width: wD, height: 20, rx: 5, fill: "#218553" });
         const rM = el("rect", { x: pad.left + wD + 2, y: y + 3, width: wM, height: 20, rx: 5, fill: "#9AD2B6" });
         markGrowBar(rD, "x", idx, skipAnimation);
         markGrowBar(rM, "x", idx, skipAnimation);
@@ -2199,7 +2199,7 @@ window.DECOM_CHARTS = (function () {
         svg.appendChild(el("text", {
           x: pad.left + wD + wM + 10,
           y: y + 18,
-          fill: "#1A6B43",
+          fill: "#218553",
           "font-size": "12.5",
           "font-weight": "700"
         }, String(total)));
@@ -2244,7 +2244,7 @@ window.DECOM_CHARTS = (function () {
           x: pad.left - 10,
           y: y + 16,
           "text-anchor": "end",
-          fill: isActive ? "#1A6B43" : "#1D1D1F",
+          fill: isActive ? "#218553" : "#1D1D1F",
           "font-size": "12",
           "font-weight": isActive ? "700" : "600"
         }, unit));
@@ -2255,7 +2255,7 @@ window.DECOM_CHARTS = (function () {
           width: Math.max(8, bw),
           height: 17,
           rx: 5,
-          fill: isActive ? "#C85A32" : "#1A6B43",
+          fill: isActive ? "#C85A32" : "#218553",
           style: "cursor:pointer"
         });
         markGrowBar(rect, "x", idx, skipAnimation);
@@ -2306,7 +2306,7 @@ window.DECOM_CHARTS = (function () {
 
     const defs = el("defs");
     const m = el("marker", { id: "arrow-tech", viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6", markerHeight: "6", orient: "auto" });
-    m.appendChild(el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#1A6B43" }));
+    m.appendChild(el("path", { d: "M 0 1 L 10 5 L 0 9 z", fill: "#218553" }));
     defs.appendChild(m);
     svg.appendChild(defs);
 
@@ -2335,13 +2335,13 @@ window.DECOM_CHARTS = (function () {
         y1: 55,
         x2: x + 168,
         y2: 55,
-        stroke: "#1A6B43",
+        stroke: "#218553",
         "stroke-width": "2.4",
         "marker-end": "url(#arrow-tech)"
       }));
 
       // Caixa novo sistema
-      svg.appendChild(el("rect", { x: x + 176, y: 34, width: 110, height: 42, rx: 10, fill: "#1A6B43" }));
+      svg.appendChild(el("rect", { x: x + 176, y: 34, width: 110, height: 42, rx: 10, fill: "#218553" }));
       svg.appendChild(el("text", { x: x + 231, y: 60, "text-anchor": "middle", fill: "#ffffff", "font-size": "13.5", "font-weight": "700" }, item.novo));
 
       svg.appendChild(el("text", {
@@ -2410,7 +2410,7 @@ window.DECOM_CHARTS = (function () {
           title: a.curto || a.categoria,
           duracaoMin: a.duracaoMin || 0,
           duracaoTexto: a.duracaoTexto,
-          cor: a.cor || "#34B374",
+          cor: a.cor || "#45CC88",
           detalhe: [
             `${a.quantidadeLabel}: ${fmtInt(a.quantidade)}`,
             typeof a.participantes === "number" ? `Participantes: ${fmtInt(a.participantes)}` : null,
@@ -2483,7 +2483,7 @@ window.DECOM_CHARTS = (function () {
         svg.appendChild(el("text", {
           x: pad.left + bw + 8,
           y: y + 19,
-          fill: idx === 0 ? "#7EE3AF" : "#C7D4CD",
+          fill: idx === 0 ? "#96F0C2" : "#C7D4CD",
           "font-size": "11.5",
           "font-weight": idx < 2 ? "700" : "500"
         }, `${b.duracaoTexto} (${pct}%)`));
@@ -2500,7 +2500,7 @@ window.DECOM_CHARTS = (function () {
         .filter((a) => typeof a.participantes === "number" && a.participantes > 0)
         .sort((a, b) => b.participantes - a.participantes);
       const totalPart = Math.max(partAtividades.reduce((s, a) => s + a.participantes, 0), 1);
-      const colors = ["#34B374", "#80D8AD", "#6FD49E"];
+      const colors = ["#45CC88", "#80D8AD", "#6FD49E"];
 
       const W = 540;
       const H = 104;
@@ -2559,7 +2559,7 @@ window.DECOM_CHARTS = (function () {
       const segments = [
         {
           pct: pPL,
-          color: "#34B374",
+          color: "#45CC88",
           tooltipTitle: "Emendas ao Projeto de Lei (PL 2614/2024)",
           tooltipBody: `${fmtInt(pl)} emendas (${pPL.toFixed(1).replace(".", ",")}%)`,
           legendText: `Apresentadas ao Projeto de Lei: ${fmtInt(pl)} (${pPL.toFixed(1).replace(".", ",")}%)`
@@ -2634,7 +2634,7 @@ window.DECOM_CHARTS = (function () {
           width: Math.max(6, bw),
           height: 18,
           rx: 6,
-          fill: f.cor || "#34B374"
+          fill: f.cor || "#45CC88"
         });
         markGrowBar(rect, "x", idx);
         bindPointTooltip(rect, `${fmtInt(f.quantidade)} eventos`, f.label);
@@ -2643,7 +2643,7 @@ window.DECOM_CHARTS = (function () {
         svg.appendChild(el("text", {
           x: pad.left + bw + 8,
           y: y + 18,
-          fill: "#7EE3AF",
+          fill: "#96F0C2",
           "font-size": "12",
           "font-weight": "700"
         }, fmtInt(f.quantidade)));
@@ -2706,7 +2706,7 @@ window.DECOM_CHARTS = (function () {
         width: Math.max(6, bw),
         height: 20,
         rx: 6,
-        fill: item.cor || "#34B374"
+        fill: item.cor || "#45CC88"
       });
       markGrowBar(rect, "x", idx);
       bindPointTooltip(rect, item.tipo, `${fmtInt(item.quantidade)} colegiados (${pctStr}% do total de ${fmtInt(cotem.total)})`);
@@ -2715,7 +2715,7 @@ window.DECOM_CHARTS = (function () {
       svg.appendChild(el("text", {
         x: pad.left + bw + 10,
         y: y + 21,
-        fill: idx === 0 ? "#7EE3AF" : "#C7D4CD",
+        fill: idx === 0 ? "#96F0C2" : "#C7D4CD",
         "font-size": "12.5",
         "font-weight": idx === 0 ? "700" : "600",
         class: idx === 0 ? "svg-dark-accent" : "svg-dark-muted"
@@ -2740,7 +2740,7 @@ window.DECOM_CHARTS = (function () {
 
     // 1. Eventos apoiados em plenários (barras verticais empilhadas 2023-2026)
     if (containerEventos && Array.isArray(coata.eventosPlenarios)) {
-      const comRow = coata.eventosPlenarios.find((r) => r.id === "comissoes") || { curto: "Comissões", cor: "#34B374" };
+      const comRow = coata.eventosPlenarios.find((r) => r.id === "comissoes") || { curto: "Comissões", cor: "#45CC88" };
       const outRow = coata.eventosPlenarios.find((r) => r.id === "outrosOrgaos") || { curto: "Outros órgãos", cor: "#80D8AD" };
       const evTotais = coata.eventosTotais || {};
       const resumo = coata.resumo || {};
@@ -2768,7 +2768,7 @@ window.DECOM_CHARTS = (function () {
       });
 
       // Legenda superior
-      svg.appendChild(el("rect", { x: pad.left, y: 8, width: 11, height: 11, rx: 3, fill: comRow.cor || "#34B374" }));
+      svg.appendChild(el("rect", { x: pad.left, y: 8, width: 11, height: 11, rx: 3, fill: comRow.cor || "#45CC88" }));
       svg.appendChild(el("text", { x: pad.left + 16, y: 18, fill: "#F5F5F7", "font-size": "11.5", "font-weight": "600" },
         `${comRow.curto}: ${fmtInt(resumo.totalEventosComissoes)} (${fmtDec(resumo.pctComissoes || 0, 1)}%)`));
       svg.appendChild(el("rect", { x: pad.left + 215, y: 8, width: 11, height: 11, rx: 3, fill: outRow.cor || "#80D8AD" }));
@@ -2817,7 +2817,7 @@ window.DECOM_CHARTS = (function () {
           width: barW,
           height: hCom,
           rx: 4,
-          fill: comRow.cor || "#34B374"
+          fill: comRow.cor || "#45CC88"
         });
         markGrowBar(rCom, "y", idx);
         const pctCom = totVal > 0 ? fmtDec((comVal / totVal) * 100, 1) : "0,0";
@@ -2841,7 +2841,7 @@ window.DECOM_CHARTS = (function () {
           x: cx,
           y: yTotTop - 8,
           "text-anchor": "middle",
-          fill: totVal === maxAnnual ? "#7EE3AF" : "#F5F5F7",
+          fill: totVal === maxAnnual ? "#96F0C2" : "#F5F5F7",
           "font-size": "12",
           "font-weight": "700"
         }, fmtInt(totVal)));
@@ -2925,7 +2925,7 @@ window.DECOM_CHARTS = (function () {
         x: W - pad.right,
         y: yMedia - 6,
         "text-anchor": "end",
-        fill: "#7EE3AF",
+        fill: "#96F0C2",
         "font-size": "11",
         "font-weight": "600"
       }, `Média anual: ${fmtInt(media)}`));
@@ -2949,7 +2949,7 @@ window.DECOM_CHARTS = (function () {
           width: barW,
           height: bh,
           rx: 6,
-          fill: isPeak ? "#34B374" : "#528E70"
+          fill: isPeak ? "#45CC88" : "#528E70"
         });
         markGrowBar(rect, "y", idx);
         bindPointTooltip(rect, `Processos despachados (${y.ano})`, `${fmtInt(val)} processos (${pctStr}% de ${fmtInt(totalProc)})`);
@@ -2959,7 +2959,7 @@ window.DECOM_CHARTS = (function () {
           x: cx,
           y: yTop - 8,
           "text-anchor": "middle",
-          fill: isPeak ? "#7EE3AF" : "#F5F5F7",
+          fill: isPeak ? "#96F0C2" : "#F5F5F7",
           "font-size": "12",
           "font-weight": "700"
         }, fmtInt(val)));

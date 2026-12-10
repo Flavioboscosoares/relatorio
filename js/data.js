@@ -251,7 +251,7 @@ window.DECOM_DATA = {
         v2024: 1695,
         v2025: 2457,
         v2026: 1577,
-        cor: "#34B374"
+        cor: "#45CC88"
       },
       {
         id: "outrosOrgaos",
@@ -271,7 +271,7 @@ window.DECOM_DATA = {
     titulo: "Comissões Temporárias na 57ª Legislatura",
     subtitulo: "Total de colegiados temporários coordenados pela COTEM (2023–2026)",
     tipos: [
-      { id: "especial", tipo: "Comissão Especial", curto: "Comissão Especial", quantidade: 28, cor: "#34B374" },
+      { id: "especial", tipo: "Comissão Especial", curto: "Comissão Especial", quantidade: 28, cor: "#45CC88" },
       { id: "externa", tipo: "Comissão Externa", curto: "Comissão Externa", quantidade: 19, cor: "#6FD49E" },
       { id: "gt", tipo: "Grupo de Trabalho", curto: "Grupo de Trabalho", quantidade: 14, cor: "#258757" },
       { id: "cpi", tipo: "Comissão Parlamentar de Inquérito", curto: "CPI", quantidade: 4, cor: "#9AD2B6" }
@@ -304,7 +304,7 @@ window.DECOM_DATA = {
           participantesLabel: "Total de expositores presentes (entre representantes de entidades e especialistas)",
           participantes: 408,
           duracaoMin: 4636,
-          cor: "#34B374"
+          cor: "#45CC88"
         },
         {
           id: "mesas",
@@ -356,7 +356,7 @@ window.DECOM_DATA = {
           label: "Reuniões técnicas com a sociedade civil",
           curto: "Reuniões com sociedade civil",
           quantidade: 67,
-          cor: "#34B374"
+          cor: "#45CC88"
         },
         {
           id: "reunioesTecnicas",
@@ -977,8 +977,8 @@ window.DECOM_DATA = {
           id: "proposicoes",
           label: "Proposições aprovadas conclusivamente",
           baseLabel: `Base ${baseAnoProp} = ${fmtInt(basePropVal)}`,
-          cor: "#34B374",
-          corClara: "#1A6B43",
+          cor: "#45CC88",
+          corClara: "#218553",
           pontos: propSeries.map((p) => ({
             ano: p.ano,
             pct: Number((((p.valor - basePropVal) / basePropVal) * 100).toFixed(2)),
