@@ -1935,7 +1935,8 @@ button:focus-visible,
 
 body.presentation-mode .pending-note,
 body.presentation-mode .photo-file-pill,
-body.presentation-mode .photo-remove-btn {
+body.presentation-mode .photo-remove-btn,
+body.presentation-mode .footer-btn-save-photos {
   display: none !important;
 }
 
@@ -2034,7 +2035,8 @@ body.presentation-mode .photo-slot:not(.has-image) {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.footer-btn.is-active {
+.footer-btn.is-active,
+.footer-btn-save-photos.has-pending {
   border-color: var(--green-bright);
   background: rgba(69, 204, 136, 0.2);
   color: #96f0c2;

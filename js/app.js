@@ -75,8 +75,166 @@
       } catch (_) {}
     }
 
-    return { get, set, remove };
+    async function getAll() {
+      try {
+        const db = await openDB();
+        if (!db) return {};
+        return await new Promise((resolve) => {
+          const result = {};
+          const tx = db.transaction(STORE_NAME, "readonly");
+          const req = tx.objectStore(STORE_NAME).openCursor();
+          req.onsuccess = (ev) => {
+            const cursor = ev.target.result;
+            if (cursor) {
+              result[String(cursor.key)] = cursor.value;
+              cursor.continue();
+            } else {
+              resolve(result);
+            }
+          };
+          req.onerror = () => resolve({});
+        });
+      } catch (_) {
+        return {};
+      }
+    }
+
+    return { get, set, remove, getAll };
   })();
+
+  function parseStoredPhoto(entry) {
+    if (typeof entry === "string" && entry) {
+      return { dataUrl: entry, savedToDisk: false };
+    }
+    if (entry && typeof entry === "object" && typeof entry.dataUrl === "string" && entry.dataUrl) {
+      return { dataUrl: entry.dataUrl, savedToDisk: Boolean(entry.savedToDisk) };
+    }
+    return null;
+  }
+
+  function getImageExtension(dataUrl) {
+    const match = /^data:(image\/[a-zA-Z0-9.+-]+);/i.exec(dataUrl || "");
+    const mime = match ? match[1].toLowerCase() : "";
+    if (mime === "image/png") return "png";
+    if (mime === "image/webp") return "webp";
+    if (mime === "image/gif") return "gif";
+    return "jpg";
+  }
+
+  async function updateSavePhotosButton() {
+    const btn = document.getElementById("save-photos-btn");
+    if (!btn) return;
+
+    const allStored = await PhotoStore.getAll();
+    let totalCount = 0;
+    let pendingCount = 0;
+
+    Object.entries(allStored).forEach(([id, raw]) => {
+      if (!DATA.imagens || !DATA.imagens[id]) return;
+      const parsed = parseStoredPhoto(raw);
+      if (!parsed) return;
+      totalCount += 1;
+      if (!parsed.savedToDisk) pendingCount += 1;
+    });
+
+    btn.classList.toggle("has-pending", pendingCount > 0);
+    if (pendingCount > 0) {
+      btn.textContent = `Salvar fotos no projeto (${pendingCount})`;
+    } else if (totalCount > 0) {
+      btn.textContent = `Salvar fotos no projeto (${totalCount} salvas)`;
+    } else {
+      btn.textContent = "Salvar fotos no projeto";
+    }
+  }
+
+  async function savePhotosToProject() {
+    const btn = document.getElementById("save-photos-btn");
+    const allStored = await PhotoStore.getAll();
+    const validEntries = [];
+
+    Object.entries(allStored).forEach(([id, raw]) => {
+      if (!DATA.imagens || !DATA.imagens[id]) return;
+      const parsed = parseStoredPhoto(raw);
+      if (parsed) validEntries.push([id, parsed]);
+    });
+
+    if (validEntries.length === 0) {
+      window.alert("Nenhuma foto nova foi arrastada ainda. Arraste ou clique nas molduras da página para adicionar as imagens antes de salvar.");
+      return;
+    }
+
+    const pendingEntries = validEntries.filter(([, item]) => !item.savedToDisk);
+    const entriesToSave = pendingEntries.length > 0 ? pendingEntries : validEntries;
+
+    if (typeof window.showDirectoryPicker !== "function") {
+      window.alert("Para salvar diretamente na pasta do projeto, abra o site no Google Chrome ou Microsoft Edge no computador.");
+      return;
+    }
+
+    let rootDir;
+    try {
+      rootDir = await window.showDirectoryPicker({ mode: "readwrite" });
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+      window.alert("Não foi possível acessar a pasta selecionada.");
+      return;
+    }
+
+    let jsDir;
+    let dataFileHandle;
+    try {
+      jsDir = await rootDir.getDirectoryHandle("js");
+      dataFileHandle = await jsDir.getFileHandle("data.js");
+    } catch (_) {
+      window.alert("Pasta inválida. Selecione a pasta raiz do projeto (Relatório), onde ficam index.html, js/ e imagens/.");
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Salvando fotos...";
+    }
+
+    try {
+      const imagensDir = await rootDir.getDirectoryHandle("imagens", { create: true });
+      const dataFile = await dataFileHandle.getFile();
+      let dataText = await dataFile.text();
+      let savedCount = 0;
+
+      for (const [id, item] of entriesToSave) {
+        const res = await fetch(item.dataUrl);
+        const blob = await res.blob();
+        const ext = getImageExtension(item.dataUrl);
+        const fileName = `${id}.${ext}`;
+
+        const imgHandle = await imagensDir.getFileHandle(fileName, { create: true });
+        const writable = await imgHandle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+
+        const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const srcRegex = new RegExp(`("${escapedId}"\\s*:\\s*\\{\\s*[\\r\\n]+\\s*src:\\s*)"[^"]*"`);
+        if (srcRegex.test(dataText)) {
+          dataText = dataText.replace(srcRegex, `$1"imagens/${fileName}"`);
+        }
+
+        await PhotoStore.set(id, { dataUrl: item.dataUrl, savedToDisk: true });
+        savedCount += 1;
+      }
+
+      const dataWritable = await dataFileHandle.createWritable();
+      await dataWritable.write(dataText);
+      await dataWritable.close();
+
+      window.alert(`${savedCount} foto(s) gravada(s) em imagens/ e registradas em js/data.js com sucesso. Agora peça no chat para publicar na Vercel.`);
+    } catch (err) {
+      console.error(err);
+      window.alert("Ocorreu um erro ao gravar os arquivos na pasta do projeto. Verifique as permissões e tente novamente.");
+    } finally {
+      if (btn) btn.disabled = false;
+      await updateSavePhotosButton();
+    }
+  }
 
   /* ------------------------------------------------------------------------
      Molduras de imagem (.photo-slot) com drag-and-drop e clique para testar fotos
@@ -88,11 +246,13 @@
       const meta = DATA.imagens[id];
       if (!meta) continue;
 
-      const savedPreview = meta.src ? null : await PhotoStore.get(id);
+      const stored = meta.src ? null : parseStoredPhoto(await PhotoStore.get(id));
+      const savedPreview = stored ? stored.dataUrl : "";
       const imageUrl = meta.src || savedPreview || "";
       renderPhotoSlot(slot, id, meta, imageUrl, Boolean(savedPreview && !meta.src));
       attachPhotoSlotEvents(slot, id, meta);
     }
+    await updateSavePhotosButton();
   }
 
   function renderPhotoSlot(slot, id, meta, imageUrl, isLocalPreview) {
@@ -110,7 +270,8 @@
         removeBtn.addEventListener("click", async (e) => {
           e.stopPropagation();
           await PhotoStore.remove(id);
-          renderPhotoSlot(slot, id, meta, "", false);
+          renderPhotoSlot(slot, id, meta, meta.src || "", false);
+          await updateSavePhotosButton();
         });
       }
       return;
@@ -138,8 +299,9 @@
       const reader = new FileReader();
       reader.onload = async (ev) => {
         const dataUrl = ev.target.result;
-        await PhotoStore.set(id, dataUrl);
+        await PhotoStore.set(id, { dataUrl, savedToDisk: false });
         renderPhotoSlot(slot, id, meta, dataUrl, true);
+        await updateSavePhotosButton();
       };
       reader.readAsDataURL(file);
     };
@@ -963,6 +1125,11 @@
     const printBtn = document.getElementById("print-report-btn");
     if (printBtn) {
       printBtn.addEventListener("click", () => window.print());
+    }
+
+    const savePhotosBtn = document.getElementById("save-photos-btn");
+    if (savePhotosBtn) {
+      savePhotosBtn.addEventListener("click", savePhotosToProject);
     }
 
     initObservers();
