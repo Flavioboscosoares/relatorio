@@ -265,8 +265,38 @@
 
     const gt = temp.reformaTributaria;
     const pne = temp.pne;
+    const cpis = temp.cpis;
     const seminariosItem = (pne.frentesTrabalho || []).find((f) => f.id === "seminariosEstaduais");
     const internasItem = (pne.frentesTrabalho || []).find((f) => f.id === "reunioesTecnicas");
+
+    const cpisHtml = cpis
+      ? `
+        <!-- Caso 3: Comissões Parlamentares de Inquérito (CPIs) -->
+        <article class="temp-case-card" id="${cpis.id}">
+          <div class="temp-case-head is-single">
+            <div class="temp-case-text">
+              <span class="chart-badge">${cpis.badge}</span>
+              <h4 class="temp-case-title">${cpis.titulo}</h4>
+              <p class="temp-case-desc">${cpis.descricao}</p>
+              <div class="temp-callout">${cpis.destaqueCaso}</div>
+            </div>
+          </div>
+
+          <div class="temp-mini-kpis">
+            ${(cpis.metricas || [])
+              .map(
+                (m) => `
+              <div class="temp-mini-kpi">
+                <strong>${m.valor}</strong>
+                <span>${m.rotulo}</span>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+        </article>
+      `
+      : "";
 
     const agendaIntlHtml = (pne.agendaInternacional || [])
       .map(
@@ -409,6 +439,7 @@
             </div>
           </div>
         </article>
+        ${cpisHtml}
       </div>
     `;
   }
@@ -756,7 +787,7 @@
     const eixosCapa = DATA.eixos || [];
     const totalAcoes = eixosCapa.reduce((sum, e) => sum + e.destaques.length + e.demais.length, 0);
     setBoundText("hero-acoes-num", fmtInt(totalAcoes));
-    setBoundText("hero-acoes-label", `Ações do departamento (${fmtInt(eixosCapa.length)} eixos estratégicos)`);
+    setBoundText("hero-acoes-label", `Ações do Departamento (${fmtInt(eixosCapa.length)} eixos estratégicos)`);
 
     const volCapa = DATA.volumeResumo;
     if (volCapa && volCapa.conclusivos) {

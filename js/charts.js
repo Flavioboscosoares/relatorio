@@ -613,7 +613,7 @@ window.DECOM_CHARTS = (function () {
       <div class="chart-header">
         <div>
           <h3 class="chart-title">Evolução do Total Geral de Servidores Efetivos — DECOM (${first.ano}–${last.ano})</h3>
-          <p class="chart-subtitle">Trajetória contínua de redução mesmo com nomeações recentes</p>
+          <p class="chart-subtitle">Trajetória gradual de redução do efetivo, consideradas as nomeações recentes</p>
         </div>
         <span class="chart-badge is-terracotta">${fmtSigned(diffLeg)} na legislatura (${fmtSigned(pctLeg)}%) • ${fmtSigned(diffAll)} desde ${first.ano} (${fmtSigned(pctAll)}%)</span>
       </div>

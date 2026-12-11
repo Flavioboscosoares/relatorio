@@ -849,6 +849,31 @@ button:focus-visible,
   margin-bottom: 0;
 }
 
+.cotem-context-card {
+  margin-top: 28px;
+  padding: 28px 32px;
+  border-radius: var(--radius-lg);
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+}
+
+.cotem-context-card h3 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+
+.cotem-context-card p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-secondary);
+}
+
+.cotem-context-card p:last-child {
+  margin-bottom: 0;
+}
+
 .context-photo-band {
   margin-top: 56px;
 }
@@ -1604,6 +1629,9 @@ button:focus-visible,
 
 .event-card-body {
   padding: 20px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .event-card-body h4 {
@@ -1617,6 +1645,40 @@ button:focus-visible,
   font-size: 14.5px;
   line-height: 1.6;
   color: var(--ink-secondary);
+}
+
+.event-decom-role {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-light);
+}
+
+.event-role-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--green-primary);
+}
+
+.event-role-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-role-list li {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.event-role-list li::marker {
+  color: var(--green-primary);
 }
 
 /* ==========================================================================
@@ -2096,6 +2158,10 @@ svg.is-svg-entered .svg-grow-x {
   align-items: start;
 }
 
+.temp-case-head.is-single {
+  grid-template-columns: 1fr;
+}
+
 .temp-case-title {
   margin: 12px 0 10px;
   font-size: clamp(20px, 2.2vw, 26px);
@@ -2246,6 +2312,7 @@ svg.is-svg-entered .svg-grow-x {
 .editorial-prose p,
 .scrolly-step p,
 .support-prose p,
+.cotem-context-card p,
 .section-lead,
 .temp-intro,
 .temp-case-desc,
@@ -2254,6 +2321,7 @@ svg.is-svg-entered .svg-grow-x {
 .initiative-detail,
 .demais-table td:nth-child(2),
 .event-card-body p,
+.event-role-list li,
 .challenge-card p {
   text-align: justify;
   text-justify: inter-word;
@@ -2444,6 +2512,7 @@ svg.is-svg-entered .svg-grow-x {
   .editorial-prose p,
   .scrolly-step p,
   .support-prose p,
+  .cotem-context-card p,
   .section-lead,
   .temp-intro,
   .temp-case-desc,
@@ -2452,6 +2521,7 @@ svg.is-svg-entered .svg-grow-x {
   .initiative-detail,
   .demais-table td:nth-child(2),
   .event-card-body p,
+  .event-role-list li,
   .challenge-card p {
     text-align: left;
     hyphens: none;
@@ -2532,7 +2602,9 @@ svg.is-svg-entered .svg-grow-x {
   .coata-kpi-card,
   .challenge-card,
   .axis-block,
-  .temp-case-card {
+  .temp-case-card,
+  .cotem-context-card,
+  .event-card {
     break-inside: avoid;
     border-color: #d2d2d7 !important;
     background: #ffffff !important;

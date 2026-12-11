@@ -74,7 +74,7 @@ window.DECOM_DATA = {
         valor: 215,
         comissoesPermanentes: 147,
         detalhe: { coperDireta: 12, cmo: 9, parlasul: 5, coata: 10, cotem: 24, direcaoAssessoria: 8 },
-        nota: "Redução contínua mesmo com nomeações"
+        nota: "Trajetória gradual de redução no quadro efetivo"
       },
       {
         ano: 2025,
@@ -221,7 +221,7 @@ window.DECOM_DATA = {
 
   equipeApoioComplementar: {
     ano: 2026,
-    orientacoesTecnicas: 75,
+    orientacoesTecnicas: 102,
     titulo: "Atuação técnica complementar (2026)",
     badge: "Tramitação • 2026",
     descricao: "Orientações e correções de inconsistências na tramitação de proposições realizadas pela Equipe de Apoio (tempo de atendimento não contabilizado na carga horária de eventos)."
@@ -248,9 +248,9 @@ window.DECOM_DATA = {
         demandante: "Comissões (reuniões deliberativas, audiências públicas e outros eventos)",
         curto: "Comissões",
         v2023: 2422,
-        v2024: 1695,
-        v2025: 2457,
-        v2026: 1577,
+        v2024: 1692,
+        v2025: 2450,
+        v2026: 1521,
         cor: "#45CC88"
       },
       {
@@ -281,7 +281,7 @@ window.DECOM_DATA = {
   comissoesTemporariasDestaque: {
     kicker: "Destaques",
     titulo: "Colegiados de alta complexidade e dedicação intensiva",
-    introducao: "Algumas Comissões apresentam características que extrapolam o padrão habitual de funcionamento, seja pelo volume de atividades, seja pela complexidade técnica e pela sensibilidade dos temas tratados. Esses Colegiados costumam demandar um número maior de audiências e reuniões, além do processamento de grande quantidade de proposições, documentos e informações. Nesses casos, torna-se necessária a dedicação exclusiva ou prioritária de parte significativa da equipe, bem como acompanhamento sistemático e estrutura técnica compatível com o nível de responsabilidade institucional.",
+    introducao: "Algumas comissões apresentam características que extrapolam o padrão habitual de funcionamento, seja pelo volume de atividades, seja pela complexidade técnica e pela sensibilidade dos temas tratados. Esses colegiados costumam demandar um número maior de audiências e reuniões, além do processamento de grande quantidade de proposições, documentos e informações. Nesses casos, torna-se necessária a dedicação exclusiva ou prioritária de parte significativa da equipe, bem como acompanhamento sistemático e estrutura técnica compatível com o nível de responsabilidade institucional.",
     reformaTributaria: {
       id: "gt-reforma-tributaria",
       badge: "Grupo de Trabalho • 2024 • 49 dias",
@@ -344,7 +344,7 @@ window.DECOM_DATA = {
       id: "ce-pne",
       badge: "Comissão Especial • 2025",
       titulo: "Comissão Especial — Plano Nacional de Educação (PL 2614/2024)",
-      descricao: "A Comissão Especial que apreciou o Plano Nacional de Educação – PL 2614/2024 – constitui um exemplo desse cenário. Embora tenha sido instalada aproximadamente um mês após as Comissões Permanentes em 2025, liderou, durante alguns meses, o ranking das Comissões com o maior número de horas de trabalho. Ao longo de suas atividades, o Colegiado desenvolveu uma agenda intensa, marcada pelo amplo debate com a sociedade e pela análise de um elevado volume de emendas parlamentares.",
+      descricao: "A Comissão Especial que apreciou o Plano Nacional de Educação – PL 2614/2024 – constitui um exemplo desse cenário. Embora tenha sido instalada aproximadamente um mês após as comissões permanentes em 2025, registrou, durante alguns meses, o maior volume de horas de trabalho entre os colegiados da Casa. Ao longo de suas atividades, o colegiado desenvolveu uma agenda intensa, marcada pelo amplo debate com a sociedade e pela análise de um elevado volume de emendas parlamentares.",
       fotoSlotId: "temp-pne",
       duracaoReunioesMin: 16122,
       emendasPL: 3070,
@@ -360,7 +360,7 @@ window.DECOM_DATA = {
         },
         {
           id: "reunioesTecnicas",
-          label: "Reuniões técnicas entre a Presidente, o Relator e a equipe técnica da comissão (Secretaria da Comissão e Consultoria Legislativa) para análise de emendas e elaboração do parecer do relator",
+          label: "Reuniões técnicas entre a presidente, o relator e a equipe técnica da comissão (Secretaria da Comissão e Consultoria Legislativa) para análise de emendas e elaboração do parecer do relator",
           curto: "Reuniões técnicas internas",
           quantidade: 34,
           cor: "#6FD49E"
@@ -384,6 +384,19 @@ window.DECOM_DATA = {
         { id: "missaoInternacional", label: "Missão oficial internacional", quantidade: 1 },
         { id: "delegacaoEstrangeira", label: "Recepção de delegação oficial de parlamentares estrangeiros", quantidade: 1 }
       ]
+    },
+    cpis: {
+      id: "cpis-destaque",
+      badge: "CPIs • 2023 • Dedicação intensiva e sigilo legal",
+      titulo: "Comissões Parlamentares de Inquérito (CPIs)",
+      descricao: "O assessoramento às Comissões Parlamentares de Inquérito (CPIs) exigiu dedicação intensiva da equipe da COTEM, em razão do elevado volume e da sensibilidade das informações, bem como da necessidade de tratamento rigoroso de documentos protegidos por sigilo legal. Em 2023, quatro CPIs funcionaram concomitantemente, demandando estrutura técnica dedicada e controle seguro do acervo.",
+      destaqueCaso: "Exemplo de escala operacional — CPI das Pirâmides Financeiras: análise de mais de 300 afastamentos de sigilo e recebimento de mais de 2.200 e-mails e quase 11 mil arquivos.",
+      metricas: [
+        { valor: "4", rotulo: "CPIs em funcionamento concomitante em 2023" },
+        { valor: "+300", rotulo: "afastamentos de sigilo analisados (CPI das Pirâmides Financeiras)" },
+        { valor: "+2.200", rotulo: "e-mails recebidos na CPI das Pirâmides Financeiras" },
+        { valor: "~11 mil", rotulo: "arquivos recebidos e tratados sob sigilo legal" }
+      ]
     }
   },
 
@@ -404,20 +417,20 @@ window.DECOM_DATA = {
       destaques: [
         {
           titulo: "Implantação do Processo Legislativo Digital (PLD)",
-          acao: "Homologações etapa por etapa para entrada do PLD em produção, abrangendo Processado Legislativo, Processado Administrativo, Fluxo de Proposições, Gerenciador de Proposições e Fluxo de Reuniões/Sessões.",
-          impacto: "Primeira fase focada na substituição tecnológica do Sileg, reduzindo significativamente os riscos de descontinuidade operacional e preparando a base para a modernização contínua do processo legislativo.",
+          acao: "Homologações etapa por etapa para entrada do PLD em produção, abrangendo Processado Legislativo, Processado Administrativo, Fluxo de Proposições, Gerenciador de Proposições e Gestão de Reuniões/Sessões.",
+          impacto: "Primeira fase focada na substituição tecnológica do Sileg, reduzindo significativamente os riscos de descontinuidade operacional e preparando a base para a modernização contínua do processo legislativo. Melhorias na acessibilidade e na integração com outros sistemas.",
           unidades: ["SGM", "DITEC"]
         },
         {
           titulo: "Controle de Presença e Votação (SEV-COM)",
-          acao: "Substituição do sistema VotDecom pelo SEV-COM e evolução contínua da ferramenta, com novas funcionalidades como agendamento e abertura automática do registro de presenças, totens nos corredores do Anexo II e registro de \"plenário em espera\".",
+          acao: "Substituição do sistema VotDecom pelo SEV-COM e evolução contínua da ferramenta, com novas funcionalidades como totens nos corredores do Anexo II, registro de \"plenário em espera\" e possibilidade de eleição por aplicativo.",
           impacto: "Melhoria no controle de presença e nas votações nominais, com disponibilização imediata das informações nos painéis de plenário e no App Infoleg.",
           unidades: ["DITEC"]
         },
         {
           titulo: "Controle de Requerimentos Procedimentais e Destaques (SIPRO)",
-          acao: "Substituição do sistema GDR pelo SIPRO e evolução contínua da ferramenta. No período inicial de funcionamento, instabilidades exigiram correções e atualizações em produção em momentos de alta demanda legislativa, demandando adaptação e flexibilidade das secretarias para assegurar o bom andamento dos trabalhos.",
-          impacto: "Disponibilização imediata de requerimentos procedimentais de reunião (RPD) e melhor integração com o Infoleg Autenticador e com o sistema de votação (VotDecom, posteriormente substituído pelo SEV-COM).",
+          acao: "Substituição do sistema GDR pelo SIPRO e evolução contínua da ferramenta. Na fase inicial de implantação, ajustes e atualizações realizadas em paralelo a períodos de intensa atividade legislativa demandaram adaptação e articulação contínua das secretarias com a área técnica para assegurar a regularidade dos trabalhos.",
+          impacto: "Melhorias na transparência, disponibilização imediata de requerimentos procedimentais e destaques de reunião (RPD e DTQ) e melhor integração com outros sistemas: Portal, App Infoleg, Infoleg Autenticador e sistema de votação (VotDecom, posteriormente substituído pelo SEV-COM).",
           unidades: ["SGM", "DITEC"]
         },
         {
@@ -437,7 +450,7 @@ window.DECOM_DATA = {
         {
           titulo: "Reestruturação dos Resultados de Reunião",
           acao: "Nova estrutura para inserção de resultados de reunião no Sileg, posteriormente importada para o PLD-Reuniões.",
-          impacto: "Maior visibilidade on-line do andamento e das deliberações das reuniões deliberativas.",
+          impacto: "Maior visibilidade on-line do andamento e das deliberações das reuniões deliberativas. Maior uniformidade nos textos descritivos dos resultados.",
           unidades: ["DITEC"]
         },
         {
@@ -448,8 +461,8 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Roteiro Eletrônico",
-          acao: "Desenvolvimento de uma plataforma on-line que prepara as falas do presidente durante as reuniões das comissões. Integrada aos sistemas Sileg, SIPRO e SIOP, a ferramenta importa automaticamente as pautas, insere os requerimentos procedimentais nos momentos adequados e incorpora os nomes dos Deputados inscritos para discussão e encaminhamento de votação.",
-          impacto: "Possibilitou significativa redução do prazo de elaboração dos roteiros, maior confiabilidade na inclusão dos requerimentos apresentados, possibilidade de realizar alterações de última hora nos textos do Presidente com mais segurança e redução expressiva da quantidade e da circulação de documentos em papel. O resultado é mais eficiência, segurança e credibilidade na condução dos trabalhos legislativos.",
+          acao: "Desenvolvimento de uma plataforma on-line que prepara as falas do presidente durante as reuniões das comissões. Integrada aos sistemas PLD, SIPRO e SIOP, a ferramenta importa automaticamente as pautas, insere os requerimentos procedimentais nos momentos adequados e incorpora os nomes dos deputados inscritos para discussão e encaminhamento de votação.",
+          impacto: "Possibilitou significativa redução do prazo de elaboração dos roteiros, maior confiabilidade na inclusão dos requerimentos apresentados, possibilidade de realizar alterações de última hora nos textos do presidente com mais segurança e redução expressiva da quantidade e da circulação de documentos em papel. O resultado é mais eficiência, segurança e credibilidade na condução dos trabalhos legislativos.",
           unidades: ["DITEC"]
         },
         {
@@ -472,13 +485,13 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Melhorias no SIOP",
-          acao: "[Completar descrição das melhorias implementadas no SIOP.]",
+          acao: "Possibilidade de inscrição em reunião conjunta e inscrição automática do autor do requerimento ou do destaque.",
           impacto: "Aumento do uso das inscrições para a palavra diretamente pelo Infoleg.",
           unidades: ["DITEC"]
         },
         {
           titulo: "Desenvolvimento e institucionalização do SIGEC",
-          acao: "Desenvolvido por servidores do Departamento, o sistema consolida e gerencia uma base única de convidados para os eventos das Comissões, além de gerar relatórios gerenciais de apoio aos colegiados.",
+          acao: "Desenvolvido por servidores do Departamento, o sistema consolida e gerencia uma base única de convidados para os eventos das comissões, além de gerar relatórios gerenciais de apoio aos colegiados.",
           impacto: "Aumento na produtividade das equipes na organização dos eventos e na geração de relatórios gerenciais.",
           unidades: ["DITEC"]
         },
@@ -490,9 +503,9 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Modernização do Ambiente Seguro de CPI",
-          acao: "[Completar descrição da ação implementada.]",
-          impacto: "[Completar impacto operacional no trabalho das comissões.]",
-          unidades: []
+          acao: "A modernização proporcionou a automação de rotinas operacionais, como backups do ambiente e transferência do acervo para o CEDI.",
+          impacto: "O novo ambiente reduz a necessidade de intervenção manual e traz maior segurança e agilidade na guarda das informações sigilosas das CPIs.",
+          unidades: ["DITEC"]
         }
       ]
     },
@@ -506,13 +519,13 @@ window.DECOM_DATA = {
         {
           titulo: "Padronização na Análise de Pareceres",
           acao: "Edição de Orientação Técnico-Legislativa, criação de tutoriais de análise e elaboração de pareceres e colaboração na 5ª edição do Manual de Redação de Documentos Legislativos.",
-          impacto: "Uniformidade de procedimentos, padronizações e melhores práticas relacionadas à análise de pareceres.",
+          impacto: "Uniformidade de procedimentos, padronização técnica e consolidação de boas práticas na análise de pareceres.",
           unidades: ["CONLE", "SGM"]
         },
         {
           titulo: "Processado Administrativo Digital",
-          acao: "Disponibilização do Processado Administrativo no PLD para registro e gestão de atas, atos do presidente, ofícios e expediente recebido pelas comissões.",
-          impacto: "Organização, rastreabilidade e facilidade na guarda e no arquivamento de documentos administrativos dos colegiados.",
+          acao: "Disponibilização do Processado Administrativo no PLD para registro e gestão de atas, atos do presidente, ofícios e expediente recebido pelas comissões. Inclusão dos autos das Comissões Parlamentares de Inquérito (CPIs) no PLD.",
+          impacto: "Organização, disponibilidade, rastreabilidade e facilidade na guarda e no arquivamento de documentos administrativos dos colegiados.",
           unidades: ["CEDI", "DITEC"]
         }
       ],
@@ -619,7 +632,7 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Renovação nos plenários",
-          acao: "Reforma das cadeiras e carpetes dos plenários, troca das fechaduras por sistema mais moderno e seguro e substituição do video wall dos plenários por monitor de 85 polegadas.",
+          acao: "Reforma das cadeiras e carpetes, substituição das fechaduras por sistema mais moderno e seguro e troca do video wall por monitores de 85 polegadas nos plenários.",
           impacto: "Melhoria no conforto, na visualização e na segurança do ambiente de reuniões e debates.",
           unidades: ["DETEC"]
         },
@@ -640,7 +653,7 @@ window.DECOM_DATA = {
       destaques: [
         {
           titulo: "Equipe de Apoio às Comissões (Pool Matricial)",
-          acao: "Estruturação de equipe de apoio composta por 5 servidores especializados, alocados sob demanda para apoiar reuniões críticas, ações institucionais e projetos prioritários do Departamento (detalhada nas seções de Contexto e DECOM em Números).",
+          acao: "Estruturação de equipe de apoio composta por 5 servidores especializados, alocados sob demanda para apoiar reuniões de maior complexidade, ações institucionais e projetos prioritários do Departamento (detalhada nas seções de Contexto e DECOM em Números).",
           impacto: "Atendimento ágil a insuficiências momentâneas de pessoal nas secretarias, compartilhamento de boas práticas e suporte técnico-regimental em reuniões de maior complexidade.",
           unidades: ["Atuação interna (DECOM)"]
         },
@@ -660,7 +673,7 @@ window.DECOM_DATA = {
         },
         {
           titulo: "Formação de profissionais de comissão",
-          acao: "Criação de ação educacional interna estruturada para formar novos profissionais e reciclar servidores atuantes nas secretarias de comissão.",
+          acao: "Criação de ação educacional interna estruturada para capacitar novos profissionais e atualizar servidores atuantes nas secretarias de comissão.",
           impacto: "Atualização técnica contínua, aceleração da curva de aprendizagem e formação de quadros qualificados.",
           unidades: ["CEFOR"]
         },
@@ -742,7 +755,7 @@ window.DECOM_DATA = {
       src: "",
       arquivoEsperado: "imagens/evento-p20.jpg",
       proporcao: "4/3",
-      titulo: "Encontro do P20",
+      titulo: "P20 — Cúpula de Presidentes dos Parlamentos do G20",
       sugestao: "Registro da Cúpula de Presidentes dos Parlamentos do G20 (P20).",
       legenda: "Diplomacia parlamentar — Cúpula de Presidentes dos Parlamentos do G20."
     },
@@ -750,9 +763,9 @@ window.DECOM_DATA = {
       src: "",
       arquivoEsperado: "imagens/evento-brics.jpg",
       proporcao: "4/3",
-      titulo: "Encontro de Parlamentares do BRICS",
-      sugestao: "Registro do Encontro de Parlamentares do BRICS na Câmara dos Deputados.",
-      legenda: "Diplomacia parlamentar — Fórum de Parlamentares do BRICS."
+      titulo: "Fórum Parlamentar do BRICS",
+      sugestao: "Registro do Fórum Parlamentar do BRICS na Câmara dos Deputados.",
+      legenda: "Diplomacia parlamentar — Fórum Parlamentar do BRICS."
     },
     "evento-camara-mirim": {
       src: "",
@@ -774,9 +787,9 @@ window.DECOM_DATA = {
       src: "",
       arquivoEsperado: "imagens/evento-politeia.jpg",
       proporcao: "4/3",
-      titulo: "Politéia",
-      sugestao: "Simulação legislativa universitária do programa Politéia nos plenários.",
-      legenda: "Educação para a democracia — Programa Politéia."
+      titulo: "Politeia",
+      sugestao: "Simulação legislativa universitária do programa Politeia nos plenários.",
+      legenda: "Educação para a democracia — Programa Politeia."
     },
     "temp-reforma-tributaria": {
       src: "",
