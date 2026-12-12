@@ -1685,12 +1685,6 @@ button:focus-visible,
    Seção 6 — Desafios para a 58ª Legislatura (Escuro)
    ========================================================================== */
 
-#desafios .section-lead {
-  text-align: left;
-  hyphens: manual;
-  -webkit-hyphens: manual;
-}
-
 .agenda {
   display: grid;
   grid-template-columns: 1fr 2.5fr;
@@ -1732,9 +1726,6 @@ button:focus-visible,
   font-size: 15.5px;
   line-height: 1.7;
   color: var(--ink-on-dark-secondary);
-  text-align: left;
-  hyphens: manual;
-  -webkit-hyphens: manual;
 }
 
 /* ==========================================================================
@@ -2321,7 +2312,8 @@ svg.is-svg-entered .svg-grow-x {
 .initiative-detail,
 .demais-table td:nth-child(2),
 .event-card-body p,
-.event-role-list li {
+.event-role-list li,
+.challenge-card p {
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
@@ -2525,7 +2517,8 @@ svg.is-svg-entered .svg-grow-x {
   .initiative-detail,
   .demais-table td:nth-child(2),
   .event-card-body p,
-  .event-role-list li {
+  .event-role-list li,
+  .challenge-card p {
     text-align: left;
     hyphens: none;
     -webkit-hyphens: none;
