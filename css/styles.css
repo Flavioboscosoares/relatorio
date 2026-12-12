@@ -1682,61 +1682,59 @@ button:focus-visible,
 }
 
 /* ==========================================================================
-   Seção 6 — Desafios para a próxima legislatura (Escuro)
+   Seção 6 — Desafios para a 58ª Legislatura (Escuro)
    ========================================================================== */
 
-.challenges-grid {
+#desafios .section-lead {
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+
+.agenda {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: 1fr 2.5fr;
+  align-items: start;
+  gap: 24px;
+  padding: 28px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.21);
 }
 
-.challenge-card {
-  padding: 28px 30px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-dark-card);
-  border: 1px solid var(--border-dark);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
-  transition: border-color 0.3s ease, transform 0.3s var(--ease-apple), box-shadow 0.3s ease;
-}
-
-.challenge-card:hover {
-  border-color: rgba(69, 204, 136, 0.42);
-  transform: translateY(-2px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 40px rgba(0, 0, 0, 0.34);
-}
-
-.challenge-card.is-wide {
-  grid-column: 1 / -1;
-}
-
-.challenge-letter {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(69, 204, 136, 0.16);
-  border: 1px solid rgba(69, 204, 136, 0.36);
+.agenda h3 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  line-height: 1.27;
   color: #96f0c2;
-  font-weight: 700;
-  font-size: 15px;
-  margin-bottom: 14px;
 }
 
-.challenge-card h3 {
-  margin: 0 0 10px;
-  font-size: 20px;
-  letter-spacing: -0.02em;
+.agenda .challenge-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.agenda .challenge-card + .challenge-card {
+  margin-top: 25px;
+}
+
+.agenda .challenge-card h4 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.35;
   color: #ffffff;
 }
 
-.challenge-card p {
+.agenda .challenge-card p {
   margin: 0;
   font-size: 15.5px;
   line-height: 1.7;
   color: var(--ink-on-dark-secondary);
+  text-align: left;
+  hyphens: manual;
+  -webkit-hyphens: manual;
 }
 
 /* ==========================================================================
@@ -2323,8 +2321,7 @@ svg.is-svg-entered .svg-grow-x {
 .initiative-detail,
 .demais-table td:nth-child(2),
 .event-card-body p,
-.event-role-list li,
-.challenge-card p {
+.event-role-list li {
   text-align: justify;
   text-justify: inter-word;
   hyphens: auto;
@@ -2469,9 +2466,14 @@ svg.is-svg-entered .svg-grow-x {
   .highlights-grid,
   .axis-pair-photos,
   .events-gallery,
-  .events-gallery.is-two,
-  .challenges-grid {
+  .events-gallery.is-two {
     grid-template-columns: 1fr;
+  }
+
+  .agenda {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 22px 0;
   }
 
   .kpi-grid,
@@ -2523,8 +2525,7 @@ svg.is-svg-entered .svg-grow-x {
   .initiative-detail,
   .demais-table td:nth-child(2),
   .event-card-body p,
-  .event-role-list li,
-  .challenge-card p {
+  .event-role-list li {
     text-align: left;
     hyphens: none;
     -webkit-hyphens: none;
@@ -2602,7 +2603,6 @@ svg.is-svg-entered .svg-grow-x {
   .table-card,
   .kpi-card,
   .coata-kpi-card,
-  .challenge-card,
   .axis-block,
   .temp-case-card,
   .cotem-context-card,
@@ -2611,6 +2611,33 @@ svg.is-svg-entered .svg-grow-x {
     border-color: #d2d2d7 !important;
     background: #ffffff !important;
     box-shadow: none !important;
+  }
+
+  .agenda {
+    display: block;
+    padding: 12pt 0;
+    border-top-color: #b9c9bf;
+    break-inside: auto;
+  }
+
+  .agenda h3 {
+    color: #165536 !important;
+    font-size: 13pt;
+    margin-bottom: 6pt;
+    break-after: avoid;
+  }
+
+  .agenda .challenge-card {
+    break-inside: avoid;
+    border: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .agenda .challenge-card h4 {
+    color: #1d1d1f !important;
+    font-size: 11pt;
   }
 
   .temp-subpanel,

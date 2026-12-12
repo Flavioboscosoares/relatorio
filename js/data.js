@@ -696,7 +696,7 @@ window.DECOM_DATA = {
   // Manifesto dos 12 espaços planejados para fotografias (a capa já conta com arte do Congresso Nacional)
   imagens: {
     "contexto-comissoes": {
-      src: "",
+      src: "imagens/contexto-comissoes.jpg",
       arquivoEsperado: "imagens/contexto-comissoes.jpg",
       proporcao: "21/9",
       titulo: "Ambiente das Comissões em funcionamento",
@@ -728,7 +728,7 @@ window.DECOM_DATA = {
       legenda: "Acessibilidade ampliada nos painéis de plenário e transmissões da Câmara."
     },
     "eixo-d-plenarios": {
-      src: "",
+      src: "imagens/eixo-d-plenarios.jpg",
       arquivoEsperado: "imagens/eixo-d-plenarios.jpg",
       proporcao: "16/9",
       titulo: "Eixo D — Plenários Renovados",
@@ -736,7 +736,7 @@ window.DECOM_DATA = {
       legenda: "Plenários do Anexo II modernizados para conforto e segurança dos debates."
     },
     "eixo-d-corredores": {
-      src: "",
+      src: "imagens/eixo-d-corredores.jpg",
       arquivoEsperado: "imagens/eixo-d-corredores.jpg",
       proporcao: "16/9",
       titulo: "Eixo D — Corredores do Anexo II",
@@ -744,7 +744,7 @@ window.DECOM_DATA = {
       legenda: "Qualificação estética e funcional dos espaços de circulação no Anexo II."
     },
     "eixo-e-pessoas": {
-      src: "",
+      src: "imagens/eixo-e-pessoas.jpg",
       arquivoEsperado: "imagens/eixo-e-pessoas.jpg",
       proporcao: "16/9",
       titulo: "Eixo E — Capacitação e Equipe de Apoio",
@@ -768,7 +768,7 @@ window.DECOM_DATA = {
       legenda: "Diplomacia parlamentar — Fórum Parlamentar do BRICS."
     },
     "evento-camara-mirim": {
-      src: "",
+      src: "imagens/evento-camara-mirim.jpg",
       arquivoEsperado: "imagens/evento-camara-mirim.jpg",
       proporcao: "4/3",
       titulo: "Câmara Mirim",
@@ -776,7 +776,7 @@ window.DECOM_DATA = {
       legenda: "Educação para a democracia — Câmara Mirim."
     },
     "evento-pjb": {
-      src: "",
+      src: "imagens/evento-pjb.jpg",
       arquivoEsperado: "imagens/evento-pjb.jpg",
       proporcao: "4/3",
       titulo: "Parlamento Jovem Brasileiro",
@@ -784,7 +784,7 @@ window.DECOM_DATA = {
       legenda: "Educação para a democracia — Parlamento Jovem Brasileiro."
     },
     "evento-politeia": {
-      src: "",
+      src: "imagens/evento-politeia.jpg",
       arquivoEsperado: "imagens/evento-politeia.jpg",
       proporcao: "4/3",
       titulo: "Politeia",
@@ -792,7 +792,7 @@ window.DECOM_DATA = {
       legenda: "Educação para a democracia — Programa Politeia."
     },
     "temp-reforma-tributaria": {
-      src: "",
+      src: "imagens/temp-reforma-tributaria.jpg",
       arquivoEsperado: "imagens/temp-reforma-tributaria.jpg",
       proporcao: "16/9",
       titulo: "GT Regulamentação da Reforma Tributária (PLP 68/2024)",
@@ -800,7 +800,7 @@ window.DECOM_DATA = {
       legenda: "GT da Reforma Tributária (PLP 68/2024) — 227h26min de trabalhos em 49 dias."
     },
     "temp-pne": {
-      src: "",
+      src: "imagens/temp-pne.jpg",
       arquivoEsperado: "imagens/temp-pne.jpg",
       proporcao: "16/9",
       titulo: "Comissão Especial do PNE (PL 2614/2024)",
