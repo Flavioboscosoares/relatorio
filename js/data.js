@@ -704,7 +704,7 @@ window.DECOM_DATA = {
       legenda: "32 Secretarias Executivas em operação contínua ao longo da legislatura."
     },
     "eixo-a-tecnologia": {
-      src: "",
+      src: "imagens/eixo-a-tecnologia.jpg",
       arquivoEsperado: "imagens/eixo-a-tecnologia.jpg",
       proporcao: "16/9",
       titulo: "Eixo A — Sistemas e Totens SEV-COM",
@@ -752,7 +752,7 @@ window.DECOM_DATA = {
       legenda: "Gestão do conhecimento, capacitações internas e atuação matricial."
     },
     "evento-p20": {
-      src: "",
+      src: "imagens/evento-p20.jpg",
       arquivoEsperado: "imagens/evento-p20.jpg",
       proporcao: "4/3",
       titulo: "P20 — Cúpula de Presidentes dos Parlamentos do G20",
@@ -760,7 +760,7 @@ window.DECOM_DATA = {
       legenda: "Diplomacia parlamentar — Cúpula de Presidentes dos Parlamentos do G20."
     },
     "evento-brics": {
-      src: "",
+      src: "imagens/evento-brics.jpg",
       arquivoEsperado: "imagens/evento-brics.jpg",
       proporcao: "4/3",
       titulo: "Fórum Parlamentar do BRICS",
