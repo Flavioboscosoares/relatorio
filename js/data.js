@@ -709,15 +709,15 @@ window.DECOM_DATA = {
       proporcao: "16/9",
       titulo: "Eixo A — Sistemas e Totens SEV-COM",
       sugestao: "Totens de registro de presença no Anexo II ou interface do PLD / SIPRO / SEV-COM.",
-      legenda: "Modernização tecnológica: substituição de sistemas legados em produção."
+      legenda: "Tela do PLD"
     },
     "eixo-b-processos": {
-      src: "",
+      src: "imagens/eixo-b-processos.jpg",
       arquivoEsperado: "imagens/eixo-b-processos.jpg",
       proporcao: "16/9",
       titulo: "Eixo B — Otimização de Processos e Normativos",
       sugestao: "Equipe técnica em análise documental ou mesa de secretaria executiva.",
-      legenda: "Padronização redacional, assinatura digital e tramitação eletrônica rastreável."
+      legenda: "Tela do Processo Administrativo no PLD"
     },
     "eixo-c-libras": {
       src: "",
@@ -733,7 +733,7 @@ window.DECOM_DATA = {
       proporcao: "16/9",
       titulo: "Eixo D — Plenários Renovados",
       sugestao: "Plenário após reforma de cadeiras, carpetes, novo sistema de fechaduras e monitores de 85 polegadas.",
-      legenda: "Plenários do Anexo II modernizados para conforto e segurança dos debates."
+      legenda: "Revitalização dos Plenários do Anexo II"
     },
     "eixo-d-corredores": {
       src: "imagens/eixo-d-corredores.jpg",
@@ -741,7 +741,7 @@ window.DECOM_DATA = {
       proporcao: "16/9",
       titulo: "Eixo D — Corredores do Anexo II",
       sugestao: "Corredores de acesso aos plenários após modernização de iluminação, pisos e paredes.",
-      legenda: "Qualificação estética e funcional dos espaços de circulação no Anexo II."
+      legenda: "Reforma do corredor principal do Anexo II"
     },
     "eixo-e-pessoas": {
       src: "imagens/eixo-e-pessoas.jpg",
@@ -749,7 +749,7 @@ window.DECOM_DATA = {
       proporcao: "16/9",
       titulo: "Eixo E — Capacitação e Equipe de Apoio",
       sugestao: "Treinamento conduzido por instrutores internos do DECOM ou equipe em atuação.",
-      legenda: "Gestão do conhecimento, capacitações internas e atuação matricial."
+      legenda: "Gestão de conhecimento e capacitações internas"
     },
     "evento-p20": {
       src: "imagens/evento-p20.jpg",
@@ -757,7 +757,7 @@ window.DECOM_DATA = {
       proporcao: "4/3",
       titulo: "P20 — Cúpula de Presidentes dos Parlamentos do G20",
       sugestao: "Registro da Cúpula de Presidentes dos Parlamentos do G20 (P20).",
-      legenda: "Diplomacia parlamentar — Cúpula de Presidentes dos Parlamentos do G20."
+      legenda: "Equipe da COATA no P20"
     },
     "evento-brics": {
       src: "imagens/evento-brics.jpg",
@@ -765,7 +765,7 @@ window.DECOM_DATA = {
       proporcao: "4/3",
       titulo: "Fórum Parlamentar do BRICS",
       sugestao: "Registro do Fórum Parlamentar do BRICS na Câmara dos Deputados.",
-      legenda: "Diplomacia parlamentar — Fórum Parlamentar do BRICS."
+      legenda: "Fórum Parlamentar do BRICS"
     },
     "evento-camara-mirim": {
       src: "imagens/evento-camara-mirim.jpg",
