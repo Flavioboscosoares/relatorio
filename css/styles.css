@@ -2027,12 +2027,6 @@ body.presentation-mode .photo-slot:not(.has-image) {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.footer-btn.is-active {
-  border-color: var(--green-bright);
-  background: rgba(69, 204, 136, 0.2);
-  color: #96f0c2;
-}
-
 /* ==========================================================================
    Animações contidas de scroll & SVG
    ========================================================================== */

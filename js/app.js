@@ -1,6 +1,6 @@
 /**
- * Orquestração de interatividade, scrollytelling sticky, tabelas dinâmicas,
- * pré-visualização local de fotos e alternância Modo Revisão / Apresentação.
+ * Orquestração de interatividade, scrollytelling sticky, tabelas dinâmicas
+ * e pré-visualização local de fotos.
  */
 (function () {
   const DATA = window.DECOM_DATA;
@@ -950,16 +950,6 @@
           setPartnerFilter,
           true
         );
-      });
-    }
-
-    // Modo Apresentação / Modo Revisão
-    const modeBtn = document.getElementById("toggle-mode-btn");
-    if (modeBtn) {
-      modeBtn.addEventListener("click", () => {
-        const isPres = document.body.classList.toggle("presentation-mode");
-        modeBtn.classList.toggle("is-active", isPres);
-        modeBtn.textContent = isPres ? "Modo Revisão (mostrar notas)" : "Modo Apresentação";
       });
     }
 
