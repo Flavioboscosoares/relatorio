@@ -1,0 +1,1141 @@
+/* ==========================================================================
+   Folha editorial A4 Retrato para geração do PDF estático do Relatório DECOM
+   ========================================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 14mm 12mm 15mm 12mm;
+
+  @top-left {
+    content: "CÂMARA DOS DEPUTADOS • SGM • DECOM";
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 7.5pt;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: #6e6e73;
+    border-bottom: 0.5pt solid #d2d2d7;
+    padding-bottom: 3.5pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @top-right {
+    content: "Relatório de Atividades — 57ª Legislatura (2023–2026)";
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 7.5pt;
+    color: #6e6e73;
+    border-bottom: 0.5pt solid #d2d2d7;
+    padding-bottom: 3.5pt;
+    margin-bottom: 6pt;
+    vertical-align: bottom;
+  }
+
+  @bottom-left {
+    content: "Departamento de Comissões (DECOM)";
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 7.5pt;
+    color: #6e6e73;
+    border-top: 0.5pt solid #d2d2d7;
+    padding-top: 3.5pt;
+    vertical-align: top;
+  }
+
+  @bottom-right {
+    content: "Página " counter(page) " de " counter(pages);
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-size: 7.5pt;
+    font-weight: 600;
+    color: #18643e;
+    border-top: 0.5pt solid #d2d2d7;
+    padding-top: 3.5pt;
+    vertical-align: top;
+  }
+}
+
+@page cover {
+  size: A4 portrait;
+  margin: 0;
+
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+html,
+body.pdf-mode,
+body.pdf-mode * {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+body.pdf-mode {
+  background: #ffffff !important;
+  color: #1d1d1f !important;
+  font-size: 9.2pt;
+  line-height: 1.5;
+  margin: 0;
+}
+
+body.pdf-mode .container {
+  max-width: 100% !important;
+  width: 100% !important;
+  padding-inline: 0 !important;
+}
+
+/* Elementos exclusivamente web ocultos no PDF */
+body.pdf-mode .top-nav,
+body.pdf-mode .skip-link,
+body.pdf-mode .hero-actions,
+body.pdf-mode .axis-sticky-bar,
+body.pdf-mode .partner-chips-wrap,
+body.pdf-mode .footer-controls,
+body.pdf-mode .chart-tooltip,
+body.pdf-mode .photo-remove-btn,
+body.pdf-mode .photo-file-pill,
+body.pdf-mode .pending-note {
+  display: none !important;
+}
+
+/* Animações desativadas e todos os elementos revelados */
+body.pdf-mode [data-reveal],
+body.pdf-mode .svg-draw-line,
+body.pdf-mode .svg-grow-bar,
+body.pdf-mode svg * {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+body.pdf-mode .svg-draw-line {
+  stroke-dashoffset: 0 !important;
+}
+
+body.pdf-mode .svg-label-halo {
+  stroke: #ffffff !important;
+  stroke-width: 2.5px !important;
+}
+
+/* ==========================================================================
+   Página 1 — Capa institucional em página inteira (A4 Retrato)
+   ========================================================================== */
+
+body.pdf-mode .hero {
+  page: cover;
+  break-after: page;
+  page-break-after: always;
+  width: 100%;
+  height: 297mm;
+  min-height: 297mm;
+  max-height: 297mm;
+  margin: 0 !important;
+  padding: 20mm 16mm 18mm !important;
+  background: #0a2015 !important;
+  background-image: none !important;
+  color: #f5f5f7 !important;
+  display: flex !important;
+  align-items: flex-start !important;
+  overflow: hidden !important;
+}
+
+body.pdf-mode .hero .hero-bg-art img {
+  object-fit: cover !important;
+  object-position: left bottom !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+body.pdf-mode .hero .hero-scrim {
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+
+body.pdf-mode .hero .hero-grid {
+  display: block !important;
+  width: 100% !important;
+}
+
+body.pdf-mode .hero .hero-spacer {
+  display: none !important;
+}
+
+body.pdf-mode .hero .hero-content {
+  max-width: 100% !important;
+}
+
+body.pdf-mode .hero .hero-eyebrow {
+  background: #102b1d !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #2e5d45 !important;
+  color: #dbe8e1 !important;
+  font-size: 8.5pt !important;
+  padding: 4pt 11pt !important;
+  margin-bottom: 12pt !important;
+}
+
+body.pdf-mode .hero .hero-title {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  font-size: 30pt !important;
+  line-height: 1.08 !important;
+  letter-spacing: -0.03em !important;
+}
+
+body.pdf-mode .hero .hero-subtitle {
+  color: #e0ece5 !important;
+  font-size: 13.5pt !important;
+  margin-top: 8pt !important;
+}
+
+body.pdf-mode .hero .hero-period {
+  background: #17452e !important;
+  background-image: none !important;
+  border-color: #489e72 !important;
+  color: #96f0c2 !important;
+}
+
+body.pdf-mode .hero .hero-highlights {
+  margin-top: 16pt !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+}
+
+body.pdf-mode .hero .hero-pill-stat {
+  background: #102b1d !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid #2c5942 !important;
+  box-shadow: none !important;
+  border-radius: 10pt !important;
+  padding: 9pt 10pt !important;
+}
+
+body.pdf-mode .hero .hero-pill-num {
+  font-size: 16pt !important;
+  color: #96f0c2 !important;
+}
+
+body.pdf-mode .hero .hero-pill-label {
+  font-size: 8.2pt !important;
+  line-height: 1.3 !important;
+  color: #d6e4dc !important;
+}
+
+/* ==========================================================================
+   Estrutura geral das seções internas no PDF (papel branco)
+   ========================================================================== */
+
+body.pdf-mode .section,
+body.pdf-mode .section-light,
+body.pdf-mode .section-soft,
+body.pdf-mode .section-dark {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #1d1d1f !important;
+  padding: 0 !important;
+}
+
+body.pdf-mode #diretor,
+body.pdf-mode #contexto,
+body.pdf-mode #numeros,
+body.pdf-mode #acoes,
+body.pdf-mode #institucional,
+body.pdf-mode #desafios {
+  break-before: page;
+  page-break-before: always;
+}
+
+body.pdf-mode .section-header {
+  margin-bottom: 12pt !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+body.pdf-mode .section-kicker {
+  font-size: 8pt !important;
+  margin-bottom: 4pt !important;
+  color: #18643e !important;
+}
+
+body.pdf-mode .section-title {
+  font-size: 18pt !important;
+  line-height: 1.15 !important;
+  color: #1d1d1f !important;
+  margin: 0 !important;
+}
+
+body.pdf-mode .section-lead {
+  font-size: 9.5pt !important;
+  line-height: 1.45 !important;
+  color: #424245 !important;
+  margin-top: 5pt !important;
+  max-width: 100% !important;
+}
+
+/* ==========================================================================
+   Seção 1 — Palavras do diretor
+   ========================================================================== */
+
+body.pdf-mode .director-prose {
+  max-width: 100% !important;
+  font-size: 9.8pt !important;
+  line-height: 1.58 !important;
+  color: #242427 !important;
+}
+
+body.pdf-mode .director-prose p {
+  margin: 0 0 9pt !important;
+  text-align: justify;
+}
+
+body.pdf-mode .director-quote-mark {
+  font-size: 34pt !important;
+  line-height: 0.7 !important;
+  color: #218553 !important;
+  margin-bottom: 6pt !important;
+}
+
+body.pdf-mode .director-signature {
+  margin-top: 14pt !important;
+  padding-top: 10pt !important;
+  border-top: 0.75pt solid #d2d2d7 !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .director-signature strong {
+  font-size: 10.5pt !important;
+  color: #1d1d1f !important;
+}
+
+body.pdf-mode .director-signature span {
+  font-size: 9pt !important;
+  color: #515154 !important;
+}
+
+/* ==========================================================================
+   Seção 2 — Contexto (Scrollytelling aberto + derivados + organograma + foto)
+   ========================================================================== */
+
+body.pdf-mode .pdf-scrolly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11pt;
+  margin-bottom: 14pt;
+}
+
+body.pdf-mode .pdf-scrolly-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 12pt;
+  align-items: center;
+  padding: 10pt 12pt;
+  border: 0.75pt solid #d8deda;
+  border-radius: 10pt;
+  background: #fafcfb;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-mode .pdf-scrolly-text {
+  font-size: 8.7pt;
+  line-height: 1.46;
+  color: #242427;
+}
+
+body.pdf-mode .pdf-scrolly-text p {
+  margin: 5pt 0 0;
+  text-align: justify;
+}
+
+body.pdf-mode .pdf-scrolly-chart {
+  padding: 8pt 10pt !important;
+  margin: 0 !important;
+  border: 0.75pt solid #e1e6e3 !important;
+  border-radius: 8pt !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+
+body.pdf-mode .scrolly-step-badge {
+  font-size: 7.5pt !important;
+  padding: 2.5pt 7pt !important;
+  margin-bottom: 4pt !important;
+}
+
+body.pdf-mode .derived-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10pt !important;
+  margin: 12pt 0 !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .derived-metric-value {
+  font-size: 13pt !important;
+}
+
+body.pdf-mode .support-block {
+  display: block !important;
+  margin: 8pt 0 !important;
+}
+
+body.pdf-mode .support-prose {
+  margin-bottom: 7pt !important;
+}
+
+body.pdf-mode .support-prose h3 {
+  font-size: 12pt !important;
+  margin: 3pt 0 5pt !important;
+}
+
+body.pdf-mode .support-prose p {
+  font-size: 8.7pt !important;
+  line-height: 1.44 !important;
+  margin: 0 0 5pt !important;
+  text-align: justify;
+}
+
+body.pdf-mode #chart-organograma svg {
+  max-height: 54mm !important;
+}
+
+body.pdf-mode .cotem-context-card {
+  padding: 9pt 12pt !important;
+  border-radius: 10pt !important;
+  border: 0.75pt solid #d2d2d7 !important;
+  background: #f8faf9 !important;
+  box-shadow: none !important;
+  margin: 8pt 0 !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .cotem-context-card h3 {
+  font-size: 11.5pt !important;
+  margin: 3pt 0 5pt !important;
+}
+
+body.pdf-mode .cotem-context-card p {
+  font-size: 8.4pt !important;
+  line-height: 1.4 !important;
+  margin: 0 0 4.5pt !important;
+  text-align: justify;
+}
+
+body.pdf-mode .cotem-context-card p:last-child {
+  margin-bottom: 0 !important;
+}
+
+body.pdf-mode .context-photo-band {
+  margin-top: 8pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .context-photo-band .photo-slot {
+  aspect-ratio: 24 / 9 !important;
+  max-height: 52mm !important;
+}
+
+/* ==========================================================================
+   Cartões de gráficos e texto em geral
+   ========================================================================== */
+
+body.pdf-mode .chart-card {
+  background: #ffffff !important;
+  border: 0.75pt solid #d2d2d7 !important;
+  border-radius: 10pt !important;
+  padding: 10pt 12pt !important;
+  box-shadow: none !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-mode .chart-header {
+  gap: 8pt !important;
+  margin-bottom: 6pt !important;
+  min-height: 0 !important;
+}
+
+body.pdf-mode .chart-title {
+  font-size: 10.5pt !important;
+  line-height: 1.25 !important;
+  color: #1d1d1f !important;
+  margin: 0 !important;
+}
+
+body.pdf-mode .chart-subtitle {
+  font-size: 8pt !important;
+  line-height: 1.32 !important;
+  color: #515154 !important;
+  margin-top: 2pt !important;
+}
+
+body.pdf-mode .chart-badge {
+  font-size: 7.5pt !important;
+  padding: 2pt 7pt !important;
+  background: #ebf8f1 !important;
+  border-color: rgba(33, 133, 83, 0.28) !important;
+  color: #18643e !important;
+  white-space: nowrap;
+}
+
+body.pdf-mode .chart-caption {
+  font-size: 7.8pt !important;
+  line-height: 1.35 !important;
+  color: #515154 !important;
+  margin-top: 5pt !important;
+}
+
+body.pdf-mode .chart-svg-wrap svg {
+  width: 100% !important;
+  height: auto !important;
+  max-height: 76mm;
+  display: block;
+}
+
+/* ==========================================================================
+   Seção 3 — DECOM em Números (adaptada para papel claro)
+   ========================================================================== */
+
+body.pdf-mode .kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  margin-bottom: 14pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .kpi-card {
+  background: #f5f8f6 !important;
+  background-image: none !important;
+  border: 0.75pt solid #cfe0d6 !important;
+  border-radius: 9pt !important;
+  padding: 9pt 10pt !important;
+  box-shadow: none !important;
+}
+
+body.pdf-mode .kpi-value {
+  font-size: 18pt !important;
+  color: #18643e !important;
+}
+
+body.pdf-mode .kpi-label {
+  font-size: 8.2pt !important;
+  line-height: 1.3 !important;
+  color: #1d1d1f !important;
+  margin-top: 4pt !important;
+}
+
+body.pdf-mode .kpi-hint {
+  font-size: 7.3pt !important;
+  color: #515154 !important;
+  margin-top: 3pt !important;
+}
+
+body.pdf-mode .volume-subsection-head {
+  margin: 8pt 0 7pt !important;
+  break-after: avoid;
+}
+
+body.pdf-mode .volume-prop-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  margin-bottom: 12pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .volume-prop-grid .chart-header {
+  min-height: 54pt !important;
+}
+
+body.pdf-mode .numbers-visual-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.68fr) !important;
+  gap: 8pt !important;
+  margin-bottom: 10pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .volume-events-row {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  margin-bottom: 6pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .composition-box {
+  padding: 10pt !important;
+}
+
+body.pdf-mode .donut-mix-strip {
+  background: #f5f5f7 !important;
+  border: 0.75pt solid #d2d2d7 !important;
+  padding: 6pt 8pt !important;
+  margin-top: 6pt !important;
+}
+
+body.pdf-mode .donut-mix-title,
+body.pdf-mode .donut-mix-row,
+body.pdf-mode .volume-footnote {
+  color: #424245 !important;
+  font-size: 7.5pt !important;
+}
+
+body.pdf-mode .donut-mix-row.is-highlight {
+  color: #18643e !important;
+}
+
+body.pdf-mode .coord-divider {
+  margin: 14pt 0 !important;
+  background: #d2d2d7 !important;
+  height: 0.75pt !important;
+}
+
+/* Comissões Temporárias em Destaque */
+body.pdf-mode .temp-section-header {
+  margin-bottom: 10pt !important;
+  break-after: avoid;
+}
+
+body.pdf-mode .temp-section-header h3 {
+  font-size: 14pt !important;
+  color: #1d1d1f !important;
+  margin: 3pt 0 !important;
+}
+
+body.pdf-mode .temp-intro {
+  font-size: 8.8pt !important;
+  color: #424245 !important;
+  text-align: justify;
+}
+
+body.pdf-mode .temp-cases-stack {
+  gap: 10pt !important;
+}
+
+body.pdf-mode .temp-case-card {
+  background: #ffffff !important;
+  border: 0.75pt solid #d2d2d7 !important;
+  border-radius: 10pt !important;
+  padding: 10pt 12pt !important;
+  box-shadow: none !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-mode .temp-case-head {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr) !important;
+  gap: 10pt !important;
+  align-items: start !important;
+  margin-bottom: 8pt !important;
+}
+
+body.pdf-mode .temp-case-head.is-single {
+  grid-template-columns: 1fr !important;
+}
+
+body.pdf-mode .temp-case-title {
+  font-size: 11pt !important;
+  color: #1d1d1f !important;
+  margin: 3pt 0 !important;
+}
+
+body.pdf-mode .temp-case-desc {
+  font-size: 8.2pt !important;
+  line-height: 1.4 !important;
+  color: #333336 !important;
+  text-align: justify;
+}
+
+body.pdf-mode .temp-callout,
+body.pdf-mode .temp-subpanel,
+body.pdf-mode .temp-mini-kpi,
+body.pdf-mode .temp-compact-item {
+  background: #f5f7f6 !important;
+  border-color: #d2d2d7 !important;
+  color: #1d1d1f !important;
+  box-shadow: none !important;
+}
+
+body.pdf-mode .temp-callout {
+  font-size: 8pt !important;
+  padding: 6pt 8pt !important;
+  margin-top: 6pt !important;
+}
+
+body.pdf-mode .temp-mini-kpis {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 7pt !important;
+  margin-top: 8pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .temp-mini-kpi {
+  padding: 6pt 8pt !important;
+}
+
+body.pdf-mode .temp-case-body {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  margin-top: 8pt !important;
+  align-items: stretch !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .temp-subpanel {
+  padding: 8pt 10pt !important;
+  gap: 6pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .temp-subpanel-head {
+  margin-bottom: 4pt !important;
+}
+
+body.pdf-mode .temp-compact-strip {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6pt !important;
+}
+
+body.pdf-mode .temp-compact-item {
+  padding: 6pt 8pt !important;
+}
+
+body.pdf-mode .temp-mini-kpi strong,
+body.pdf-mode .temp-compact-item strong {
+  color: #18643e !important;
+  font-size: 11.5pt !important;
+}
+
+body.pdf-mode .temp-mini-kpi span,
+body.pdf-mode .temp-compact-item span,
+body.pdf-mode .temp-subpanel-head span,
+body.pdf-mode .temp-panel-footnote {
+  color: #424245 !important;
+  font-size: 7.4pt !important;
+}
+
+body.pdf-mode .temp-subpanel-head h5 {
+  color: #1d1d1f !important;
+  font-size: 8.8pt !important;
+}
+
+/* Equipe de Apoio + COATA */
+body.pdf-mode .support-xray-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  margin-bottom: 10pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .apoio-complement-callout {
+  background: #f5f8f6 !important;
+  border: 0.75pt solid #cfe0d6 !important;
+  border-radius: 9pt !important;
+  padding: 9pt 12pt !important;
+  margin-bottom: 10pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .apoio-complement-num {
+  color: #18643e !important;
+  font-size: 22pt !important;
+}
+
+body.pdf-mode .apoio-complement-text strong {
+  color: #1d1d1f !important;
+  font-size: 9.5pt !important;
+}
+
+body.pdf-mode .apoio-complement-text span {
+  color: #424245 !important;
+  font-size: 8.2pt !important;
+}
+
+body.pdf-mode .apoio-complement-tag {
+  background: #ebf8f1 !important;
+  border-color: rgba(33, 133, 83, 0.28) !important;
+  color: #18643e !important;
+}
+
+body.pdf-mode .coata-header {
+  margin-bottom: 10pt !important;
+  break-after: avoid;
+}
+
+body.pdf-mode .coata-header h3 {
+  font-size: 14pt !important;
+  color: #1d1d1f !important;
+}
+
+body.pdf-mode .coata-kpis {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  margin-bottom: 10pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .coata-kpi-card {
+  background: #f5f8f6 !important;
+  background-image: none !important;
+  border: 0.75pt solid #cfe0d6 !important;
+  border-radius: 9pt !important;
+  padding: 8pt 10pt !important;
+  box-shadow: none !important;
+}
+
+body.pdf-mode .coata-kpi-card strong {
+  color: #18643e !important;
+  font-size: 16pt !important;
+}
+
+body.pdf-mode .coata-kpi-card span {
+  color: #333336 !important;
+  font-size: 7.8pt !important;
+  margin-top: 4pt !important;
+}
+
+body.pdf-mode .coata-charts-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  break-inside: avoid;
+}
+
+/* ==========================================================================
+   Seção 4 — Ações do Departamento (Visão Geral + Eixos A–E)
+   ========================================================================== */
+
+body.pdf-mode .actions-overview-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10pt !important;
+  margin-bottom: 10pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .tech-transition-card {
+  margin-bottom: 12pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .axis-block {
+  break-before: page;
+  page-break-before: always;
+  break-inside: auto !important;
+  page-break-inside: auto !important;
+  padding: 12pt 14pt !important;
+  margin: 0 !important;
+  border: 0.75pt solid #d2d2d7 !important;
+  border-radius: 10pt !important;
+  box-shadow: none !important;
+}
+
+body.pdf-mode .axis-head {
+  gap: 12pt !important;
+  margin-bottom: 10pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .axis-code {
+  font-size: 7.8pt !important;
+}
+
+body.pdf-mode .axis-title {
+  font-size: 14pt !important;
+  margin: 2pt 0 4pt !important;
+}
+
+body.pdf-mode .axis-summary {
+  font-size: 8.6pt !important;
+  line-height: 1.44 !important;
+  text-align: justify;
+}
+
+body.pdf-mode .axis-pair-photos {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10pt !important;
+  margin: 8pt 0 10pt !important;
+  break-inside: avoid;
+}
+
+body.pdf-mode .axis-sublabel {
+  font-size: 8.5pt !important;
+  margin: 10pt 0 6pt !important;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+body.pdf-mode .highlights-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8pt !important;
+  margin-bottom: 10pt !important;
+}
+
+body.pdf-mode .highlight-card {
+  padding: 9pt 10pt !important;
+  border-radius: 8pt !important;
+  border: 0.75pt solid #d2d2d7 !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-mode .highlight-card h4 {
+  font-size: 9.5pt !important;
+  margin: 0 0 4pt !important;
+}
+
+body.pdf-mode .initiative-detail {
+  font-size: 8pt !important;
+  line-height: 1.38 !important;
+  margin: 0 0 3.5pt !important;
+  text-align: justify;
+}
+
+body.pdf-mode .unit-tag {
+  font-size: 7pt !important;
+  padding: 1.5pt 5.5pt !important;
+}
+
+body.pdf-mode .demais-wrap {
+  border: 0.75pt solid #d2d2d7 !important;
+  border-radius: 8pt !important;
+  overflow: visible !important;
+}
+
+body.pdf-mode .demais-table {
+  font-size: 7.9pt !important;
+  line-height: 1.36 !important;
+}
+
+body.pdf-mode .demais-table thead {
+  display: table-header-group;
+}
+
+body.pdf-mode .demais-table th {
+  background: #f3f6f4 !important;
+  color: #1d1d1f !important;
+  font-size: 7.5pt !important;
+  padding: 5pt 7pt !important;
+}
+
+body.pdf-mode .demais-table td {
+  padding: 5.5pt 7pt !important;
+  vertical-align: top;
+}
+
+body.pdf-mode .demais-table tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* ==========================================================================
+   Fotos & Molduras (legenda sólida abaixo da imagem, sem gradiente alpha)
+   ========================================================================== */
+
+body.pdf-mode .photo-slot,
+body.pdf-mode .section-dark .photo-slot,
+body.pdf-mode .hero .photo-slot,
+body.pdf-mode .photo-slot.has-image {
+  aspect-ratio: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  border-radius: 8pt !important;
+  border: 0.75pt solid #d2d2d7 !important;
+  overflow: hidden !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-mode .photo-slot img.photo-img {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  object-fit: cover !important;
+}
+
+body.pdf-mode .photo-slot[data-ratio="16/9"] img.photo-img {
+  aspect-ratio: 16 / 9 !important;
+  max-height: 66mm !important;
+}
+
+body.pdf-mode .photo-slot[data-ratio="4/3"] img.photo-img {
+  aspect-ratio: 4 / 3 !important;
+}
+
+body.pdf-mode .photo-slot[data-ratio="21/9"] img.photo-img {
+  aspect-ratio: 24 / 9 !important;
+  max-height: 44mm !important;
+}
+
+body.pdf-mode .photo-caption-bar {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  background: #f4f7f5 !important;
+  background-image: none !important;
+  color: #2d3330 !important;
+  border-top: 0.5pt solid #d8deda !important;
+  font-size: 7.5pt !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  padding: 4pt 8pt !important;
+}
+
+/* ==========================================================================
+   Seção 5 — Participação Institucional
+   ========================================================================== */
+
+body.pdf-mode .institutional-groups {
+  gap: 14pt !important;
+}
+
+body.pdf-mode .group-title {
+  font-size: 11.5pt !important;
+  margin: 0 0 8pt !important;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+body.pdf-mode .events-gallery {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 9pt !important;
+}
+
+body.pdf-mode .events-gallery.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+body.pdf-mode .event-card {
+  border: 0.75pt solid #d2d2d7 !important;
+  border-radius: 9pt !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-mode .event-card-body {
+  padding: 8pt 9pt !important;
+}
+
+body.pdf-mode .event-card-body h4 {
+  font-size: 9.2pt !important;
+  line-height: 1.25 !important;
+  margin: 0 0 4pt !important;
+}
+
+body.pdf-mode .event-desc {
+  font-size: 7.8pt !important;
+  line-height: 1.38 !important;
+  margin: 0 0 5pt !important;
+  text-align: justify;
+}
+
+body.pdf-mode .event-role-label {
+  font-size: 7.2pt !important;
+  margin-bottom: 3pt !important;
+}
+
+body.pdf-mode .event-role-list {
+  font-size: 7.6pt !important;
+  line-height: 1.35 !important;
+  padding-left: 11pt !important;
+}
+
+/* ==========================================================================
+   Seção 6 — Desafios para a 58ª Legislatura + Colofão final
+   ========================================================================== */
+
+body.pdf-mode .agenda {
+  display: grid !important;
+  grid-template-columns: 38mm minmax(0, 1fr) !important;
+  gap: 12pt !important;
+  padding: 10pt 0 !important;
+  border-top: 0.75pt solid #c9d5ce !important;
+  break-inside: auto !important;
+}
+
+body.pdf-mode .agenda h3 {
+  font-size: 11.5pt !important;
+  line-height: 1.25 !important;
+  color: #18643e !important;
+  margin: 0 !important;
+  break-after: avoid;
+}
+
+body.pdf-mode .agenda .challenge-card {
+  background: #f8faf9 !important;
+  border: 0.75pt solid #d8e1dc !important;
+  border-radius: 8pt !important;
+  padding: 8pt 10pt !important;
+  box-shadow: none !important;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+body.pdf-mode .agenda .challenge-card + .challenge-card {
+  margin-top: 7pt !important;
+}
+
+body.pdf-mode .agenda .challenge-card h4 {
+  font-size: 9.5pt !important;
+  color: #1d1d1f !important;
+  margin: 0 0 3.5pt !important;
+}
+
+body.pdf-mode .agenda .challenge-card p {
+  font-size: 8.4pt !important;
+  line-height: 1.44 !important;
+  color: #333336 !important;
+  margin: 0 !important;
+  text-align: justify;
+}
+
+body.pdf-mode .site-footer {
+  background: #f3f6f4 !important;
+  color: #1d1d1f !important;
+  border-top: 1pt solid #218553 !important;
+  padding: 10pt 12pt !important;
+  margin-top: 14pt !important;
+  border-radius: 6pt;
+  break-inside: avoid;
+}
+
+body.pdf-mode .footer-brand strong {
+  font-size: 9pt !important;
+  color: #18643e !important;
+}
+
+body.pdf-mode .footer-brand span {
+  font-size: 8pt !important;
+  color: #424245 !important;
+}

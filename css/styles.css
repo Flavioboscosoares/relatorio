@@ -1924,8 +1924,7 @@ button:focus-visible,
 
 body.presentation-mode .pending-note,
 body.presentation-mode .photo-file-pill,
-body.presentation-mode .photo-remove-btn,
-body.presentation-mode .footer-btn-save-photos {
+body.presentation-mode .photo-remove-btn {
   display: none !important;
 }
 
@@ -2008,6 +2007,10 @@ body.presentation-mode .photo-slot:not(.has-image) {
 }
 
 .footer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.18);
   background: rgba(255, 255, 255, 0.06);
   color: #ffffff;
@@ -2024,8 +2027,7 @@ body.presentation-mode .photo-slot:not(.has-image) {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.footer-btn.is-active,
-.footer-btn-save-photos.has-pending {
+.footer-btn.is-active {
   border-color: var(--green-bright);
   background: rgba(69, 204, 136, 0.2);
   color: #96f0c2;

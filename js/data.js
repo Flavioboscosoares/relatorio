@@ -126,7 +126,7 @@ window.DECOM_DATA = {
       v2023: 13921,
       v2024: 10980,
       v2025: 23979,
-      v2026: 12579
+      v2026: 7682
     }
   ],
 
@@ -720,12 +720,12 @@ window.DECOM_DATA = {
       legenda: "Tela do Processo Administrativo no PLD"
     },
     "eixo-c-libras": {
-      src: "",
+      src: "imagens/eixo-c-libras.jpg",
       arquivoEsperado: "imagens/eixo-c-libras.jpg",
       proporcao: "16/9",
       titulo: "Eixo C — Cabine de LIBRAS e Transmissão",
       sugestao: "Cabine dedicada de interpretação em LIBRAS ou painel de transmissão oficial.",
-      legenda: "Acessibilidade ampliada nos painéis de plenário e transmissões da Câmara."
+      legenda: "Cabines de Libras"
     },
     "eixo-d-plenarios": {
       src: "imagens/eixo-d-plenarios.jpg",
