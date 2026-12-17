@@ -621,6 +621,12 @@ window.DECOM_DATA = {
           acao: "Redefinição de espaços físicos, realocação de equipes e redistribuição dos horários de uso dos plenários para acomodar as cinco novas comissões permanentes criadas no início da legislatura.",
           impacto: "Viabilização do funcionamento imediato dos novos colegiados sem interrupção das atividades das demais comissões.",
           unidades: ["DIRAD", "DETEC"]
+        },
+        {
+          titulo: "Renovação nos plenários",
+          acao: "Reforma das cadeiras e carpetes, substituição das fechaduras por sistema mais moderno e seguro e troca do video wall por monitores de 85 polegadas nos plenários.",
+          impacto: "Melhoria no conforto, na visualização e na segurança do ambiente de reuniões e debates.",
+          unidades: ["DETEC"]
         }
       ],
       demais: [
@@ -629,12 +635,6 @@ window.DECOM_DATA = {
           acao: "Implantação de novo sistema corporativo voltado ao gerenciamento das reservas de plenários.",
           impacto: "Melhor organização dos serviços de agenda e do suporte logístico às reuniões.",
           unidades: ["DITEC", "DIREX"]
-        },
-        {
-          titulo: "Renovação nos plenários",
-          acao: "Reforma das cadeiras e carpetes, substituição das fechaduras por sistema mais moderno e seguro e troca do video wall por monitores de 85 polegadas nos plenários.",
-          impacto: "Melhoria no conforto, na visualização e na segurança do ambiente de reuniões e debates.",
-          unidades: ["DETEC"]
         },
         {
           titulo: "Reforma dos corredores",
