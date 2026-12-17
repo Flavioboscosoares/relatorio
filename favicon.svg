@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#218553"/>
+      <stop offset="100%" stop-color="#143325"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+  <!-- Senado (cúpula convexa à esquerda) -->
+  <path d="M10 42 A7.5 7.5 0 0 1 25 42 Z" fill="#c7e6d5"/>
+  <!-- Torres gêmeas (centro) -->
+  <rect x="27" y="15" width="4.2" height="27" rx="1" fill="#ffffff"/>
+  <rect x="32.8" y="15" width="4.2" height="27" rx="1" fill="#ffffff"/>
+  <!-- Câmara dos Deputados (cúpula côncava à direita) -->
+  <path d="M39 34.5 A8 7.5 0 0 0 55 34.5 Z" fill="#ffffff"/>
+  <!-- Plataforma horizontal -->
+  <rect x="8" y="44" width="48" height="4.5" rx="2.25" fill="#45cc88"/>
+</svg>
